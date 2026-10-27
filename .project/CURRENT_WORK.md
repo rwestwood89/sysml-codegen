@@ -9,6 +9,7 @@
 Progress log (newest last):
 - 2026-10-27: branch created from main `cc6ac4d0`. Next: re-run each reproducer on main, then spec.
 - 2026-10-27: reproduced on main (`evidence/repro/report.md`). Four rows still build a wrong number silently (dotted expression override 2.0 for 32; default count 2 cells for 3; list-only membership 20 for 35; calc inputs out of order 7 for -7). The result expression fails at run, and gives 2.0 for SysIDE's 3.0 once its null input is filled in. The list beside subsetting parts (s7) now gives 35. U2 is correct (25, 20, 45). Spec drafted (`spec.md`, spec in progress). Next: spec review, then design.
+- 2026-10-27: paused. The spec subagent's first evidence script had a path bug that ran `rm -rf /run`; it deleted the contents of `/run/user/1000` (user D-Bus and systemd sockets; `systemctl --user` fails until the owner logs out and in or reboots). The fixed `evidence/repro/scripts/drive.sh` refuses any path outside `evidence/repro/`. Waiting for the owner before more subagent runs.
 
 `repeated-rollup-collision` and `named-subset-members` merged to main 2026-10-27 (PRs #27, #28 via #29); their folders stay under `.project/active/` until `close`.
 
