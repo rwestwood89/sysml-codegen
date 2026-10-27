@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/home/reid/src/sysml-codegen/.project/active/repeated-rollup-collision/evidence/double-count/scripts/run_pkg.py", line 7, in <module>
+    r = execute_sealed_package(pkg, name, root)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/sysml-codegen/tests/execution/real_teax.py", line 137, in execute_sealed_package
+    result = execute_pipeline(
+             ^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/teax/packages/teax-simkit/simkit/core/pipeline.py", line 193, in execute_pipeline
+    run_result = executor.run(
+                 ^^^^^^^^^^^^^
+  File "/home/reid/src/teax/packages/teax-simkit/simkit/core/pipeline_executor.py", line 135, in run
+    self._execute_entry(module_spec, spec, context)
+  File "/home/reid/src/teax/packages/teax-simkit/simkit/core/pipeline_executor.py", line 194, in _execute_entry
+    value, resolved_path = self._load_entry_binding(module_spec.key, binding, base_dir)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/teax/packages/teax-simkit/simkit/core/pipeline_executor.py", line 327, in _load_entry_binding
+    return loader(resolved_path), resolved_path
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/teax/packages/teax-simkit/simkit/core/pipeline_executor.py", line 574, in <lambda>
+    loaders[type_cls] = lambda path, cls=type_cls: readers.read_json_model(path, cls)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/teax/packages/teax-simkit/simkit/io/readers.py", line 38, in read_json_model
+    return model_cls(**payload)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/dc3/.venv/lib/python3.12/site-packages/pydantic/main.py", line 263, in __init__
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for FxParams
+fx__site__m__v
+  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]
+    For further information visit https://errors.pydantic.dev/2.13/v/float_type

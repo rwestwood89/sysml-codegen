@@ -1,0 +1,11 @@
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "PositionalReversed__plant__diff__r",
+      "produced": true,
+      "relative_path": "plant__result.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  
+plant__result.json 7.0

@@ -1,0 +1,4 @@
+inputs:
+{"nest_lit__h__inner__x":5.0}
+outputs:
+{"nest_lit__h__t__r": 10.0}

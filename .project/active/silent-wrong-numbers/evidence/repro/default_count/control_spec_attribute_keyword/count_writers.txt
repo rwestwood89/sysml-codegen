@@ -1,0 +1,1 @@
+bound Packs::Pack::cell_count parent Packs__pack -> 3 writers: [('Packs::Pack', 'PartDefinition'), ('Packs::BigPack', 'PartDefinition')]

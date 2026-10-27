@@ -1,0 +1,4 @@
+inputs:
+{"nest_block__h__q":8.0}
+outputs:
+{"nest_block__h__inner__x__x": 16.0, "nest_block__h__t__r": 32.0}

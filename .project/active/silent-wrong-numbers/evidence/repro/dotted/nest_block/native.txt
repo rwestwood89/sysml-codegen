@@ -1,0 +1,7 @@
+errors: False 
+nest_block::Host::t::v@nest_block::h => 16.0 
+nest_block::Host::t@nest_block::h => nest_block::Host::t 
+-- redefining features, value in owner (scripts/redefs.py):
+nest_block::h :>> ['nest_block::Host::inner'] value_in_owner=<syside.core.PartUsage object at 0x7f806ef15c50> 
+nest_block::Host::t :>> ['nest_block::Twice::v'] value_in_owner=1.0 
+nest_block::h::inner :>> ['nest_block::Inner::x'] value_in_owner=16.0 

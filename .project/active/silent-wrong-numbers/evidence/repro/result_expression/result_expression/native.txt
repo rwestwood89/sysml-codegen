@@ -1,0 +1,2 @@
+usage result expression -> 3.0 []
+definition result with usage as scope -> 2.0 []

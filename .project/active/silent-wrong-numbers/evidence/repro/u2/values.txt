@@ -1,0 +1,4 @@
+inputs:
+{"U2__site__rack_1__server_1__power":15.0,"U2__site__rack_1__servers[0]__power":10.0,"U2__site__racks[0]__servers[0]__power":10.0,"U2__site__racks[0]__servers[1]__power":10.0}
+outputs:
+{"U2__site__rack_1__total__total": 25.0, "U2__site__racks[0]__total__total": 20.0, "U2__site__total__total": 45.0}

@@ -1,0 +1,6 @@
+errors: False 
+nest_expr::Host::t::v@nest_expr::h => 1.0 
+nest_expr::Host::t@nest_expr::h => nest_expr::Host::t 
+-- redefining features, value in owner (scripts/redefs.py):
+nest_expr::Host::t :>> ['nest_expr::Twice::v'] value_in_owner=1.0 
+nest_expr::h :>> ["['inner', 'x']"] value_in_owner=16.0 

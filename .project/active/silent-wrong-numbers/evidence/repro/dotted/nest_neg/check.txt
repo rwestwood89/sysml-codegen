@@ -1,0 +1,3 @@
+INFO: Checking /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/repro/dotted/nest_neg
+INFO: Built computation graph with 1 modules
+INFO: Generator: builds (1 modules)

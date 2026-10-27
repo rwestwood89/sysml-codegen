@@ -1,0 +1,3 @@
+errors: False 
+U2::Site::total@U2::site => 10.0 
+U2::Rack::total@U2::site::rack_1 => 10.0 

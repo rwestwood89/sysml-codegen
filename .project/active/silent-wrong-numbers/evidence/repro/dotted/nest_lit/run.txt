@@ -1,0 +1,11 @@
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "nest_lit__h__t__r",
+      "produced": true,
+      "relative_path": "nest_lit__h__t__r.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "base_output_
+nest_lit__h__t__r.json 10.0

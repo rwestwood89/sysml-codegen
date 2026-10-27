@@ -1,0 +1,11 @@
+U2__site__rack_1__total__total.json 25.0
+U2__site__racks[0]__total__total.json 20.0
+U2__site__total__total.json 45.0
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "U2__site__rack_1__total__total",
+      "produced": true,
+      "relative_path": "U2__site__rack_1__total__total.json",
+      "type_name": "RootModel[float]"
+
