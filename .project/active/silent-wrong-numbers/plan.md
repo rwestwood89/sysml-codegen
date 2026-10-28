@@ -1,6 +1,6 @@
 # Implementation Plan: No silent wrong numbers from five model shapes
 
-**Status:** In progress (Phases 0-3 done, 2026-10-28)
+**Status:** In progress (Phases 0-4 done, 2026-10-28)
 **Created:** 2026-10-28
 **Last Updated:** 2026-10-28
 **Branch / base:** `silent-wrong-numbers` at `d4da90f3`; `src/` and `tests/` are identical to main `cc6ac4d0`, which is the base every comparison below runs against.
@@ -321,20 +321,20 @@ That the inventory already holds the list's referents for a part usage and for a
 
 See design.md#key-decisions (D4).
 
-- [ ] `tests/fixtures/membership_list/list_with_subsets/model.sysml` (NEW, from `evidence/repro/membership/list_with_subsets`), classed generating; the TEAx row above.
-- [ ] Refusal cases (NEW): `membership-list__list_only__part_usage` (`evidence/repro/membership/list_only`), `__disagrees_with_subsets`, `__shorter_than_count`, `__repeated_referent` (`(a, a, b)`), `__single_value` (`part engine : Engine = e1`), `__package_level` (`design-review-probes/membership_package`), `__dotted` (`design-review-probes/membership_dotted`).
-- [ ] `src/sysml_codegen/elaboration/occurrence.py:568`: read-only package-root accessor on `OccurrenceIndex` beside `children_for_slot`.
-- [ ] `src/sysml_codegen/elaboration/elaborate.py:614`: new check right after `build_occurrence_index`, one `_diagnose` site for all three forms (design leaves one site or three to the plan; one site keeps one reason, one message and one mutation). Message names `part a : Server :> servers { ... }`. Referents come from the inventory (`site_for` + `require_exact`), compared by slot; an inherited list is found on the redefined declaration as `_owns_non_part_feature` does (`occurrence.py:1099-1104`). Any read of `referent` outside the inventory needs a `REVIEWED_ROWS` entry.
-- [ ] `diagnostics.py`: `ELABORATION_MEMBERSHIP_LIST_UNREAD`. Site row; `mutations.json` entry.
-- [ ] `docs/architecture/modeling-assumptions.md`: the new refusal and the form that works, beside the named-member rules.
+- [x] `tests/fixtures/membership_list/list_with_subsets/model.sysml` (NEW, from `evidence/repro/membership/list_with_subsets`), classed generating; the TEAx row above.
+- [x] Refusal cases (NEW): `membership-list__list_only__part_usage` (`evidence/repro/membership/list_only`), `__disagrees_with_subsets`, `__shorter_than_count`, `__repeated_referent` (`(a, a, b)`), `__single_value` (`part engine : Engine = e1`), `__package_level` (`design-review-probes/membership_package`), `__dotted` (`design-review-probes/membership_dotted`).
+- [x] `src/sysml_codegen/elaboration/occurrence.py:568`: read-only package-root accessor on `OccurrenceIndex` beside `children_for_slot`.
+- [x] `src/sysml_codegen/elaboration/elaborate.py:614`: new check right after `build_occurrence_index`, one `_diagnose` site for all three forms (design leaves one site or three to the plan; one site keeps one reason, one message and one mutation). Message names `part a : Server :> servers { ... }`. Referents come from the inventory (`site_for` + `require_exact`), compared by slot; an inherited list is found on the redefined declaration as `_owns_non_part_feature` does (`occurrence.py:1099-1104`). Any read of `referent` outside the inventory needs a `REVIEWED_ROWS` entry.
+- [x] `diagnostics.py`: `ELABORATION_MEMBERSHIP_LIST_UNREAD`. Site row; `mutations.json` entry.
+- [x] `docs/architecture/modeling-assumptions.md`: the new refusal and the form that works, beside the named-member rules.
 
 ### Validation
 
 **Automated:**
-- [ ] TEAx: s7 gives 35.
-- [ ] Licensed default lane.
-- [ ] Whole corpus against Phase 0: Phase 3's differences plus the new roots only (B3: no corpus root has a part-usage value).
-- [ ] dc3 identical.
+- [x] TEAx: s7 gives 35.
+- [x] Licensed default lane.
+- [x] Whole corpus against Phase 0: Phase 3's differences plus the new roots only (B3: no corpus root has a part-usage value).
+- [x] dc3 identical.
 
 **What We Know Works After This Phase:** no membership list builds two default copies; s7 still builds.
 
@@ -646,6 +646,24 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 **Deviations:**
 - The count reader's writer list includes the slot's root declaration even without a value, as `_build_value_nodes` does, so the two pick from the same set.
 
+### Phase 4 notes (2026-10-28)
+
+**Completed:** a membership list is refused by name unless it restates the subsetting (s7). One `_diagnose` site, `_refuse_membership_list` (`elaborate.py`), for the three forms, with `SI_MULTIPLICITY_UNSUPPORTED` / `elaboration_membership_list_unread`; the message names the list, the collection and the form to write (`part a : Server :> servers { ... }`).
+
+**What changed:**
+- `elaborate.py`: `_check_membership_lists` is the first step of `run()`, so it runs on the finished occurrence index and before any value node or the deep pass. For each occurrence's child declaration, and each package-level part, in a slot that some part usage gives a value: the list is the declaration's own value or the nearest one it redefines (`valued_declaration`, `occurrence.py`, the walk `_owns_non_part_feature` uses). Its referents come from the inventory (`site_for` + `require_exact`), each leaf compared by slot with the named members filed under the collection's slot in that parent (`children_for_slot`, or the new `OccurrenceIndex.roots_for_slot` for a package). Accepted only with no repeated referent, the referent slots equal to the members' slots, and no unnamed copy. One refusal per list-bearing declaration.
+- A dotted override whose path ends at a part usage is refused through the same site and message, and the deep pass skips it (`_membership_dotted`), so `membership_dotted` now gives one diagnostic, the membership refusal, instead of `OVERRIDE_TARGET_MISSING`. That follows the spec ("refused the same way") and design D4 ("the check runs before the deep pass, so D1 never sees it"); the existing `deep-override__reference_part_target` case (an attribute leaf through a `ref part`) is a different shape and is unchanged.
+- `diagnostics.py`: `ELABORATION_MEMBERSHIP_LIST_UNREAD`. `site_account.csv`: one row (498 sites). `mutations.json`: the site with the seven cases. `modeling-assumptions.md`: a row in the named-member product-limits table.
+- No new read of `referent` or `chaining_features` outside the inventory and the path factory, so no `REVIEWED_ROWS` entry.
+
+**Roots that changed (`evidence/corpus/phase4-vs-base.txt`):** only new roots beside Phase 3's: `membership_list__list_with_subsets` (generated) and the seven `membership-list__*` cases (refused): `list_only__part_usage` (`evidence/repro/membership/list_only`), `disagrees_with_subsets`, `shorter_than_count`, `repeated_referent`, `single_value` (`part :>> engine = e1;`), `package_level` (`design-review-probes/membership_package`) and `dotted` (`design-review-probes/membership_dotted`). No existing root changed.
+
+**Exit checks:** s7 gives 35 in TEAx (`test_named_subset_members_teax.py`, 14 passed). Licensed lane: 9 failed (the Phase 0 IDs), 9240 passed, 11 skipped. ruff: identical to the baseline. mypy: clean. `refusal_records.py compare`: 7 of 187 differ, the new cases; then `record` (194). dc3: byte-identical. fusion-tea: exits, generated packages and `check.txt` identical; no output names a new reason.
+
+**Issues:** `test_elaboration_import_boundaries.py` bans `next(...)` in the elaborator (first-match selection); the message's type name is now taken from a list.
+
+**Deviations:** the `single_value` case carries a calc so the model has something to generate; without one it refused for having nothing to generate.
+
 ---
 
-**Status**: In progress (Phases 0-3 done)
+**Status**: In progress (Phases 0-4 done)

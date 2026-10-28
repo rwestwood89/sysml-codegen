@@ -46,6 +46,9 @@ def _outputs(models: Path, root: Path) -> dict[str, float]:
         (FIXTURES / "named_subset_members" / "one_named", {"ns__rack__total__total": 25.0}),
         # Both members named (15.0, 20.0): no unnamed copy.
         (FIXTURES / "named_subset_members" / "two_named", {"ns__rack__total__total": 35.0}),
+        # s7: a membership list that restates the subsetting still builds (silent-wrong-numbers
+        # D4): server_1 15.0 and server_2 20.0.
+        (FIXTURES / "membership_list" / "list_with_subsets", {"s__rack__total__total": 35.0}),
         # The same rule for package-level parts: servers[2] beside server_1 (15.0).
         (FIXTURES / "named_subset_members" / "package_roots", {"ns__total__total": 25.0}),
         # dc3's shape: racks[*] narrowed to racks[2] in a specializing definition, both named.

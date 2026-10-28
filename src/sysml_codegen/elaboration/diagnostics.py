@@ -95,6 +95,7 @@ class SiteReason(StrEnum):
         "elaboration_deep_override_writers_incomparable"
     )
     ELABORATION_COUNT_WRITER_DISAGREES = "elaboration_count_writer_disagrees"
+    ELABORATION_MEMBERSHIP_LIST_UNREAD = "elaboration_membership_list_unread"
     ELABORATION_CALC_DEF_PAYLOAD_MISSING = "elaboration_calc_def_payload_missing"
     ELABORATION_USAGE_DEFINITION_TYPING_COUNT = "elaboration_usage_definition_typing_count"
     ELABORATION_CONSTRAINT_DEFINITION_DISAGREES = "elaboration_constraint_definition_disagrees"

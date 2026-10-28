@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
 
+from agentic_mbse.errors import SemanticEvidenceError
 from agentic_mbse.sysml.constraint_extraction import (
     IdentifiedConstraintFacts,
     extract_expression_ir,
@@ -88,6 +89,7 @@ from sysml_codegen.elaboration.identity import (
 from sysml_codegen.elaboration.occurrence import (
     ConsumerDomain,
     ContainmentAddress,
+    ExactOccurrence,
     FeatureSlotIndex,
     OccurrenceResolutionError,
     OccurrenceWriterScope,
@@ -99,6 +101,7 @@ from sysml_codegen.elaboration.occurrence import (
     build_occurrence_index,
     semantic_owner,
     slot_writer,
+    valued_declaration,
     writer_precedence,
 )
 from sysml_codegen.extraction import binding_evidence
@@ -684,6 +687,8 @@ class _ExactElaborator:
         self._value_writers: dict[tuple[ScopeId, FeatureSlotId], Any] = {}
         #: Dotted overrides the deep pass refused, by element id; the count check skips them.
         self._refused_dotted: set[UUID] = set()
+        #: Dotted membership lists already refused; the deep pass skips them.
+        self._membership_dotted: set[UUID] = set()
         self._readiness: list[ReadinessFinding] = []
         self._readiness_keys: set[tuple[DeclarationId, ReadinessCode]] = set()
 
@@ -826,6 +831,7 @@ class _ExactElaborator:
         return result
 
     def run(self) -> InstanceGraph:
+        self._check_membership_lists()
         self._build_value_nodes()
         self._apply_dotted_redefinitions()
         self._check_count_writers()
@@ -938,6 +944,145 @@ class _ExactElaborator:
     def _source_location(element: Any) -> tuple[str, int]:
         location = SysideAdapter.get_source_location(element)
         return location if location is not None else ("unknown", 0)
+
+    # ---- membership lists (design D4) ------------------------------------
+
+    def _check_membership_lists(self) -> None:
+        """Refuse a membership list the generator would not read.
+
+        Members come from multiplicity and subsetting only; a list written as a part's
+        value (``part :>> servers = (a, b);``) is not read. It is accepted only on the
+        collection's own declaration, own or inherited, when it names exactly the parts
+        that subset the collection there, each once, and no unnamed copy is left. A
+        package-level list is held to the same rule; a dotted list
+        (``:>> rack.servers = (a, b);``) is always refused, before the deep pass sees it.
+        """
+        part_usages = {
+            declaration_id_for(usage): usage
+            for usage in SysideAdapter.elements_of_type(self._model, "PartUsage")
+            if getattr(usage, "qualified_name", None) is not None
+        }
+        valued_slots = {
+            self._slots.slot_of(usage_id)
+            for usage_id, usage in part_usages.items()
+            if getattr(usage, "feature_value_expression", None) is not None
+        }
+        refused: set[UUID] = set()
+        for occurrence in self._occurrences.occurrences():
+            for child_id in occurrence.child_declaration_ids:
+                slot = self._slots.slot_of(child_id)
+                if slot in valued_slots:
+                    self._check_membership_list(
+                        part_usages[child_id],
+                        slot,
+                        self._occurrences.children_for_slot(occurrence.occurrence_id, slot),
+                        refused,
+                    )
+        for usage_id, usage in sorted(part_usages.items(), key=lambda item: item[0].to_wire()):
+            owner = semantic_owner(usage)
+            slot = self._slots.slot_of(usage_id)
+            if slot in valued_slots and SysideAdapter.is_instance(owner, "Package"):
+                self._check_membership_list(
+                    usage,
+                    slot,
+                    self._occurrences.roots_for_slot(declaration_id_for(owner), slot),
+                    refused,
+                )
+        for feature in SysideAdapter.elements_of_type(
+            self._model, "Feature", include_subtypes=True
+        ):
+            if not is_dotted_value_redefinition(feature):
+                continue
+            for relationship in getattr(feature, "owned_redefinitions", ()) or ():
+                redefined = getattr(relationship, "redefined_feature", None)
+                if redefined is None or not relationship_has_path(redefined):
+                    continue
+                try:
+                    path = exact_path_from_relationship(redefined)
+                except SemanticEvidenceError:
+                    # The deep pass refuses a path the factory cannot build.
+                    continue
+                collection = part_usages.get(DeclarationId(path.leaf.element_id))
+                if collection is not None:
+                    owner_name = str(
+                        getattr(semantic_owner(feature), "qualified_name", None) or "<unnamed>"
+                    )
+                    self._refuse_membership_list(
+                        feature,
+                        collection,
+                        "::".join(
+                            (owner_name, path.root.element_name, *path.resolved_member_names)
+                        ),
+                    )
+                    self._membership_dotted.add(SysideAdapter.element_id(feature))
+                    break
+
+    def _check_membership_list(
+        self,
+        usage: Any,
+        slot: FeatureSlotId,
+        filed: tuple[ExactOccurrence, ...],
+        refused: set[UUID],
+    ) -> None:
+        """Check the list ``usage`` carries against the members filed under its slot."""
+        listed = valued_declaration(usage)
+        if listed is None or SysideAdapter.element_id(listed) in refused:
+            return
+        referents: list[FeatureSlotId | None] = []
+        for use in self._membership_referents(listed):
+            try:
+                referents.append(self._slots.slot_of(DeclarationId(use.path.leaf.element_id)))
+            except KeyError:
+                referents.append(None)
+        members = {
+            occurrence.occurrence_id.steps[-1].containment_slot
+            for occurrence in filed
+            if occurrence.member_of_slot == slot
+        }
+        unnamed = any(occurrence.member_of_slot is None for occurrence in filed)
+        if (
+            referents
+            and len(set(referents)) == len(referents)
+            and set(referents) == members
+            and not unnamed
+        ):
+            return
+        refused.add(SysideAdapter.element_id(listed))
+        self._refuse_membership_list(
+            listed, usage, str(getattr(listed, "qualified_name", None) or "<unnamed>")
+        )
+
+    def _membership_referents(self, listed: Any) -> tuple[ExactReferenceUse, ...]:
+        return self._inventory.require_exact(
+            self._inventory.site_for(SysideAdapter.element_id(listed))
+        )
+
+    def _refuse_membership_list(self, listed: Any, collection: Any, reference: str) -> None:
+        names = [use.path.leaf.element_name for use in self._membership_referents(listed)]
+        collection_name = str(getattr(collection, "name", None) or "<collection>")
+        # Message text only: the collection's type names, for the form to write.
+        type_names = [
+            str(getattr(item, "name", None))
+            for item in (getattr(collection, "types", None) or ())
+            if getattr(item, "name", None) is not None
+        ]
+        type_name = type_names[0] if type_names else "Part"
+        member = names[0] if names else "a"
+        self._diagnose(
+            ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED,
+            None,
+            reference,
+            None,
+            f"{reference} lists the parts {collection_name!r} holds as its value "
+            f"`({', '.join(names)})`; the generator does not read a membership list, so it "
+            "would build default parts in their place. Declare each member beside the "
+            f"collection as a part that subsets it, `part {member} : {type_name} :> "
+            f"{collection_name} {{ ... }}`. A list is accepted only on the collection's own "
+            "declaration, naming exactly those parts once each, with no copy left over",
+            reference=reference,
+            location=self._source_location(listed),
+            reason=SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD,
+        )
 
     # ---- value population and precedence --------------------------------
 
@@ -1270,6 +1415,8 @@ class _ExactElaborator:
             self._model, "Feature", include_subtypes=True
         ):
             if not is_dotted_value_redefinition(feature):
+                continue
+            if SysideAdapter.element_id(feature) in self._membership_dotted:
                 continue
             owner = semantic_owner(feature)
             for relationship in getattr(feature, "owned_redefinitions", ()) or ():

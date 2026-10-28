@@ -54,6 +54,7 @@ __all__ = [
     "build_occurrence_index",
     "semantic_owner",
     "slot_writer",
+    "valued_declaration",
     "writer_precedence",
 ]
 
@@ -590,6 +591,12 @@ class OccurrenceIndex:
         self, occurrence_id: OccurrenceId, slot: FeatureSlotId
     ) -> tuple[ExactOccurrence, ...]:
         return self._children_by_parent_and_slot.get((occurrence_id, slot), ())
+
+    def roots_for_slot(
+        self, package_id: DeclarationId, slot: FeatureSlotId
+    ) -> tuple[ExactOccurrence, ...]:
+        """The package's root occurrences filed under ``slot``, named members included."""
+        return self._roots_by_package_and_slot.get((package_id, slot), ())
 
     def consumer_domain(self, scope: ScopeId) -> ConsumerDomain:
         anchors: dict[
@@ -1156,6 +1163,18 @@ def _redefined_declarations(usage: Any) -> tuple[Any, ...]:
         _chain_endpoint(relationship.redefined_feature)[0]
         for relationship in getattr(usage, "owned_redefinitions", ()) or ()
     )
+
+
+def valued_declaration(usage: Any) -> Any | None:
+    """The declaration whose value ``usage`` carries: its own, else the nearest one it
+    redefines (``part :>> servers;`` inherits the list written on ``servers``)."""
+    if getattr(usage, "feature_value_expression", None) is not None:
+        return usage
+    for redefined in _redefined_declarations(usage):
+        found = valued_declaration(redefined)
+        if found is not None:
+            return found
+    return None
 
 
 def _stated_multiplicity(usage: Any) -> tuple[Any, Any] | None:

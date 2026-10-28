@@ -458,6 +458,13 @@
         "SI_EDGE_DANGLING"
       ]
     },
+    "membership_list": {
+      "class": "container",
+      "note": "The one membership list that builds, a list restating the subsetting (silent-wrong-numbers D4, s7): real-TEAx value in tests/execution/test_named_subset_members_teax.py."
+    },
+    "membership_list/list_with_subsets": {
+      "class": "generating"
+    },
     "modeled_default_fidelity": {
       "class": "generating"
     },

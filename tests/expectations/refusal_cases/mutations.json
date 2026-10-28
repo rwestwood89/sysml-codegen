@@ -214,6 +214,15 @@
       "deep-override__two_dotted_writers__nested",
       "deep-override__two_dotted_writers__reordered"
     ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refuse_membership_list::coded::SI_MULTIPLICITY_UNSUPPORTED::1": [
+      "membership-list__disagrees_with_subsets",
+      "membership-list__dotted",
+      "membership-list__list_only__part_usage",
+      "membership-list__package_level",
+      "membership-list__repeated_referent",
+      "membership-list__shorter_than_count",
+      "membership-list__single_value"
+    ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._build_calculation_nodes::coded::SI_EDGE_DANGLING::1": [
       "calc-usage-typing__library_calc_def"
     ],
