@@ -775,6 +775,14 @@ At the coordinator's request, the repeated-parameter refusal (`elaboration_calc_
 
 **B1 (blocker): a membership list naming another part's members.** `_check_membership_list` (`elaborate.py`) compared only each referent's leaf slot, so `part rack1 : Rack { part :>> servers = (rack2.a, rack2.b); }` was accepted and built rack1's own members (35). A referent now counts only when it is written as a bare name, which SysIDE resolves in the list's own scope, so it names a member in the collection's parent; a chain or qualified name is refused with the existing `SI_MULTIPLICITY_UNSUPPORTED` / `elaboration_membership_list_unread`. The message now shows the list as written (`(rack2.a, rack2.b)`) and says the accepted list uses bare names. New case `membership-list__names_other_parents_members` (the audit's `a10` probe), added to the site's account row and `mutations.json`. Refusal records: the 7 existing membership cases' messages change (the wording) and the new case is added (208). `modeling-assumptions.md` membership row updated. Corpus: the only difference from the Phase 8 run is the new root (`evidence/corpus/b1-vs-base.txt`); s7 still builds.
 
+**A3: one owner-attachment rule.** `_writer_reaches` (writer precedence: does this writer's owner reach this scope?) and `_attachment` (`elaborate.py`: which scopes does this owner reach?) ask the same relation in opposite directions. The rule is now one function, `owner_attaches` (`occurrence.py`). `_writer_reaches` calls it, and `_attachment` keeps only those candidate occurrences from the index (`occurrences_for_type`, `occurrences_for_declaration`) that the rule accepts, so the two cannot disagree about a scope. The index still supplies the candidates. If it ever missed an occurrence the rule would accept, that would not be caught here. No byte change: the whole corpus is identical to the B1 run (`evidence/corpus/a3-vs-base.txt`), dc3 is identical, and every fusion-tea `check` and package matches the Phase 8 run.
+
+**Advisory, left as they are (per the coordinator):**
+- A1: the count check skips a count whose bound attribute has no value node (`_check_count_writers`, `elaborate.py`); no model found that reaches it.
+- A2: the count reader skips a dotted path the factory cannot build on `KeyError` (`occurrence.py`), relying on the deep pass to refuse it.
+- A4: a dotted alias in a part def is tagged `part_def` where the block form gives `part_usage`; provenance tag only (`OutputAlias.shape`), no number moves.
+- A5: the membership refusal has one site for its three forms, so a mutation cannot tell them apart (plan decision, Found while planning item 6).
+
 ---
 
 **Status**: Phases 0-8 done (2026-10-28); next `/_my_audit`

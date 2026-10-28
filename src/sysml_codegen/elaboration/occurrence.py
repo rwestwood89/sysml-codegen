@@ -817,16 +817,27 @@ def writer_precedence(
 
 def _writer_reaches(writer: SlotWriter, scope: WriterScope) -> bool:
     """Whether the writer's owner attaches to the scope (the owner-attachment rule)."""
+    return owner_attaches(writer.owner_kind, writer.owner_id, scope)
+
+
+def owner_attaches(owner_kind: str, owner_id: DeclarationId | None, scope: WriterScope) -> bool:
+    """The owner-attachment rule: whether an owner's members belong to ``scope``.
+
+    One rule for both directions it is asked in: writer precedence asks it of one scope
+    and many writers (``_writer_reaches``), and the elaborator's ``_attachment`` asks it of
+    one owner and the candidate scopes the occurrence index returns for that owner. A
+    package owner attaches to its own package scope; a part definition to every
+    occurrence typed by it or a specialization; a part usage to the occurrences of that
+    usage or of a usage that redefines it.
+    """
     if isinstance(scope, PackageWriterScope):
-        return writer.owner_kind == "package" and writer.owner_id == scope.package_id
-    if writer.owner_id is None:
+        return owner_kind == "package" and owner_id == scope.package_id
+    if owner_id is None:
         return False
-    if writer.owner_kind == "part_definition":
-        return writer.owner_id in scope.type_closure
-    if writer.owner_kind == "part_usage":
-        return writer.owner_id == scope.effective_usage_id or scope.usage_redefines(
-            writer.owner_id
-        )
+    if owner_kind == "part_definition":
+        return owner_id in scope.type_closure
+    if owner_kind == "part_usage":
+        return owner_id == scope.effective_usage_id or scope.usage_redefines(owner_id)
     return False
 
 
