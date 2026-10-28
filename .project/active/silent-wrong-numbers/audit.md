@@ -1,6 +1,6 @@
 # Audit: No silent wrong numbers from five model shapes
 
-**Verdict:** Needs Work (re-audit 2026-10-28: B1 fixed as reported, but the same gap remains through an alias, B2; see "Re-audit (B1, A3)" at the end)
+**Verdict:** Certify (after two re-audits on 2026-10-28: B1 and B2 fixed; see "Re-audit (B2, A6)" at the end)
 **Audited:** 2026-10-28
 **Branch:** `silent-wrong-numbers`
 **Commit:** `7604c1c5` (code diff `cc6ac4d0..7604c1c5 -- src tests docs`)
@@ -111,3 +111,29 @@ Not marked: per the caller's instructions this audit writes only `audit.md` and 
 - Whole corpus: compared with the first audit's run at `7604c1c5`, the one change is the new refused case (`evidence/audit/corpus-head2-vs-base.txt`, 108 lines against base).
 
 **Not checked in the re-audit:** ruff, mypy, dc3, fusion-tea and the item's TEAx test files were not re-run. The two commits touch only `elaborate.py`, `occurrence.py`, one doc row and refusal bookkeeping, and the corpus shows no output change. Other ways a bare name can reach another occurrence's member were not tried beyond aliases: imports, and `alias` inside the part def.
+
+---
+
+## Re-audit (B2, A6) — 2026-10-28
+
+**Verdict:** Certify. B2 is fixed, A6 is fixed, and I could not make the membership check accept another part's members or refuse a valid list of a part's own members. Commits checked: `eefcf6f0` (B2), `618e15ea` (A6), at HEAD `618e15ea`. Advisories A1, A2, A4 and A5 are still open; none blocks.
+
+### B2: fixed
+
+- The check now finds, for each listed name, the member occurrence filed under that slot in the collection's own parent. It accepts the name only if it resolves to that member's effective declaration, or to one that declaration redefines (`src/sysml_codegen/elaboration/elaborate.py:1033-1062`). The bare-name rule stays.
+- The B2 probe (`alias ra for rack2::a` where rack2 redefines `a`) now refuses with `elaboration_membership_list_unread`. Three new refusal cases pin it: `membership-list__alias_to_other_parents_members`, `__alias_in_def_to_other_parents_members` and `__import_of_other_parents_members`. B1's chain and qualified-name probes still refuse.
+- Valid lists still build, checked in TEAx. s7 gives 35, the reordered list 35, package parts with the members' names 35. A list in the def with rack2 redefining `b` gives 35 and 65; with rack2 redefining `a`, 35 and 25. A member redefined in a specializing def gives 60. A usage that redefines `a` and lists its own members gives 21. (`evidence/audit/reaudit2-teax.md`)
+- One question was not settled. An alias for `rack2::a` where rack2 does *not* redefine `a` names the shared feature `Rack::a`, so the check would accept it as rack1's own `a`. Under KerML that is what a qualified name means, so it is not a wrong number. My probe for it (c1) refused earlier, for an unrelated reason: design D2 refuses a dotted override over the member's own `default` writer. So I did not see the list check's answer for that shape.
+
+### A6: fixed
+
+- `occurrences_for_type` and `occurrences_for_declaration` now call `owner_attaches` themselves through a new `OccurrenceIndex.writer_scope` (`occurrence.py:552-586`). The redundant filter in `_attachment` is gone. The rule is written once.
+- A small leftover, not a finding: three functions still build the same `OccurrenceWriterScope` fields, `OccurrenceIndex.writer_scope`, `_CountReader.scope_of` and `_ExactElaborator._writer_scope`. They take their inputs from the same sources.
+- The corpus shows no output change from it.
+
+### Re-run on HEAD `618e15ea`
+
+- Whole licensed default lane: 9 failed, 9591 passed, 11 skipped, 178 deselected. The failures are exactly `evidence/baseline/failing.txt`, and the skips are the baseline's 11 (`evidence/audit/relane2.txt`).
+- Whole corpus: compared with the `287e915d` run, the only changes are the three new refused cases (`evidence/audit/corpus-head3-vs-base.txt`).
+
+**Not checked in this re-audit:** ruff, mypy, dc3, fusion-tea and the item's TEAx test files were not re-run. These two commits change only `elaborate.py`, `occurrence.py` and refusal bookkeeping, and the corpus shows no output change beyond the new cases. I did not read the three new cases' models; I checked only that they exist and refuse. The c1 shape (an alias to a member the other part does not redefine) was not reached.
