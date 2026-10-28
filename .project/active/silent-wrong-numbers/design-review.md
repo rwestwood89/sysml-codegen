@@ -230,3 +230,7 @@ Resolved 2026-10-28 by the orchestrating session under the owner's delegation. E
 - I did not re-read the design sections outside D3, M1-M4 and m1-m8, and I did not review the spec corrections in `2dda85df`.
 
 **Overall (after re-review):** Revise. Fix R1 in the design (named-member matching in the count reader plus a case, or a named refusal), and add R2, R3 and m5 as one-line notes. No further review round is needed for these if the design agent records how each was applied.
+
+### Re-review resolutions (orchestrator, 2026-10-28)
+
+R1 resolved by the first fix (the count reader also matches `member_of_slot`; `dotted_count_through_named_member` becomes an accepted fixture; the check stays as backstop). R2, R3 and m5 accepted. Applied in `design.md` at `be9c1fdd`. Verified by reading the diff against `307d7b30`: each of R1, R2, R3 and m5 is present in D3, B5, Implementation Notes, Potential Risks, Validation Approach and spec correction 6. No third review: the fixes are small and checkable from the text. R1 is design text only and is proven at implementation by its fixture.

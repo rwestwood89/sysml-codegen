@@ -53,6 +53,7 @@ Numbers use the reproducers in `evidence/repro/` and the review probes in `evide
 - [ ] `default_count/control_attribute_keyword` (usage writes `attribute :>> cell_count = 3`): 3 cells, 9.6.
 - [ ] Two usages of one part def with different counts each build their own count (for example `pack_a : Pack { :>> cell_count = 3; }` and `pack_b : Pack;` build 3 and 2 cells).
 - [ ] Dotted count override `c_dotted_count` (`part car : Car { :>> pack.cell_count = 3; }`): 3 cells, `car.energy` 9.6. Today it builds 2 cells and 6.4.
+- [ ] Dotted count through a named member, `dotted_count_through_named_member` (`:>> packs.cell_count = 3` beside `part a : Pack :> packs`): 3 cells per pack, total 6. Today it builds 2 per pack, total 4.
 - [ ] Case `g2__usage_override_of_referenced_bound` (a silent-loss case in the refusal corpus) changes from 2 copies to 3: its stored answer is re-captured, its `loss` entry removed, and its family dropped from `tests/conformance/test_silent_loss_seams.py:26`.
 
 **Written-out membership list: refused by name** `[AGENT]` (design D4)
