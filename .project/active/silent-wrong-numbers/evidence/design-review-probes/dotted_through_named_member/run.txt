@@ -1,0 +1,11 @@
+dnm__rack__total__total.json 10.0
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "dnm__rack__total__total",
+      "produced": true,
+      "relative_path": "dnm__rack__total__total.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "

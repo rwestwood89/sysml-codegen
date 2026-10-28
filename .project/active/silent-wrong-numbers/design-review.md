@@ -196,3 +196,37 @@ Resolved 2026-10-28 by the orchestrating session under the owner's delegation. E
 
 **Overall:** Rework, limited to D3 and invariant 1. The other decisions carry forward with M1-M4 and the minor items as revisions.
 **Next Steps:** Once resolutions are recorded, return to the design-agent session (or re-run `/_my_design`) and point it at this review. The reviewer does not edit the design. Q1 and Q2 go to the owner with the evidence above.
+
+---
+
+## Re-review (D3), 2026-10-28
+
+**Design:** `design.md` at `daf42a59`. **Scope:** only what C1 and the Rework covered: the revised D3 (one shared precedence function, dotted chains through the path factory, D2's conflict rule inside the function), the run-time count check, and invariant 1. I also say briefly whether M1-M4 and m1-m8 were applied. The rest of the review stands and was not redone.
+
+**Updated verdict: Revise. The Rework is resolved, with one Major left (R1) to fix in the design before plan.** The revised D3 has one owner for writer precedence, takes dotted chains from the same path factory the deep pass uses, and drops the fixture parity test. The run-time check is the right size for the one route the design says is still derived twice. But the design claims "no valid model reaches it", and a valid model does.
+
+### What I checked against the code
+
+- **The shared function can be pure and live in `occurrence.py`.** Everything it needs is already there: `_most_specific_definition` (`occurrence.py:686-690`, `:693`), `semantic_owner` and `SysideAdapter.is_instance`, and the slot index's `redefines` (`occurrence.py:547`). It does not need `_value_site`, which is elaborator-side (`elaborate.py:1191-1197`). D2's "usage-level redefinition" test reduces to "the writer is not the slot's root declaration and its owner is a part usage", which can be computed from the parser alone.
+- **`_select_writer` keeps its behaviour and its sites** if it calls the function with no dotted writers and keeps its own raise (`elaborate.py:1013-1024`). It is also called for calc usages (`elaborate.py:1308`), and the same holds there.
+- **Dotted chains through `exact_path_from_relationship` (`extraction/binding_source.py:210`) and `relationship_has_path` (`:273`) are already a reviewed row** (`_relationship_segments`, `tests/conformance/test_expression_evidence_ownership.py:113-125`). This is correct, and m2 is satisfied.
+- **The run-time check fits the existing machinery.** Elaboration collects diagnostics and raises them together at the end of `run()` in strict mode (`elaborate.py:787-799`). `SI_INTERNAL_DEFECT` exists (`diagnostics.py:37`). The site account already has a class for internal invariants (178 rows in `tests/expectations/refusal_cases/site_account.csv`). The check is about fifteen lines and needs two elaborator-side maps, not graph fields. That is not overengineering for what it guards.
+
+### Remaining issues
+
+- **R1 (Major). A valid model reaches the count check, so it is not an internal invariant.** The count reader matches the factory path's part segments by slot against the collection's parent path. The deep pass instead resolves the chain with `_resolve_semantic_reference(plural=True)`, and that reaches **named members** of the collection the chain names. On this branch (where `src/` equals main), `part rack : Rack { :>> servers.x = 5.0; }`, with `part a : Server :> servers` beside `servers`, sets both `rack.a.x` and `rack.servers[0].x` to 5.0 (`design-review-probes/dotted_through_named_member`). The count form of the same model is `:>> packs.cell_count = 3`, with `part a : Pack :> packs` (`design-review-probes/dotted_count_through_named_member`; today it builds 2 cells per pack, total 4, where the model means 3 cells per pack, total 6). Under the revised D3, the deep pass would put the dotted writer on `rack.a.cell_count`. The count reader would not match `rack.a`, whose step slot is `a`, not `packs`. So the check would refuse a valid model with "SI_INTERNAL_DEFECT: the generator disagrees with itself". This is not a silent number, but it is a false claim in the design. The account row and mutation witness the design plans would be wrong, and the modeller would get a message that blames the generator for a model that is fine. The fix is small. When matching a path segment, also accept an occurrence whose `member_of_slot` is the segment's slot (`ExactOccurrence.member_of_slot`, set at `occurrence.py:1323-1348`). Add `dotted_count_through_named_member` as an accepted fixture (3 cells per pack, total 6). Keep the check as the backstop for what is left. If the design agent cannot make the match agree, the alternative is to refuse dotted count chains through a collection that has named members, with a named reason and a case. Either way, the design should say that the check is reachable only through a generator defect, and why.
+- **R2 (Minor). Say where the scope filter lives.** Today the value builder filters candidates by scope before `_select_writer` (`elaborate.py:956-967`, using `_scopes_for_owner`, `:858`). The count reader runs on the half-built occurrence dict and cannot call that. If the shared function takes the whole slot list and applies the filter itself (usage writer owned by the occurrence's usage or by one it redefines; definition writer in the type closure), the filter has one owner. If each caller filters, that is a second copy. The count check would catch the copies disagreeing, but only as `SI_INTERNAL_DEFECT`. One sentence in D3 settles it. I recommend the function filtering.
+- **R3 (Minor). Keep a real model refusal from also showing a defect.** If the deep pass diagnoses a dotted count writer (for example `OVERRIDE_TARGET_MISSING`, `elaborate.py:1236-1245`, which collects and continues), the target's value node keeps the base writer. The count check then also reports `SI_INTERNAL_DEFECT` beside the real refusal. The check should skip a (scope, slot) the deep pass already diagnosed.
+
+### M1-M4 and m1-m8
+
+- **Applied as resolved:** M1 and M2 (D4's package-level and dotted bullets; the dotted check runs before the deep pass), M3 (Q1 rewritten with the per-design facts, plus Q1b on sequencing), M4 (D2, B3, Q2 and Potential Risks), m1 (every identity read listed with its line), m2, m3 (D5's pre-check covers an input past the last formal, with a message), m4, m6 (D3 "Unchanged outcomes"), m7 (B6 and invariant 8), m8 (the labels line under Related Artifacts).
+- **Not applied: m5.** The Research Findings and B5 still describe only `owned_members`. They do not say that `owned_features` and `owned_elements` show the same quirk, or that constraint routes are left alone because constraint inputs are a spec non-goal. One line each, in the design.
+
+### What I did not check in this pass
+
+- I did not run TEAx on `dotted_through_named_member` (I read its generated input values). For `dotted_count_through_named_member`, the 3-cells-per-pack, total-6 meaning is by hand.
+- The revised D3 is not implemented, so R1 is reasoned from the design text and today's deep-pass behaviour, not observed.
+- I did not re-read the design sections outside D3, M1-M4 and m1-m8, and I did not review the spec corrections in `2dda85df`.
+
+**Overall (after re-review):** Revise. Fix R1 in the design (named-member matching in the count reader plus a case, or a named refusal), and add R2, R3 and m5 as one-line notes. No further review round is needed for these if the design agent records how each was applied.
