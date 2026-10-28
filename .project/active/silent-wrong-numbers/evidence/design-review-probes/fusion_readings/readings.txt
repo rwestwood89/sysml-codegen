@@ -1,0 +1,109 @@
+aries_integrated_plant::heat_exchangers::evaluate [designs/aries_cs_integrated/plant.sysml]: flagged=2 same=0 differ=2 rename=0
+      divertor_available_in: position pbli_coolant.delivered_heat
+ | name divertor_coolant.delivered_heat
+
+      pbli_available_in: position divertor_coolant.delivered_heat
+ | name pbli_coolant.delivered_heat
+
+aries_integrated_plant::plant_ledger::evaluate [designs/aries_cs_integrated/plant.sysml]: flagged=57 same=0 differ=57 rename=0
+      fusion_power_in: position generator_auxiliaries.primary_pump_electric
+ | name source.selected_power
+
+      producer_mode_in: position generator_auxiliaries.other_electric_demand
+ | name source.selected_mode
+
+      nuclear_gain_in: position generator_auxiliaries.control_electric
+ | name deposition.nuclear_gain
+
+      auxiliary_heat_in: position generator_auxiliaries.cryo_electric
+ | name deposition.auxiliary_heat
+
+aries_constituent_inventory::full::recipe [designs/aries_cs_transfer/constituent_inventory.sysml]: flagged=8 same=0 differ=8 rename=0
+      fraction_1_in: position helium_fraction
+ | name lipb.volume_fraction
+
+      fraction_2_in: position lipb.volume_fraction
+ | name sic_insert.volume_fraction
+
+      fraction_3_in: position lipb.known_mass
+ | name ferritic_steel.volume_fraction
+
+      unquantified_fraction_in: position lipb.source_price_subtotal
+ | name helium_fraction
+
+aries_constituent_inventory::behind_divertor::recipe [designs/aries_cs_transfer/constituent_inventory.sysml]: flagged=8 same=0 differ=8 rename=0
+      fraction_1_in: position helium_fraction
+ | name lipb.volume_fraction
+
+      fraction_2_in: position lipb.volume_fraction
+ | name sic_insert.volume_fraction
+
+      fraction_3_in: position lipb.known_mass
+ | name ferritic_steel.volume_fraction
+
+      unquantified_fraction_in: position lipb.source_price_subtotal
+ | name helium_fraction
+
+aries_constituent_inventory::tapered::recipe [designs/aries_cs_transfer/constituent_inventory.sysml]: flagged=8 same=0 differ=8 rename=0
+      fraction_1_in: position helium_fraction
+ | name lipb.volume_fraction
+
+      fraction_2_in: position lipb.volume_fraction
+ | name sic_insert.volume_fraction
+
+      fraction_3_in: position lipb.known_mass
+ | name ferritic_steel.volume_fraction
+
+      unquantified_fraction_in: position lipb.source_price_subtotal
+ | name helium_fraction
+
+aries_constituent_inventory::reference_blanket_subset::totals [designs/aries_cs_transfer/constituent_inventory.sysml]: flagged=14 same=0 differ=14 rename=0
+      volume_1_in: position full.coverage
+ | name full.region_volume
+
+      volume_2_in: position behind_divertor.coverage
+ | name behind_divertor.region_volume
+
+      volume_3_in: position tapered.coverage
+ | name tapered.region_volume
+
+      coverage_1_in: position full.region_volume
+ | name full.coverage
+
+combinations_loop_brayton::loop_brayton::heat_exchangers::evaluate [designs/combinations/combinations_loop_brayton.sysml]: flagged=2 same=2 differ=0 rename=0
+combinations_plasma_chain::plasma_chain::heat_exchangers::evaluate [designs/combinations/combinations_plasma_chain.sysml]: flagged=2 same=0 differ=2 rename=0
+      divertor_available_in: position pbli_coolant.delivered_heat
+ | name divertor_coolant.delivered_heat
+
+      pbli_available_in: position divertor_coolant.delivered_heat
+ | name pbli_coolant.delivered_heat
+
+component_alternatives::plant::heat_exchangers::evaluate [designs/component_alternatives/plant.sysml]: flagged=2 same=2 differ=0 rename=0
+costed_loop_brayton::plant::heat_exchangers::evaluate [designs/costed_loop_brayton/costed_loop_brayton.sysml]: flagged=2 same=2 differ=0 rename=0
+mfe_plant::'MFE Power Plant'::supplementary [designs/generic_mfe/mfe_plant.sysml]: flagged=6 same=0 differ=6 rename=0
+      startup_net_class_in: position shipping_scope.cooling_exclusion
+ | name startup_cost_net_class_MWe_checked
+
+      decom_net_class_in: position shipping_scope.facility_exclusion
+ | name decom_cost_net_class_MWe_checked
+
+      n_mod_in: position shipping_scope.fuel_installation_exclusion
+ | name n_mod
+
+      delivered_shipping_exclusion_in: position startup_cost_net_class_MWe_checked
+ | name shipping_scope.cooling_exclusion
+
+whole_plant_conversion::plant::heat_exchangers::evaluate [designs/whole_plant_conversion/plant.sysml]: flagged=2 same=2 differ=0 rename=0
+mfe_power_core::Divertor::divheat [library/cost_structure/mfe_power_core.sysml]: flagged=12 same=0 differ=12 rename=0
+      p_alpha_heat_in: position target_capture_fraction
+ | name p_alpha_heat
+
+      p_coupled_in: position p_alpha_heat
+ | name p_coupled
+
+      p_aux_required_in: position p_coupled
+ | name p_aux_required
+
+      p_installed_coupled_in: position p_aux_required
+ | name p_installed_coupled
+

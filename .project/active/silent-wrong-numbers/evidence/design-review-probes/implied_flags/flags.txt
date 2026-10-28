@@ -1,0 +1,36 @@
+diag /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/design-review-probes/implied_flags/model.sysml:16:77: warning (namespace-distinguishability): Member name 'a' shadows IF::Sub::a
+calc usage IF::Plant::k1_inorder
+    'a' dir FeatureDirectionKind.In qn IF::Plant::k1_inorder::a [('IF::Sub::a', 'implied=True')]
+    'b' dir FeatureDirectionKind.In qn IF::Plant::k1_inorder::b [('IF::Sub::b', 'implied=True')]
+calc usage IF::Plant::k2_reversed
+    'b' dir FeatureDirectionKind.In qn IF::Plant::k2_reversed::b [('IF::Sub::a', 'implied=True')]
+    'a' dir FeatureDirectionKind.In qn IF::Plant::k2_reversed::a [('IF::Sub::b', 'implied=True')]
+calc usage IF::Plant::k3_typed_unprefixed
+    'b' dir FeatureDirectionKind.In qn IF::Plant::k3_typed_unprefixed::b [('IF::Sub::a', 'implied=True')]
+    'a' dir FeatureDirectionKind.In qn IF::Plant::k3_typed_unprefixed::a [('IF::Sub::b', 'implied=True')]
+calc usage IF::Plant::k4_spec_reversed
+    'b' dir FeatureDirectionKind.In qn IF::Plant::k4_spec_reversed::b [('IF::Sub::a', 'implied=True')]
+    'a' dir FeatureDirectionKind.In qn IF::Plant::k4_spec_reversed::a [('IF::Sub::b', 'implied=True')]
+calc usage IF::Plant::k5_spec3_third
+    'a' dir FeatureDirectionKind.In qn IF::Plant::k5_spec3_third::a [('IF::Sub3::c', 'implied=True')]
+    'b' dir FeatureDirectionKind.In qn IF::Plant::k5_spec3_third::b [('IF::Sub::b', 'implied=True')]
+    'c' dir FeatureDirectionKind.In qn IF::Plant::k5_spec3_third::c []
+calc usage IF::Plant::k6_spec3_named_c_first
+    'c' dir FeatureDirectionKind.In qn IF::Plant::k6_spec3_named_c_first::c [('IF::Sub3::c', 'implied=True')]
+    'a' dir FeatureDirectionKind.In qn IF::Plant::k6_spec3_named_c_first::a [('IF::Sub::b', 'implied=True')]
+    'b' dir FeatureDirectionKind.In qn IF::Plant::k6_spec3_named_c_first::b []
+calc usage IF::Plant::k7_fewer_match
+    'a' dir FeatureDirectionKind.In qn IF::Plant::k7_fewer_match::a [('IF::Sub::a', 'implied=True')]
+calc usage IF::Plant::k8_mixed_explicit_then_unprefixed
+    'b' dir FeatureDirectionKind.In qn IF::Plant::k8_mixed_explicit_then_unprefixed::b [('IF::Sub::b', 'implied=False')]
+    'a' dir FeatureDirectionKind.In qn IF::Plant::k8_mixed_explicit_then_unprefixed::a [('IF::Sub::b', 'implied=True')]
+calc usage IF::Plant::k9_redefines
+    'y' dir FeatureDirectionKind.In qn IF::Plant::k9_redefines::y [('IF::Sub::b', 'implied=False')]
+    'x' dir FeatureDirectionKind.In qn IF::Plant::k9_redefines::x [('IF::Sub::a', 'implied=False')]
+calc usage IF::Plant::k10_shorthand
+    'a' dir FeatureDirectionKind.In qn IF::Plant::k10_shorthand::a [('IF::Sub::a', 'implied=False')]
+    'b' dir FeatureDirectionKind.In qn IF::Plant::k10_shorthand::b [('IF::Sub::b', 'implied=False')]
+calc usage IF::Plant::k11_base
+calc usage IF::Plant2::k11_base
+    'b' dir FeatureDirectionKind.In qn IF::Plant2::k11_base::b [('IF::Sub::a', 'implied=True')]
+    'a' dir FeatureDirectionKind.In qn IF::Plant2::k11_base::a [('IF::Sub::b', 'implied=True')]

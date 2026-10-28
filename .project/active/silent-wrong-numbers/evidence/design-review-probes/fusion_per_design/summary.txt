@@ -1,0 +1,17 @@
+== aries_cs_integrated check_exit=1 ERROR: SysML parsing failed: Failed to load SysML models: root-0/design/plant.sysml:9:20: (reference-error) No Namespace named 'aries_cs_plasma_integration' found.; root-0/design/plant.sysml:20:38: (reference-error) No Feature 
+== aries_cs_transfer check_exit=1 ERROR: Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: distinct aliases render as 'fuel_system'/'exhaust_atoms_s': reference='aries_plasma_fuel__fuel_system__exhaust_atoms_s' [root-0/design/plasma
+== combinations check_exit=0 
+== component_alternatives check_exit=0 
+== costed_loop_brayton check_exit=0 
+== generic_mfe check_exit=0 
+== whole_plant_conversion check_exit=0 
+== generic_ife check_exit=0 
+== hif_ife check_exit=1 ERROR: SysML parsing failed: Failed to load SysML models: root-0/design/hif_plant.sysml:3:20: (reference-error) No Namespace named 'ife_plant' found.; root-0/design/hif_plant.sysml:4:20: (reference-error) No Namespace named 'if
+== stellarator_09 check_exit=1 ERROR: SysML parsing failed: Failed to load SysML models: root-0/design/stellarator_plant.sysml:3:20: (reference-error) No Namespace named 'mfe_plant' found.; root-0/design/stellarator_plant.sysml:10:20: (reference-error) No Na
+== magnet_materials check_exit=0 
+== aries_cs_integrated+aries_cs_transfer check_exit=1 ERROR: SysML parsing failed: elaborated source '///home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/design-review-probes/fusion_per_design/links/aries_cs_integrated%2Baries_cs_transfer/design/aries_cs_i
+== stellarator_09+generic_mfe check_exit=1 ERROR: SysML parsing failed: elaborated source '///home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/design-review-probes/fusion_per_design/links/stellarator_09%2Bgeneric_mfe/library/structure/mfe_plant_
+== hif_ife+generic_ife check_exit=1 ERROR: SysML parsing failed: elaborated source '///home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/design-review-probes/fusion_per_design/links/hif_ife%2Bgeneric_ife/design/hif_ife/hif_plant.sysml' is 
+== aries_cs_integrated+aries_cs_transfer check_exit=1 ERROR: Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: distinct aliases render as 'compressor_2'/'temperature_out': reference='aries_nominal_brayton__compressor_2__temperature_out' [root-0/design/
+== stellarator_09+generic_mfe check_exit=0 
+== hif_ife+generic_ife check_exit=0 
