@@ -1,0 +1,6 @@
+CalculationDefinition ov::Twice owned_members [('ReferenceUsage', 'v'), ('ReferenceUsage', 'r')] inputs ['v']
+CalculationDefinition ov::Bare owned_members [('OperatorExpression', None), ('OperatorExpression', None)] inputs ['a']
+CalculationUsage ov::Site::m owned_members [('OperatorExpression', None), ('OperatorExpression', None)] inputs ['v']
+ConstraintDefinition ov::K owned_members [('OperatorExpression', None), ('OperatorExpression', None)] inputs ['x']
+ConstraintUsage ov::Site::k owned_members [('ReferenceUsage', 'x')] inputs ['x']
+ConstraintUsage ov::Site::k2 owned_members [('OperatorExpression', None), ('OperatorExpression', None)] inputs ['y']
