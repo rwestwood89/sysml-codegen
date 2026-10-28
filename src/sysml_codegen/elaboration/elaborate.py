@@ -2329,8 +2329,15 @@ class _ExactElaborator:
         consumer: CalcNode | ConstraintNode,
     ) -> None:
         unbound: list[DeclarationId] = []
+        refused = (
+            self._refused_calc_inputs(usage, definition, consumer)
+            if isinstance(consumer, CalcNode) and definition is not None
+            else set()
+        )
         for member in getattr(usage, "owned_members", None) or ():
             if self._direction(member) != "in":
+                continue
+            if SysideAdapter.element_id(member) in refused:
                 continue
             member_id = declaration_id_for(member)
             if definition is None:
@@ -2344,11 +2351,17 @@ class _ExactElaborator:
                 effective_formal_id if isinstance(consumer, ConstraintNode) else member_id
             )
             port = ConsumerPortId(consumer.node_id, structural_formal_id)
-            name = str(getattr(member, "name", None) or "input")
-            consumer.input_names[port] = display_name(name)
             extracted = None
             if isinstance(consumer, CalcNode):
                 extracted = self._calculation_input_attribute(consumer, effective_formal_id)
+            # A calc input port is named by the formal it binds (design D5), so
+            # ``in y redefines b = small;`` feeds the body's ``b``; the key stays the member.
+            name = str(
+                (extracted.name if extracted is not None else None)
+                or getattr(member, "name", None)
+                or "input"
+            )
+            consumer.input_names[port] = display_name(name)
             consumer.input_metadata[port] = PortMetadata(
                 python_type=(
                     extracted.python_type
@@ -2402,6 +2415,75 @@ class _ExactElaborator:
                 )
             )
         consumer.unbound_formals = tuple(unbound)
+
+    def _refused_calc_inputs(
+        self, usage: Any, definition: Any, consumer: CalcNode
+    ) -> set[UUID]:
+        """Refuse the calc inputs whose formal is not one clear parameter (design D5, D6).
+
+        Read before any member's identity: two inputs on one formal, or an unprefixed input
+        past the definition's last parameter (SysIDE gives it no redefinition), are each
+        reported, all in this one run. Returns the element ids of the refused members,
+        which the caller skips.
+        """
+        inputs = [
+            member
+            for member in getattr(usage, "owned_members", None) or ()
+            if self._direction(member) == "in"
+        ]
+        usage_name = str(getattr(usage, "qualified_name", None) or consumer.display_path)
+        definition_name = str(getattr(definition, "qualified_name", None) or "")
+        refused: set[UUID] = set()
+        by_formal: dict[FeatureSlotId, list[tuple[Any, Any]]] = defaultdict(list)
+        for member in inputs:
+            formals = [
+                relationship.redefined_feature
+                for relationship in getattr(member, "owned_redefinitions", ()) or ()
+                if getattr(relationship, "redefined_feature", None) is not None
+            ]
+            if not formals:
+                count = len(self._effective_input_formals(definition))
+                self._diagnose(
+                    ElaborationCode.SI_BINDING_AMBIGUOUS,
+                    consumer.node_id,
+                    consumer.display_path,
+                    str(getattr(member, "name", None) or "input"),
+                    f"calc usage {usage_name} input {getattr(member, 'name', None)!r} has no "
+                    f"parameter at its position: {definition_name} has {count} input "
+                    "parameters, and an input written without `:>>` binds the parameter at "
+                    "its position. Bind an existing parameter by name, `in :>> <parameter> "
+                    "= ...;`, or remove the input",
+                    reference=usage_name,
+                    location=self._source_location(member),
+                    reason=SiteReason.ELABORATION_CALC_INPUT_PAST_LAST_FORMAL,
+                )
+                refused.add(SysideAdapter.element_id(member))
+                continue
+            for formal in formals:
+                by_formal[self._slots.slot_of(declaration_id_for(formal))].append(
+                    (member, formal)
+                )
+        for pairs in by_formal.values():
+            if len(pairs) < 2:
+                continue
+            formal_name = str(getattr(pairs[0][1], "qualified_name", None) or "")
+            written = ", ".join(
+                repr(str(getattr(member, "name", None) or "input")) for member, _ in pairs
+            )
+            self._diagnose(
+                ElaborationCode.SI_BINDING_AMBIGUOUS,
+                consumer.node_id,
+                consumer.display_path,
+                formal_name,
+                f"calc usage {usage_name} binds parameter {formal_name} {len(pairs)} times "
+                f"(inputs {written}), so its value is not one input. Bind each parameter "
+                "once, by name: `in :>> <parameter> = ...;`",
+                reference=usage_name,
+                location=max(self._source_location(member) for member, _ in pairs),
+                reason=SiteReason.ELABORATION_CALC_INPUT_FORMAL_REPEATED,
+            )
+            refused.update(SysideAdapter.element_id(member) for member, _ in pairs)
+        return refused
 
     def _collect_unbound_constraint_formals(
         self, definition: Any, consumer: ConstraintNode

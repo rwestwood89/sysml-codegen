@@ -742,7 +742,7 @@ A part usage typed by two definitions where neither specializes the other, and b
 
 ### Formal redefinition order
 
-How a skipped formal is diagnosed when a calc usage redefines formals out of order is backlog item `POSITIONAL-FORMAL-REDEFINITION` (`.project/backlog/BACKLOG.md`). Its hazard entry, supplied by EXEC-SUBSET-CONTRACT Item 4, is agentic-mbse `docs/patterns/semantic-hazards.md`, positional input binding (anchor `positional-input-binding`).
+A calc usage's input binds the formal SysIDE resolves for it, and its generated input takes that formal's name (silent-wrong-numbers D5): `in y redefines b = small;` feeds `b`, and an input written without `:>>` binds the parameter at its position, as SysIDE reads it. Two inputs on one formal (`in a = big; in :>> a = small;`) and an input without `:>>` past the definition's last parameter are refused with `SI_BINDING_AMBIGUOUS` (`elaboration_calc_input_formal_repeated`, `elaboration_calc_input_past_last_formal`), every such input in one run; bind each parameter once, by name, `in :>> <parameter> = ...;`. Cases `calc-input-formal__repeated_formal`, `calc-input-formal__past_last_formal`; real-TEAx values in `tests/execution/test_calc_input_formal_teax.py`. The hazard entry is agentic-mbse `docs/patterns/semantic-hazards.md`, positional input binding (anchor `positional-input-binding`).
 
 ---
 

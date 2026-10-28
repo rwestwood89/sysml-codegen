@@ -594,6 +594,42 @@
     }
    }
   ],
+  "case:calc-input-formal__past_last_formal": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PL__plant__diff: reference='PL::Plant::diff': calc usage PL::Plant::diff input 'c' has no parameter at its position: PL::Sub has 2 input parameters, and an input written without `:>>` binds the parameter at its position. Bind an existing parameter by name, `in :>> <parameter> = ...;`, or remove the input [root-0/model.sysml:7] (reason: elaboration_calc_input_past_last_formal)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_PAST_LAST_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-input-formal__repeated_formal": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PM2__plant__diff: reference='PM2::Plant::diff': calc usage PM2::Plant::diff binds parameter PM2::Sub::a 2 times (inputs 'a', 'a'), so its value is not one input. Bind each parameter once, by name: `in :>> <parameter> = ...;` [root-0/model.sysml:7] (reason: elaboration_calc_input_formal_repeated)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_FORMAL_REPEATED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:calc-output-reference__definition_member": [
    {
     "level": "ERROR",
@@ -760,14 +796,14 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EDGE_DANGLING: <model>: input slot FeatureSlotId(root_declaration=DeclarationId(value=UUID('98b7332b-ac4c-572d-88c0-bb2f906fb76f'))) has no effective formal on selected definition 7d05aaaf-c486-5f42-9cfb-9cfab2de8ec1 (reason: elaboration_bound_input_formal_missing)",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: fx__site__c: reference='fx::Site::c': calc usage fx::Site::c input 'z' has no parameter at its position: fx::Twice has 1 input parameters, and an input written without `:>>` binds the parameter at its position. Bind an existing parameter by name, `in :>> <parameter> = ...;`, or remove the input [root-0/model.sysml:4] (reason: elaboration_calc_input_past_last_formal)",
     "refusal": {
      "items": [
       {
-       "code": "ElaborationCode.SI_EDGE_DANGLING",
-       "reason": "SiteReason.ELABORATION_BOUND_INPUT_FORMAL_MISSING",
-       "source_file": null,
-       "source_line": null
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_PAST_LAST_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 4
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"
@@ -1653,6 +1689,24 @@
        "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
        "source_file": "root-0/model.sysml",
        "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:constraint-binding__undeclared_input": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EDGE_DANGLING: <model>: input slot FeatureSlotId(root_declaration=DeclarationId(value=UUID('0cc13b56-bba7-52a0-b611-4fcf71785237'))) has no effective formal on selected definition 87bd5ebe-0f48-52ad-b5ce-810a4a861e37 (reason: elaboration_bound_input_formal_missing)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EDGE_DANGLING",
+       "reason": "SiteReason.ELABORATION_BOUND_INPUT_FORMAL_MISSING",
+       "source_file": null,
+       "source_line": null
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"

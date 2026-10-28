@@ -32,6 +32,8 @@ class ElaborationCode(StrEnum):
     SI_RENDERING_COLLISION = "SI_RENDERING_COLLISION"
     SI_SNAPSHOT_INVALID = "SI_SNAPSHOT_INVALID"
     EXTRACTION_DIAGNOSTIC_BLOCKING = "EXTRACTION_DIAGNOSTIC_BLOCKING"
+    #: A calc input whose parameter is not one clear formal (silent-wrong-numbers D6).
+    SI_BINDING_AMBIGUOUS = "SI_BINDING_AMBIGUOUS"
     #: Not a statement about the model. This one names a defect in the
     #: generator itself, so a user can tell "your model" from "our bug".
     SI_INTERNAL_DEFECT = "SI_INTERNAL_DEFECT"
@@ -97,6 +99,8 @@ class SiteReason(StrEnum):
     ELABORATION_COUNT_WRITER_DISAGREES = "elaboration_count_writer_disagrees"
     ELABORATION_MEMBERSHIP_LIST_UNREAD = "elaboration_membership_list_unread"
     ELABORATION_CALC_USAGE_RESULT_EXPRESSION = "elaboration_calc_usage_result_expression"
+    ELABORATION_CALC_INPUT_FORMAL_REPEATED = "elaboration_calc_input_formal_repeated"
+    ELABORATION_CALC_INPUT_PAST_LAST_FORMAL = "elaboration_calc_input_past_last_formal"
     ELABORATION_CALC_DEF_PAYLOAD_MISSING = "elaboration_calc_def_payload_missing"
     ELABORATION_USAGE_DEFINITION_TYPING_COUNT = "elaboration_usage_definition_typing_count"
     ELABORATION_CONSTRAINT_DEFINITION_DISAGREES = "elaboration_constraint_definition_disagrees"

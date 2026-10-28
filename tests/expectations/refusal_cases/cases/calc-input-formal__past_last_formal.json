@@ -1,0 +1,23 @@
+{
+  "id": "calc-input-formal__past_last_formal",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      7,
+      7
+    ],
+    "description": "an unprefixed input `in c = 1.0` past `Sub`'s last parameter, which SysIDE gives no redefinition"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_BINDING_AMBIGUOUS"
+    ],
+    "reasons": [
+      "elaboration_calc_input_past_last_formal"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::1"
+    ]
+  }
+}

@@ -231,6 +231,13 @@
       "indexed-reference__indexed_reference__other_expression_site",
       "invocation-callable__unsupported_callable__other_expression_site"
     ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::1": [
+      "calc-input-formal__past_last_formal",
+      "calc-usage-binding__undeclared_input"
+    ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::2": [
+      "calc-input-formal__repeated_formal"
+    ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._build_calculation_nodes::coded::SI_EDGE_DANGLING::1": [
       "calc-usage-typing__library_calc_def"
     ],
@@ -241,7 +248,7 @@
       "constraint-typing__inherited_by_subsetting"
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._effective_formal_for_member::coded::SI_EDGE_DANGLING::1": [
-      "calc-usage-binding__undeclared_input"
+      "constraint-binding__undeclared_input"
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._feature_python_type::coded::SI_EDGE_DANGLING::2": [
       "feature-type__subsetting_without_typing"

@@ -1,6 +1,6 @@
 # Implementation Plan: No silent wrong numbers from five model shapes
 
-**Status:** In progress (Phases 0-5 done, 2026-10-28)
+**Status:** In progress (Phases 0-6 done, 2026-10-28)
 **Created:** 2026-10-28
 **Last Updated:** 2026-10-28
 **Branch / base:** `silent-wrong-numbers` at `d4da90f3`; `src/` and `tests/` are identical to main `cc6ac4d0`, which is the base every comparison below runs against.
@@ -410,21 +410,21 @@ Read `big` and `small` from the models when writing the literals; the spec gives
 
 See design.md#key-decisions (D5, D6) and design.md#architecture ("Calc input flow").
 
-- [ ] `tests/fixtures/calc_input_formal/<name>/model.sysml` (NEW): `p_explicit_rename`, `p_inorder` (from `evidence/spec-review-scratch/`), `positional_byname` (from `evidence/repro/positional/`); classed generating; TEAx test above.
-- [ ] Refusal cases (NEW): `calc-input-formal__repeated_formal` (`p_mixed2`), `calc-input-formal__past_last_formal` (the `k5_spec3_third` usage from `evidence/design-review-probes/implied_flags/model.sysml:13`, alone in its own model).
-- [ ] `src/sysml_codegen/elaboration/elaborate.py:1961-2040` (`_collect_bound_members`): for a calc usage only (`consumer` is a `CalcNode`; constraint inputs are a spec non-goal), a pre-check over the `in` members before any identity read, refusing a formal reached twice and an unprefixed member with no redefinition, through `_diagnose`, reporting every such input in one run; skip refused members. The port name (`elaborate.py:1983-1984`) becomes the name of the calc-def input record `_calculation_input_attribute` (`:2113`) already matched by the effective formal. The port key stays `ConsumerPortId(consumer.node_id, member_id)`.
-- [ ] `diagnostics.py`: `SI_BINDING_AMBIGUOUS` in `ElaborationCode`; reasons `ELABORATION_CALC_INPUT_FORMAL_REPEATED`, `ELABORATION_CALC_INPUT_PAST_LAST_FORMAL`. Site rows; `mutations.json` entries. A new `ElaborationCode` member may need adding to code lists in tests (`tests/conformance/test_diagnostic_provenance_sites.py:45` lists codes); run the lane and add it where a test enumerates codes.
-- [ ] Messages per design.md#implementation-notes ("Message for an input past the last formal").
-- [ ] `docs/architecture/modeling-assumptions.md:758`: ports follow SysIDE's formal; the two refusals and their forms.
+- [x] `tests/fixtures/calc_input_formal/<name>/model.sysml` (NEW): `p_explicit_rename`, `p_inorder` (from `evidence/spec-review-scratch/`), `positional_byname` (from `evidence/repro/positional/`); classed generating; TEAx test above.
+- [x] Refusal cases (NEW): `calc-input-formal__repeated_formal` (`p_mixed2`), `calc-input-formal__past_last_formal` (the `k5_spec3_third` usage from `evidence/design-review-probes/implied_flags/model.sysml:13`, alone in its own model).
+- [x] `src/sysml_codegen/elaboration/elaborate.py:1961-2040` (`_collect_bound_members`): for a calc usage only (`consumer` is a `CalcNode`; constraint inputs are a spec non-goal), a pre-check over the `in` members before any identity read, refusing a formal reached twice and an unprefixed member with no redefinition, through `_diagnose`, reporting every such input in one run; skip refused members. The port name (`elaborate.py:1983-1984`) becomes the name of the calc-def input record `_calculation_input_attribute` (`:2113`) already matched by the effective formal. The port key stays `ConsumerPortId(consumer.node_id, member_id)`.
+- [x] `diagnostics.py`: `SI_BINDING_AMBIGUOUS` in `ElaborationCode`; reasons `ELABORATION_CALC_INPUT_FORMAL_REPEATED`, `ELABORATION_CALC_INPUT_PAST_LAST_FORMAL`. Site rows; `mutations.json` entries. A new `ElaborationCode` member may need adding to code lists in tests (`tests/conformance/test_diagnostic_provenance_sites.py:45` lists codes); run the lane and add it where a test enumerates codes.
+- [x] Messages per design.md#implementation-notes ("Message for an input past the last formal").
+- [x] `docs/architecture/modeling-assumptions.md:758`: ports follow SysIDE's formal; the two refusals and their forms.
 
 ### Validation
 
 **Automated:**
-- [ ] TEAx: the three cases give 7.
-- [ ] Licensed default lane.
-- [ ] Whole corpus against Phase 0: earlier differences and new roots only (B3: no out-of-order or renamed calc input in the corpus). A changed reason on a refusing root that used to stop at `SI_RENDERING_COLLISION` or `SI_ID_UNSTABLE` for one of these shapes is listed.
-- [ ] dc3 identical.
-- [ ] fusion-tea `run.sh` on the branch into `evidence/fusion/phase6/`: `diff -rq` the generated packages against `evidence/fusion/base/`. Every difference is a usage among the 13 in `evidence/design-probes/shape_scan/consumers.txt`; list each with the usage and whether its readings differ (`evidence/design-review-probes/fusion_readings/readings.txt`). This is the record of what "build by position" changes, for the owner's Q1.
+- [x] TEAx: the three cases give 7.
+- [x] Licensed default lane.
+- [x] Whole corpus against Phase 0: earlier differences and new roots only (B3: no out-of-order or renamed calc input in the corpus). A changed reason on a refusing root that used to stop at `SI_RENDERING_COLLISION` or `SI_ID_UNSTABLE` for one of these shapes is listed.
+- [x] dc3 identical.
+- [x] fusion-tea `run.sh` on the branch into `evidence/fusion/phase6/`: `diff -rq` the generated packages against `evidence/fusion/base/`. Every difference is a usage among the 13 in `evidence/design-probes/shape_scan/consumers.txt`; list each with the usage and whether its readings differ (`evidence/design-review-probes/fusion_readings/readings.txt`). This is the record of what "build by position" changes, for the owner's Q1.
 
 **What We Know Works After This Phase:** the input schema and the calc body agree on names for every input form, so renamed inputs no longer crash at run.
 
@@ -679,6 +679,34 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 
 **Deviations:** the refusal sits in a helper, `_refuse_own_result_expression`, called from `_build_calculation_nodes`, so its site ID names the helper; the plan placed it in `_build_calculation_nodes` itself. Nothing else in that function is renumbered either way.
 
+### Phase 6 notes (2026-10-28)
+
+**Completed:** calc input ports take the formal's name; two inputs on one formal and an unprefixed input past the last parameter are refused with the new code `SI_BINDING_AMBIGUOUS`. On its own this phase builds unprefixed inputs by position, SysIDE's reading: `positional_reversed` gives -7, `p_renamed` 7, `p_fewer_other` 2 (checked in TEAx, not pinned by a test).
+
+**What changed:**
+- `elaborate.py`, `_collect_bound_members`: for a calc usage, `_refused_calc_inputs` runs first over the `in` members, reading only each member's redefinitions (no identity read). An input with no redefinition is refused (`ELABORATION_CALC_INPUT_PAST_LAST_FORMAL`, site `::1`; the message names the definition's parameter count and `in :>> <parameter> = ...;`); a formal slot reached by two or more inputs is refused once, naming the inputs (`ELABORATION_CALC_INPUT_FORMAL_REPEATED`, site `::2`). Every such input is reported in one run and the refused members are skipped. The port key is unchanged; its name is the calc-def input record's name (`_calculation_input_attribute`), falling back to the member's name for constraint ports.
+- `diagnostics.py`: `ElaborationCode.SI_BINDING_AMBIGUOUS` and the two reasons. No test enumerates codes in a way that needed it added. `site_account.csv`: two rows (501 sites). `mutations.json`: the two sites. `modeling-assumptions.md` (§ Formal redefinition order): ports follow SysIDE's formal; the two refusals and the form that works.
+- Fixtures `tests/fixtures/calc_input_formal/{p_explicit_rename,p_inorder,positional_byname}` and `tests/execution/test_calc_input_formal_teax.py` (7, 7, 7). Cases `calc-input-formal__repeated_formal` (`p_mixed2`) and `calc-input-formal__past_last_formal`.
+
+**Roots that changed (`evidence/corpus/phase6-vs-base.txt`):**
+- New roots: the three fixtures (generated) and the two cases (refused).
+- `refusal_cases__calc-usage-binding__undeclared_input` (`calc c : Twice { in x = a; in z = a; }`): changed reason. It stopped at `SI_EDGE_DANGLING` / `elaboration_bound_input_formal_missing` (no effective formal); `in z` is the past-last shape, so it now refuses with `SI_BINDING_AMBIGUOUS` / `elaboration_calc_input_past_last_formal`. Still refused; re-captured. The old site (`_effective_formal_for_member::coded::SI_EDGE_DANGLING::1`) is still reached by a constraint usage, so a new case `constraint-binding__undeclared_input` keeps it witnessed (`mutations.json` and its account row point to it).
+- No other root changed.
+
+**fusion-tea with Phase 6 alone (`evidence/fusion/phase6/`, wiring in `evidence/fusion/phase6-wiring.txt`):** exits unchanged (9 generate, the two aries folders still stop at `SI_RENDERING_COLLISION`). Five generated packages differ: `combinations`, `component_alternatives`, `costed_loop_brayton`, `whole_plant_conversion`, `stellarator_09+generic_mfe`. The usages whose numbers change are the three whose inputs now take a different source:
+- `combinations_plasma_chain::plasma_chain::heat_exchangers::evaluate` (in `combinations`): `pbli_available_in` and `divertor_available_in` swap sources (pbli and divertor coolant delivered heat). Readings differ=2.
+- `mfe_power_core::Divertor::divheat`, built as `stellarator_09::stellaris::divertor::divheat` (in `stellarator_09+generic_mfe`): 12 inputs take other sources. Readings differ=12.
+- `mfe_plant::'MFE Power Plant'::supplementary`, built as `stellarator_09::stellaris::supplementary` (in `stellarator_09+generic_mfe`): 6 inputs take other sources. Readings differ=6.
+- The other differences are input names only: the `heat_exchangers::evaluate` usages in `combinations_loop_brayton`, `component_alternatives`, `costed_loop_brayton` and `whole_plant_conversion` (readings same=2) swap two names fed from one source each, so their numbers do not change.
+- Not built in any folder, so unaffected here: the aries usages (their folders refuse earlier) and `generic_mfe` alone, which instantiates no MFE plant (its package holds constraints only, byte-identical).
+- No number was computed in TEAx for these: the changed modules call handwritten stubs. "Change their numbers" means their inputs are wired to different sources.
+
+**Exit checks:** TEAx: `test_calc_input_formal_teax.py` 3 passed; Phases 2-4 TEAx tests still pass (39 in all). Licensed lane: 9 failed (the Phase 0 IDs), 9407 passed, 11 skipped. ruff: identical to the baseline. mypy: clean. `refusal_records.py compare`: 4 of 200 differ (the two new cases, the re-captured case, the constraint case); then `record` (203). dc3: byte-identical.
+
+**Deviations:**
+- `calc-input-formal__past_last_formal` is not `k5_spec3_third` alone: `Sub3 :> Sub` inherits its only result, which the extractor does not see, so that model refuses for having no output. The case is `calc diff : Sub { in a = big; in b = small; in c = 1.0; }`, the same shape (SysIDE gives `c` no redefinition).
+- `p_mixed` (`in :>> b = small; in a = big;`) is refused by this phase as a repeated formal: SysIDE binds the unprefixed `a` to `Sub::b` by position, the formal `:>> b` already takes.
+
 ---
 
-**Status**: In progress (Phases 0-5 done)
+**Status**: In progress (Phases 0-6 done)

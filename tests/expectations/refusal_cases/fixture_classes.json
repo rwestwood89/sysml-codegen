@@ -16,6 +16,19 @@
     "attr_expr_probe": {
       "class": "generating"
     },
+    "calc_input_formal": {
+      "class": "container",
+      "note": "Calc input ports named by the formal SysIDE resolves (silent-wrong-numbers D5): real-TEAx values in tests/execution/test_calc_input_formal_teax.py."
+    },
+    "calc_input_formal/p_explicit_rename": {
+      "class": "generating"
+    },
+    "calc_input_formal/p_inorder": {
+      "class": "generating"
+    },
+    "calc_input_formal/positional_byname": {
+      "class": "generating"
+    },
     "catf_mfe_d5": {
       "class": "not_a_model",
       "note": "Only the sealed snapshot is kept; its .sysml fork collapsed in REPO-CLEANUP Move C (scripts/make_d5_variant.py regenerates it)."
