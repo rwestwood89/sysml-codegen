@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# No deletes (2026-10-28): an agent script once ran `rm -rf /run` through an empty variable.
 # Build and run the TEAx execution lane for one codegen commit (args: <codegen commit> <empty work folder>).
 # Adapted from .project/active/subset-profile-screen/evidence/execution-lane/lane.sh: codegen is
 # this checkout, agentic-mbse is the committed HEAD of /home/reid/src/agentic-mbse (the editable
@@ -11,7 +12,7 @@ AGR=/home/reid/src/agentic-mbse
 SHA=$(git -C "$CG" rev-parse "$1"); L=$2
 AG=$(git -C "$AGR" rev-parse HEAD)
 TX=8d877460ac4f6f264561d916e40c1708adb13397
-rm -rf "$L"; mkdir -p "$L/artifacts" "$L/codegen" "$L/agentic-src"
+if [ -e "$L" ]; then echo "refusing: $L exists; pass a new folder"; exit 1; fi; mkdir -p "$L/artifacts" "$L/codegen" "$L/agentic-src"
 git -C "$CG" archive --format=tar "$SHA" > "$L/artifacts/codegen-${SHA:0:8}.tar"
 tar -xf "$L/artifacts/codegen-${SHA:0:8}.tar" -C "$L/codegen"
 git -C /home/reid/src/teax archive --format=tar "$TX" > "$L/artifacts/teax-8d877460.tar"
