@@ -1,6 +1,6 @@
 # Audit: No silent wrong numbers from five model shapes
 
-**Verdict:** Needs Work (one narrow Blocker, B1; everything else verified)
+**Verdict:** Needs Work (re-audit 2026-10-28: B1 fixed as reported, but the same gap remains through an alias, B2; see "Re-audit (B1, A3)" at the end)
 **Audited:** 2026-10-28
 **Branch:** `silent-wrong-numbers`
 **Commit:** `7604c1c5` (code diff `cc6ac4d0..7604c1c5 -- src tests docs`)
@@ -82,3 +82,32 @@ Checked, on HEAD `7604c1c5`:
 Not marked: per the caller's instructions this audit writes only `audit.md` and `evidence/audit/`, so it did not tick boxes in `plan.md` or `spec.md`, did not update `CURRENT_WORK.md`, and did not append the lens block to `product-lens.md` (it is in `evidence/audit/product-lens-block.md`). The spec's boxes were already ticked by the implementer; with B1 open, the membership criterion "a list that disagrees with them is refused" should not be read as met.
 
 **Not checked:** fusion-tea was not re-run on HEAD (the receipt ran at `72042ecf`; `47fd0299` changes only the repeated-parameter message, which the fusion receipt does not show firing). The full real-TEAx lane (178 tests) was not re-run; only the item's four files were. Native SysIDE values were not re-run. The KerML text on implied positional redefinition and on outer-wins override precedence (design B2) was not read. Whether A1's skip can be reached by a valid model is not settled; I only failed to reach it. Calc usages redefining other calc usages with renamed inputs were not traced. The follow-up patch for fusion-tea and the agentic-mbse guidance text were not checked for correctness, only for existence.
+
+---
+
+## Re-audit (B1, A3) — 2026-10-28
+
+**Verdict:** Needs Work. The fix for B1 refuses chains and qualified names, but a bare name can be an alias, and an alias can point at another part's member of the same slot. That model still builds the local members' number with exit 0 (new Blocker B2). A3 is addressed in name only (advisory A6). Commits checked: `bce0255c` (B1), `287e915d` (A3), at HEAD `287e915d`.
+
+### B1: fixed as reported, one way around it left
+
+- The check now accepts a referent only when it is written as a bare, one-segment name (`src/sysml_codegen/elaboration/elaborate.py:1047`). The original probe `(rack2.a, rack2.b)` and a qualified-name list `(rack2::a, rack2::b)` now refuse with `elaboration_membership_list_unread`. A new case `membership-list__names_other_parents_members` pins it, with its site, mutation and records updated.
+- Cases that should still build do: s7 gives 35 in TEAx, the reordered list 35, package-level parts with the same names as the members 35 (inner names win), and a list written in the part def with two usages 35 and 65.
+- A list in a nested part whose own type has no such members, so its bare names resolve outward to the enclosing rack's members, is refused.
+- Evidence: `evidence/audit/reaudit-teax.md`, probes in `evidence/audit/reaudit-probes/`.
+
+### Blockers
+
+- **B2. A bare alias name still lets a list name another part's members.** With `alias ra for rack2::a; alias rb for rack2::b;` at package level, where rack2 redefines both members, `part rack1 : Rack { part :>> servers = (ra, rb); }` passes the check. `ra` is one bare segment, and its leaf resolves through the alias to `rack2::a`. That is rack2's own redefinition, which shares the slot of `Rack::a`. In TEAx rack1.total is 35.0, which is rack1's own members, with exit 0. By the list, rack1's servers are rack2's parts (60 + 50 = 110). Probe: `evidence/audit/reaudit-probes/b3_alias_to_other_parents_member/`. Cause: the check still compares slots, which every occurrence of `Rack` shares; the bare-name rule only blocks the ways of writing another occurrence's member that are visible in the text. What should change: compare the declaration each referent resolves to with the member declarations filed in that parent (or the occurrence it reaches), not the slot, so any route to another part's member is refused. An alias that resolves to the local member could keep building. Add b3 as a refusal case. Impact if left: the same silent wrong number as B1, through a rarer spelling. Like B1 the model contradicts itself, so it should be refused.
+
+### Advisory
+
+- **A6 (A3 follow-up). The attachment rule is still written twice; the new filter cannot disagree with the index because it repeats it.** `_attachment` (`elaborate.py:898`, `:908`) now filters the index's candidates through `owner_attaches` (`occurrence.py`). But the index methods it filters state the same condition: `occurrences_for_type` keeps occurrences whose type closure holds the definition, and `occurrences_for_declaration` keeps occurrences whose effective usage is the declaration or redefines it (`occurrence.py:552-576`). So the filter never removes anything today; the corpus is unchanged apart from the new case, which confirms that. If the two ever diverge, the filter would drop a scope without saying so, instead of refusing. To make it one rule, either have the index methods call `owner_attaches`, or turn the filter into an invariant check that raises when the index returns a scope the rule rejects. No number is at risk today.
+- A1, A2, A4, A5 are unchanged and still open.
+
+### Re-run on HEAD `287e915d`
+
+- Whole licensed default lane: 9 failed, 9525 passed, 11 skipped, 178 deselected. The 9 failures are exactly `evidence/baseline/failing.txt`, and the skips are the baseline's 11 (`evidence/audit/relane.txt`).
+- Whole corpus: compared with the first audit's run at `7604c1c5`, the one change is the new refused case (`evidence/audit/corpus-head2-vs-base.txt`, 108 lines against base).
+
+**Not checked in the re-audit:** ruff, mypy, dc3, fusion-tea and the item's TEAx test files were not re-run. The two commits touch only `elaborate.py`, `occurrence.py`, one doc row and refusal bookkeeping, and the corpus shows no output change. Other ways a bare name can reach another occurrence's member were not tried beyond aliases: imports, and `alias` inside the part def.

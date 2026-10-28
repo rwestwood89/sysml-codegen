@@ -1,0 +1,5 @@
+Re-audit, HEAD 287e915d, licensed default lane: uv run --extra dev pytest tests/ -q -p no:cacheprovider -rfEs
+==== 9 failed, 9525 passed, 11 skipped, 178 deselected in 216.64s (0:03:36) ====
+Failing IDs: identical to evidence/baseline/failing.txt. Skips: the same 11.
+
+Whole corpus on the same HEAD against evidence/corpus/base-a: 108 diff lines. Against the first audit run (7604c1c5) the only change is one new root, refusal_cases/membership-list__names_other_parents_members (refused). No other root's status or output changed, so A3 changed no output.
