@@ -783,6 +783,14 @@ At the coordinator's request, the repeated-parameter refusal (`elaboration_calc_
 - A4: a dotted alias in a part def is tagged `part_def` where the block form gives `part_usage`; provenance tag only (`OutputAlias.shape`), no number moves.
 - A5: the membership refusal has one site for its three forms, so a mutation cannot tell them apart (plan decision, Found while planning item 6).
 
+### Re-audit fixes (2026-10-28, `audit.md` "Re-audit (B1, A3)" at `29465e9b`)
+
+**B2 (blocker): a bare name that resolves to another part's member.** The B1 rule (bare names only) still compared slots, so a bare name that resolves elsewhere passed: `alias ra for rack2::a;` with `part rack1 : Rack { part :>> servers = (ra, rb); }` built rack1's own 35 where the list means rack2's 110. `_check_membership_list` now also requires the declaration each listed name resolves to be the effective declaration of the member occurrence in that same parent, or one it redefines. Anything else is refused with the existing code and message.
+- The bare-name rule stays. A chain (`rack2.a`) resolves to the shared `Rack::a`, which every rack's member redefines or is, so the declaration test alone would accept it again. Dropping the rule would not make the code smaller.
+- Probes, all checked 0 at `287e915d` and refused now. Each is a case: `membership-list__alias_to_other_parents_members` (the re-audit's b3, package-level alias), `__alias_in_def_to_other_parents_members` (alias declared in the part def), `__import_of_other_parents_members` (`private import rack2::*;` in rack1: SysIDE resolves the bare `a` to `rack2::a`).
+- Controls that still build: aliases of the part's own members declared in the def (`alias ra for a;`), and a list on the collection's own declaration in the def, with a usage that redefines both members (`part servers : Server[2] = (a, b);`). Both check 0.
+- Refusal records gain the three cases (211). `modeling-assumptions.md` membership row updated. Corpus: the only difference from the A3 run is the three new roots (`evidence/corpus/b2-vs-base.txt`); dc3 and fusion-tea unchanged.
+
 ---
 
 **Status**: Phases 0-8 done (2026-10-28); next `/_my_audit`

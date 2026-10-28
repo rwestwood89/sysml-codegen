@@ -2869,6 +2869,42 @@
     }
    }
   ],
+  "case:membership-list__alias_in_def_to_other_parents_members": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: b3::Rack1::servers: reference='b3::Rack1::servers': b3::Rack1::servers lists the parts 'servers' holds as its value `(ra, rb)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:18] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 18
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__alias_to_other_parents_members": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: b3::rack1::servers: reference='b3::rack1::servers': b3::rack1::servers lists the parts 'servers' holds as its value `(ra, rb)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:18] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 18
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:membership-list__disagrees_with_subsets": [
    {
     "level": "ERROR",
@@ -2899,6 +2935,24 @@
        "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
        "source_file": "root-0/model.sysml",
        "source_line": 8
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__import_of_other_parents_members": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: b3::rack1::servers: reference='b3::rack1::servers': b3::rack1::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:18] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 18
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"

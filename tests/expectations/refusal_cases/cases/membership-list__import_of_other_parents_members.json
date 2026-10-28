@@ -1,0 +1,23 @@
+{
+  "id": "membership-list__import_of_other_parents_members",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      18,
+      18
+    ],
+    "description": "a membership list of bare names that resolve through `private import rack2::*;` to another part's members (re-audit B2)"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_MULTIPLICITY_UNSUPPORTED"
+    ],
+    "reasons": [
+      "elaboration_membership_list_unread"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refuse_membership_list::coded::SI_MULTIPLICITY_UNSUPPORTED::1"
+    ]
+  }
+}

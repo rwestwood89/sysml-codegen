@@ -1039,23 +1039,36 @@ class _ExactElaborator:
         listed = valued_declaration(usage)
         if listed is None or SysideAdapter.element_id(listed) in refused:
             return
-        referents: list[FeatureSlotId | None] = []
-        for use in self._membership_referents(listed):
-            # Only a bare name resolves in the list's own scope, so only it names a member
-            # in the same parent as the collection. A chain (`rack2.a`) or a qualified name
-            # can name another occurrence's member of the same slot; it is refused.
-            if use.form != "bare" or len(use.path.segments) != 1:
-                referents.append(None)
-                continue
-            try:
-                referents.append(self._slots.slot_of(DeclarationId(use.path.leaf.element_id)))
-            except KeyError:
-                referents.append(None)
-        members = {
-            occurrence.occurrence_id.steps[-1].containment_slot
+        member_by_slot = {
+            occurrence.occurrence_id.steps[-1].containment_slot: occurrence
             for occurrence in filed
             if occurrence.member_of_slot == slot
         }
+        members = set(member_by_slot)
+        referents: list[FeatureSlotId | None] = []
+        for use in self._membership_referents(listed):
+            # A referent counts only when it is the member in this same parent: written as a
+            # bare name (a chain such as `rack2.a` resolves to the shared `Rack::a`, so its
+            # declaration cannot tell parents apart), and resolving to that member's own
+            # effective declaration or one it redefines (an alias `ra` for `rack2::a` is a
+            # bare name that resolves to rack2's member, not this parent's).
+            if use.form != "bare" or len(use.path.segments) != 1:
+                referents.append(None)
+                continue
+            declaration = DeclarationId(use.path.leaf.element_id)
+            try:
+                referent_slot = self._slots.slot_of(declaration)
+            except KeyError:
+                referents.append(None)
+                continue
+            member = member_by_slot.get(referent_slot)
+            if member is None or not (
+                member.effective_usage_id == declaration
+                or self._slots.redefines(member.effective_usage_id, declaration)
+            ):
+                referents.append(None)
+                continue
+            referents.append(referent_slot)
         unnamed = any(occurrence.member_of_slot is None for occurrence in filed)
         if (
             referents
