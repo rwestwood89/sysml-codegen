@@ -1,0 +1,2 @@
+INFO: Checking /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/spec-review-scratch/p_mixed2
+ERROR: Model failed exact-route validation: SI_ID_UNSTABLE: <model>: ReferenceUsage has no reload-stable qualified declaration identity (reason: identity_qualified_name_missing)

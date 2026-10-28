@@ -1,0 +1,18 @@
+{
+  "artifacts": [
+    {
+      "channel": "cdc__car__pack__total__total",
+      "produced": true,
+      "relative_path": "car__energy.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "base_output_dir": "/home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/spec-review-scratch/c_dotted_count/run/run",
+  "metadata": {
+    "output_folder": "generated_code_results",
+    "run_description": "Generated pipeline for generated_code"
+  },
+  "run_directory": "generated-code-results-c4fb1903",
+  "run_name": "generated-code-results",
+  "short_id": "c4fb1903"
+}

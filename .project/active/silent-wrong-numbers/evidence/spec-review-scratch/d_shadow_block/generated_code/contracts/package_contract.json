@@ -1,0 +1,41 @@
+{
+  "artifact_hashes": {
+    "IMPLEMENTATION_BACKLOG.md": "5a5da20de5316aad1a7dee8bb58e626d2dda1dd7a45b2b56cc5e5fb94173b35a",
+    "__init__.py": "73a1e218b5c14ecbb4a4e54b0ae5dec3a48162a40d3eee5abf89bb7fcc463ac7",
+    "contracts/generation_manifest.json": "2852d9e78382220f2f34d37e83c9c0027d7f8a1ac51a7840ef7621b416cf2312",
+    "contracts/model_contract.json": "d24678cbcb412565fd9060e4972b789051cf77bf6f3aecc50827492dc57926ae",
+    "contracts/verify.py": "ad0a855af17d18af5f3e8c36b1a6c500f492d88ec777b40f307c646306c67284",
+    "handwritten/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "handwritten/dsb/__init__.py": "200b1c90d646c8c58c2644945ee551dddc12adcfdab30b7ae4197891284a70c8",
+    "handwritten/dsb/h/__init__.py": "200b1c90d646c8c58c2644945ee551dddc12adcfdab30b7ae4197891284a70c8",
+    "handwritten/dsb/h/inner/__init__.py": "200b1c90d646c8c58c2644945ee551dddc12adcfdab30b7ae4197891284a70c8",
+    "handwritten/dsb/h/inner/x_impl.py": "7b014923562d6f5bf662d3f67169027e8724a3b3b16caca4c1ccad4d6d158d72",
+    "handwritten/dsb/twice_impl.py": "f030cb7d6c11c16ffa9d603912ca26327f4a5db257f5ab3bac19ecebccb4b5dc",
+    "inputs/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "inputs/dsb_params.json": "e9a8e4e042ce9f9495978bf0806a62e13cdf9b191147f352692daac0d479153c",
+    "modules/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "modules/dsb/__init__.py": "0fc3fea2d8e92bff93b86e656a302cf2800727bd2c3f9ff8d264930dcc73c8e1",
+    "modules/dsb/h/__init__.py": "0fc3fea2d8e92bff93b86e656a302cf2800727bd2c3f9ff8d264930dcc73c8e1",
+    "modules/dsb/h/inner/__init__.py": "0fc3fea2d8e92bff93b86e656a302cf2800727bd2c3f9ff8d264930dcc73c8e1",
+    "modules/dsb/h/inner/x.py": "f10e9ad8888f92212f15dabbc6c15054c28499d55a64fdbc93bed59c4fa54097",
+    "modules/dsb/twice.py": "4fd8ca697d25fcf56eff7e9c7a5f8bb98100a1ddefa8b84650926cf20e3942e7",
+    "pipelines/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "pipelines/pipeline.yaml": "91812783e85cb50e4b6743d05a38f53c3df1664a219617f3f2deb78345bb3cff",
+    "primitives.py": "1bc6be58e5290b102d762227c33f138ecc4f9feaa00fa2f4cfd02f87f5f71998",
+    "schemas/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "schemas/dsb_params.py": "2110147be989693987287eef70a8e277d8376af090619808b12491b627d3927f",
+    "tests/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "tests/test_implementations_runnable.py": "1b2c641be1bf4ba3496a5edd8e214e1bb30baa6d9a8023d977d5202c75107f6c"
+  },
+  "coverage_policy": {
+    "exclude_globs": [
+      "contracts/package_contract.json",
+      "**/__pycache__/**"
+    ],
+    "runtime_output_globs": []
+  },
+  "executable_fingerprint": "649bcc71cc8ecfd369c88b4040f52d65698d47e984a2fbf74b4ff64a32614ad2",
+  "generator_version": "0.1.1",
+  "package_name": "generated_code",
+  "runtime_contract_version": "2.0.0"
+}

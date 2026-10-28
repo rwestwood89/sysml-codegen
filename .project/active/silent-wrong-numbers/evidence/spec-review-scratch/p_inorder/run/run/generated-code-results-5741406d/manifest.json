@@ -1,0 +1,18 @@
+{
+  "artifacts": [
+    {
+      "channel": "PI__plant__diff__r",
+      "produced": true,
+      "relative_path": "plant__result.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "base_output_dir": "/home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/spec-review-scratch/p_inorder/run/run",
+  "metadata": {
+    "output_folder": "generated_code_results",
+    "run_description": "Generated pipeline for generated_code"
+  },
+  "run_directory": "generated-code-results-5741406d",
+  "run_name": "generated-code-results",
+  "short_id": "5741406d"
+}
