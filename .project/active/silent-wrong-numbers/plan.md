@@ -101,18 +101,18 @@ diff -rq evidence/corpus/base-a evidence/corpus/base-b   # expect no output
 
 ### Changes Required
 
-- [ ] Create the detached base worktree of `cc6ac4d0` in the scratchpad.
-- [ ] Default lane on the branch (equal to main in `src/` and `tests/`): save the failing IDs to `evidence/baseline/failing.txt`, the mypy count to `evidence/baseline/mypy.txt`.
-- [ ] Corpus base run twice (stencil above); keep `base-a` as the base.
-- [ ] dc3 base generate; record whether it matches the archived committed baseline (named-subset-members found dc3 `HEAD` had drifted from its own committed baseline; record the dc3 commit used).
-- [ ] fusion-tea base: write `evidence/fusion/run.sh` (see Commands) and run it with the base `src/` over all eleven folders into `evidence/fusion/base/`.
-- [ ] Write `evidence/baseline/README.md`: commits, commands, root counts (generated, refused), dc3 result, fusion-tea per-folder exits.
+- [x] Create the detached base worktree of `cc6ac4d0` in the scratchpad.
+- [x] Default lane on the branch (equal to main in `src/` and `tests/`): save the failing IDs to `evidence/baseline/failing.txt`, the mypy count to `evidence/baseline/mypy.txt`.
+- [x] Corpus base run twice (stencil above); keep `base-a` as the base.
+- [x] dc3 base generate; record whether it matches the archived committed baseline (named-subset-members found dc3 `HEAD` had drifted from its own committed baseline; record the dc3 commit used).
+- [x] fusion-tea base: write `evidence/fusion/run.sh` (see Commands) and run it with the base `src/` over all eleven folders into `evidence/fusion/base/`.
+- [x] Write `evidence/baseline/README.md`: commits, commands, root counts (generated, refused), dc3 result, fusion-tea per-folder exits.
 
 ### Validation
 
 **Automated:**
-- [ ] `diff -rq base-a base-b` is empty.
-- [ ] fusion-tea base exits equal `summary.txt` for the same folders.
+- [x] `diff -rq base-a base-b` is empty.
+- [x] fusion-tea base exits equal `summary.txt` for the same folders.
 
 **What We Know Works After This Phase:** a base to compare every later phase against, for the corpus, dc3 and fusion-tea.
 
@@ -535,13 +535,25 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 
 ## Implementation Notes
 
-[TO BE FILLED DURING IMPLEMENTATION]
-
 ### Phase 0 Completion
-**Completed:**
+**Completed:** 2026-10-28. Everything is summarised in `evidence/baseline/README.md`.
+
 **Actual Changes:**
+- Base worktree: `git worktree add --detach /tmp/claude-1000/swn-base-cc6ac4d0 cc6ac4d0` (left in place; later phases use its `src/`).
+- Default lane: 9 failed, 8880 passed, 11 skipped, 1 xfailed. The 9 failing IDs (`evidence/baseline/failing.txt`) are environmental: eight `test_check_ledger_4a.py` tests need commit `1672c57`, absent from this clone, and one `test_study_cli.py` case expects other argparse wording. Skips in `evidence/baseline/skipped.txt`.
+- mypy: no issues (`evidence/baseline/mypy.txt`). ruff: 95 findings on main, all under `tests/` (`evidence/baseline/ruff.txt`).
+- Corpus: `evidence/corpus/base-a` and `base-b`, 478 roots (197 generated, 281 refused, 0 crashed), `diff -rq` empty. `base-a` is the base. Trees not committed; per-root status lists are (`base-a.status.txt`, `base-b.status.txt`).
+- Refusal records: `compare` gives 0 of 181 differing.
+- dc3 at `8bfdc28`: base generate is `diff -rq` identical to its committed `exploration/ac_dc_baseline/dc3_baseline` (archive and output under `/tmp/claude-1000/swn-dc3-8bfdc28/`).
+- fusion-tea at `f96ad312c`: `evidence/fusion/run.sh` written; base run in `evidence/fusion/base/` gives the nine clean folders check 0 and generate 0, and the two `aries_*` folders check 1 with `SI_RENDERING_COLLISION`, the same as `design-review-probes/fusion_per_design/summary.txt`.
+
 **Issues:**
+- ruff is not clean on main (95 findings in `tests/`). The exit check's "ruff clean" is read as "no finding beyond `evidence/baseline/ruff.txt`".
+- dc3 and agentic-mbse `git status --porcelain` are not empty, only with untracked research notes this work did not create. The exit check's "empty" is read as "no change beyond those".
+
 **Deviations:**
+- The base worktree is at `/tmp/claude-1000/swn-base-cc6ac4d0` (the coordinator's path), not in the session scratchpad.
+- `run.sh` runs `generate` only when `check` exits 0, which gives the "check only" behaviour for the two `aries_*` folders without a separate flag. It names `+` folders with `_and_`, avoiding the link-path encoding failure the review's first `+` runs hit.
 
 ### Phase 1 Completion
 [Same structure, one block per phase through Phase 8]
