@@ -1,6 +1,6 @@
 # Implementation Plan: No silent wrong numbers from five model shapes
 
-**Status:** In progress (Phases 0-2 done, 2026-10-28)
+**Status:** In progress (Phases 0-3 done, 2026-10-28)
 **Created:** 2026-10-28
 **Last Updated:** 2026-10-28
 **Branch / base:** `silent-wrong-numbers` at `d4da90f3`; `src/` and `tests/` are identical to main `cc6ac4d0`, which is the base every comparison below runs against.
@@ -271,26 +271,26 @@ def test_count_check_refuses_when_recorded_writer_differs(monkeypatch):
 See design.md#key-decisions (D3, both paragraphs and "Unchanged outcomes"), design.md#architecture (data flow for a count), design.md#implementation-notes ("The count's dotted writers").
 
 **Tests first:**
-- [ ] `tests/fixtures/default_count/<name>/model.sysml` (NEW): `default_count_usage`, `default_count_spec`, `control_attribute_keyword` (from `evidence/repro/default_count/`), `c_dotted_count` (from `evidence/spec-review-scratch/`), `dotted_count_through_named_member` (from `evidence/design-review-probes/`), and `two_usages` (new: `pack_a : Pack { :>> cell_count = 3; }` and `pack_b : Pack;`, 3 and 2 cells). Classes in `fixture_classes.json`.
-- [ ] `tests/execution/test_default_count_teax.py` (NEW): every number in spec "Count" (cell counts through the occurrence's copies, totals 9.6, 9.6, 6).
-- [ ] Refusal case `count-writers__two_dotted_writers` (NEW): a count reached by two dotted writers (design Validation Approach), refused by the count reader.
-- [ ] Unit test for the count check (stencil). The check is an internal invariant, so its site-account row is `internal_invariant` and it takes no `mutations.json` entry; this unit test is its witness.
-- [ ] `g2__usage_override_of_referenced_bound`: change the stored answer's seam `count` to 3 and `indices` to `[0, 1, 2]`, delete its `loss` block, re-capture; drop `"g2-usage-override-of-referenced-bound"` from `SPEC_FAMILIES` (`tests/conformance/refusal_cases/test_silent_loss_seams.py:26`).
+- [x] `tests/fixtures/default_count/<name>/model.sysml` (NEW): `default_count_usage`, `default_count_spec`, `control_attribute_keyword` (from `evidence/repro/default_count/`), `c_dotted_count` (from `evidence/spec-review-scratch/`), `dotted_count_through_named_member` (from `evidence/design-review-probes/`), and `two_usages` (new: `pack_a : Pack { :>> cell_count = 3; }` and `pack_b : Pack;`, 3 and 2 cells). Classes in `fixture_classes.json`.
+- [x] `tests/execution/test_default_count_teax.py` (NEW): every number in spec "Count" (cell counts through the occurrence's copies, totals 9.6, 9.6, 6).
+- [x] Refusal case `count-writers__two_dotted_writers` (NEW): a count reached by two dotted writers (design Validation Approach), refused by the count reader.
+- [x] Unit test for the count check (stencil). The check is an internal invariant, so its site-account row is `internal_invariant` and it takes no `mutations.json` entry; this unit test is its witness.
+- [x] `g2__usage_override_of_referenced_bound`: change the stored answer's seam `count` to 3 and `indices` to `[0, 1, 2]`, delete its `loss` block, re-capture; drop `"g2-usage-override-of-referenced-bound"` from `SPEC_FAMILIES` (`tests/conformance/refusal_cases/test_silent_loss_seams.py:26`).
 
 **Code:**
-- [ ] `src/sysml_codegen/elaboration/occurrence.py:1212-1216`: the writer list holds every qualified feature in the slot with a value, not only `AttributeUsage`.
-- [ ] `occurrence.py:753-835` (`_modeled_integer_bound`): call the Phase 1 function; add dotted writers found by the shared predicate, paths from `exact_path_from_relationship`, matched by slot or `member_of_slot` against the parent's ancestors; values by `_constant_integer_value` (`:838`). A conflict raises with `SI_REDEFINITION_INVALID` and new reason `OCCURRENCE_COUNT_WRITERS_INCOMPARABLE` (the design names the reason, not the code; this plan uses the code the value builder uses for incomparable writers). Keep the package branch (`:823-830`) and the outcome for a bound declared outside the collection's owner (`SI_MULTIPLICITY_UNRESOLVED`). Record the writer used per (parent occurrence, bound slot) in the index's build result, not in the graph.
-- [ ] `src/sysml_codegen/elaboration/elaborate.py:787-799` (`run`): new step after `_apply_deep_literal_redefinitions` comparing each recorded count writer with the Phase 2 value-node writer map; a difference is `_diagnose` with `SI_INTERNAL_DEFECT` and reason `ELABORATION_COUNT_WRITER_DISAGREES`; skip any (occurrence, slot) the deep pass already diagnosed (R3).
-- [ ] `diagnostics.py`: the two reasons. Site rows; `mutations.json` entry for the count-reader site.
-- [ ] `docs/architecture/modeling-assumptions.md:749-754`: a usage's or a dotted override of the count is read, keyword or not; drop the RG1-2 sentence.
+- [x] `src/sysml_codegen/elaboration/occurrence.py:1212-1216`: the writer list holds every qualified feature in the slot with a value, not only `AttributeUsage`.
+- [x] `occurrence.py:753-835` (`_modeled_integer_bound`): call the Phase 1 function; add dotted writers found by the shared predicate, paths from `exact_path_from_relationship`, matched by slot or `member_of_slot` against the parent's ancestors; values by `_constant_integer_value` (`:838`). A conflict raises with `SI_REDEFINITION_INVALID` and new reason `OCCURRENCE_COUNT_WRITERS_INCOMPARABLE` (the design names the reason, not the code; this plan uses the code the value builder uses for incomparable writers). Keep the package branch (`:823-830`) and the outcome for a bound declared outside the collection's owner (`SI_MULTIPLICITY_UNRESOLVED`). Record the writer used per (parent occurrence, bound slot) in the index's build result, not in the graph.
+- [x] `src/sysml_codegen/elaboration/elaborate.py:787-799` (`run`): new step after `_apply_deep_literal_redefinitions` comparing each recorded count writer with the Phase 2 value-node writer map; a difference is `_diagnose` with `SI_INTERNAL_DEFECT` and reason `ELABORATION_COUNT_WRITER_DISAGREES`; skip any (occurrence, slot) the deep pass already diagnosed (R3).
+- [x] `diagnostics.py`: the two reasons. Site rows; `mutations.json` entry for the count-reader site.
+- [x] `docs/architecture/modeling-assumptions.md:749-754`: a usage's or a dotted override of the count is read, keyword or not; drop the RG1-2 sentence.
 
 ### Validation
 
 **Automated:**
-- [ ] TEAx: `tests/execution/test_default_count_teax.py` passes; Phase 2's TEAx test still passes.
-- [ ] Licensed default lane; `test_silent_loss_seams.py` passes with the family dropped.
-- [ ] Whole corpus against Phase 0: new fixture roots, plus `g2__usage_override_of_referenced_bound` (2 copies become 3). Any other root whose count or reason changes is listed in the Phase 3 notes with its reason before continuing; a changed reason on a refused root (a tie now raised by the count reader where it used to return `None`, `occurrence.py:832-833`) counts.
-- [ ] dc3 identical to Phase 0.
+- [x] TEAx: `tests/execution/test_default_count_teax.py` passes; Phase 2's TEAx test still passes.
+- [x] Licensed default lane; `test_silent_loss_seams.py` passes with the family dropped.
+- [x] Whole corpus against Phase 0: new fixture roots, plus `g2__usage_override_of_referenced_bound` (2 copies become 3). Any other root whose count or reason changes is listed in the Phase 3 notes with its reason before continuing; a changed reason on a refused root (a tie now raised by the count reader where it used to return `None`, `occurrence.py:832-833`) counts.
+- [x] dc3 identical to Phase 0.
 
 **What We Know Works After This Phase:** a count and its attribute's shown value cannot come from different writers without a refusal, and every count form in the spec builds the model's count in TEAx.
 
@@ -616,6 +616,36 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 - The deep pass was renamed (site IDs re-keyed as a pure rename, above).
 - The D2 check passes the value node's recorded writer as the one non-dotted writer instead of re-reading the slot; the winner is the same by construction.
 
+### Phase 3 notes (2026-10-28)
+
+**Completed:** the count reader picks its writer through the Phase 1 function, with every qualified feature in the bound's slot (root, or with a value) and the dotted writers it matches by lineage; a run-time check after the deep pass compares each count's writer with its bound attribute's value-node writer.
+
+**What changed:**
+- `occurrence.py`: `slot_writer` moved here from `elaborate.py` (shared by both). New `_CountReader` (the build-time context: writers by slot, dotted count writers, the occurrences built so far, and the writers used), `_DottedCountWriter` and `_dotted_count_writers`. `_modeled_integer_bound` asks `writer_precedence` in the parent occurrence's scope (a part usage or part definition owner with a parent), or the package scope (package owner, no parent); any other owner still reads no writer. The relay raise stays site `::1`; the conflict raise is site `::2` (`OCCURRENCE_COUNT_WRITERS_INCOMPARABLE`), located at the first override. `OccurrenceIndex.count_writers()` returns the writer each count used, by (scope, bound slot).
+- Dotted matching: a dotted writer's part segments (from `exact_path_from_relationship`, consecutive repeated slots collapsed as the deep pass's owner address does) match the parent and its ancestors by step slot or `member_of_slot`; the occurrence before the first segment must be one the writer's owner attaches to, or, for a package-owned writer, the first segment must be a root of that package. A path the factory cannot build is skipped here and left to the deep pass, which refuses it as before, so no refusal moves earlier.
+- `elaborate.py`: `_check_count_writers` runs after `_apply_dotted_redefinitions`; it skips a count whose writer the deep pass refused (tracked in `_refused_dotted` at the two target-missing sites and the D2 conflict) and a scope with no value node for the slot.
+- `diagnostics.py`: `OCCURRENCE_COUNT_WRITERS_INCOMPARABLE`, `ELABORATION_COUNT_WRITER_DISAGREES`. `site_account.csv`: two rows (497 sites), the check's row `internal_invariant`. `mutations.json`: the count-reader conflict site with `count-writers__two_dotted_writers`.
+- Docs: `modeling-assumptions.md` count passage rewritten (usage, definition and dotted overrides are read, keyword or not; named members reached; two override writers refused; outer-part bound still unresolved); the RG1-2 sentence is gone.
+
+**Roots that changed (whole corpus, `evidence/corpus/phase3-vs-base.txt`):**
+- `refusal_cases__g2__usage_override_of_referenced_bound`: now 3 `racks` (was 2), as predicted. Its stored answer has count 3, indices `[0, 1, 2]` and no `loss` block; the family is dropped from `SPEC_FAMILIES`.
+- New roots only otherwise: the 6 `default_count/*` (generated), `refusal_cases__count-writers__two_dotted_writers` (refused, the new reason), and the 19 Phase 2 roots. No other root's count, outcome or reason changed; the `part-multiplicity__unresolved_bound__*` cases are unchanged.
+- Note: `default_count_spec` (keyword-less `:>> cell_count = 3` in a specializing definition) built 2 cells at Phase 0 (`evidence/repro/default_count/default_count_spec/values.txt`) and now builds 3, as the spec criterion asks; `spec.md:31` said this form already built 3, which was true only with the `attribute` keyword. No corpus root has the keyword-less definition form.
+
+**Exit checks:**
+- TEAx: `test_default_count_teax.py` 6 passed (usage 3 cells and 9.6; definition 3 cells; keyword 3 cells and 9.6; two usages 9.6 and 6.4; dotted 9.6; through a named member 3.0 per pack, total 6.0); `test_dotted_override_teax.py` still 16 passed.
+- Licensed default lane: 9 failed (the Phase 0 IDs) after one test fix (below), 9077 passed, 11 skipped. ruff: identical to the baseline (95, all in `tests/`). mypy: no issues.
+- `refusal_records.py compare`: 1 of 186 differ, the new case; then `record` (187).
+- dc3: byte-identical to Phase 0. fusion-tea (`evidence/fusion/phase3/`): exits, generated packages and `check.txt` all identical to base.
+- Count check unit test (`tests/unit/test_elaboration_occurrence.py::test_count_check_refuses_when_recorded_writer_differs`): unperturbed builds and records `Packs::pack::cell_count`; with the recorded writer replaced by `Packs::Pack::cell_count` it refuses with `SI_INTERNAL_DEFECT` / `elaboration_count_writer_disagrees` only.
+
+**Issues:**
+- `tests/conformance/test_occurrence_multiplicity_authority.py::test_multiple_exact_writers_in_one_owner_domain_refuse` duplicated a writer by patching the `AttributeUsage` enumeration, which the count reader no longer reads; it now patches the `Feature` enumeration. Same assertion, same outcome (two exact writers, count unresolved).
+- The count conflict was first located at the bound (`cells : Cell[cell_count]`), outside the case's construct lines; it is now located at the first override, as the deep pass's conflict is.
+
+**Deviations:**
+- The count reader's writer list includes the slot's root declaration even without a value, as `_build_value_nodes` does, so the two pick from the same set.
+
 ---
 
-**Status**: In progress (Phases 0-2 done)
+**Status**: In progress (Phases 0-3 done)

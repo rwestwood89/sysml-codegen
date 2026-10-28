@@ -2059,6 +2059,24 @@
     }
    }
   ],
+  "case:count-writers__two_dotted_writers": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: <model>: reference='cell_count': the count 'cell_count' has more than one override writer (the dotted override in cw2::Garage::car at line 11, the dotted override in cw2::g at line 12); the generator does not order a dotted override against another override of the same value. Write the count once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:11] (reason: occurrence_count_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.OCCURRENCE_COUNT_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 11
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:deep-override__block_under_outer_dotted": [
    {
     "level": "ERROR",

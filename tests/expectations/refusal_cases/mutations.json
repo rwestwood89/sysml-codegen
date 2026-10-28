@@ -59,6 +59,9 @@
       "indexed-reference__indexed_reference__calc_definition_feature_value",
       "indexed-reference__indexed_reference__constraint_predicate"
     ],
+    "sysml_codegen/elaboration/occurrence.py::_modeled_integer_bound::coded-fixed::SI_REDEFINITION_INVALID::2": [
+      "count-writers__two_dotted_writers"
+    ],
     "sysml_codegen/elaboration/occurrence.py::_multiplicity_indices::coded::SI_MULTIPLICITY_UNRESOLVED::1": [
       "part-multiplicity__unresolved_bound__expanded_part_usage",
       "part-multiplicity__unresolved_bound__expanded_part_usage__referenced",

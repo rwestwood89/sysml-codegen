@@ -735,11 +735,9 @@ A part usage typed by two definitions where neither specializes the other, and b
 ### Multiplicity through redefinition
 
 - A redefinition takes the count and ordering it redefines: `part :>> servers;` over `servers : Server[2]` is two servers, and over `Server[2] ordered` it is refused as ordered, like any ordered collection. Cases `part-multiplicity__redefinition_drops_bounds__expanded_part_usage`, `g1__redefinition_drops_ordered_bounds`; control `part-multiplicity__exact_redefinition__expanded_part_usage`. A redefinition of two parts with different counts that states none is refused (§ 6, Named Members of a Collection). This answers RG1-1.
-- When a multiplicity bound reads a `default` attribute, which override is used depends on where it is and on the `attribute` keyword (probed 2026-10-23, base `attribute n : Integer default 2` or `default := 2`):
-  - In a specializing definition, written with the keyword (`attribute :>> n default 3;` or `attribute :>> n = 3;`): used, three occurrences are built. Case `g2__definition_override_of_referenced_bound`.
-  - In a specializing definition, written without the keyword (`:>> n default 3;` or `:>> n = 3;`): ignored, the default count is built, with no warning.
-  - In a part usage, with or without the keyword: ignored. Case `g2__usage_override_of_referenced_bound`.
-  - `default 3` and `= 3` behave the same in every position. Override the count in a specializing definition with `attribute :>>`. Whether the ignored forms should refuse is RG1-2.
+- When a multiplicity bound reads a `default` attribute, the count comes from the same writer as the attribute's value, chosen by the same rule (silent-wrong-numbers, design D3): a part usage's override (`part pack : Pack { :>> cell_count = 3; }`), then a specializing definition's, then the default. The `attribute` keyword makes no difference, and `default 3` and `= 3` behave the same. Cases `g2__usage_override_of_referenced_bound` (3 occurrences) and `g2__definition_override_of_referenced_bound`; real-TEAx values for every form, two usages of one definition with different counts included, in `tests/execution/test_default_count_teax.py`.
+- A dotted override of the count (`part car : Car { :>> pack.cell_count = 3; }`) is read too, and reaches a collection's named members the way it does for a value: `:>> packs.cell_count = 3` beside `part a : Pack :> packs` builds 3 cells in every pack, `a` included. A count reached by two dotted overrides, or by a dotted override and a usage-level redefinition, is refused (`SI_REDEFINITION_INVALID`), as for a value. Case `count-writers__two_dotted_writers`.
+- A bound attribute declared outside the collection's owning part, for example in an outer part, has no writer there and is still refused with `SI_MULTIPLICITY_UNRESOLVED`.
 
 ### Formal redefinition order
 

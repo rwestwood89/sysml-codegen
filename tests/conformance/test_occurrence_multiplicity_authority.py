@@ -162,7 +162,9 @@ def test_multiple_exact_writers_in_one_owner_domain_refuse(
     def duplicate_count(cls, model, type_name, **kwargs):
         del cls
         elements = list(original(model, type_name, **kwargs))
-        if type_name == "AttributeUsage":
+        # The count reader's writer list is every qualified feature in the bound's slot
+        # (silent-wrong-numbers D3), read from the ``Feature`` enumeration.
+        if type_name == "Feature":
             count = next(
                 item
                 for item in elements

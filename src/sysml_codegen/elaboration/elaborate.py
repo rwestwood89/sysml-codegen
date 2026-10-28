@@ -92,14 +92,13 @@ from sysml_codegen.elaboration.occurrence import (
     OccurrenceResolutionError,
     OccurrenceWriterScope,
     PackageWriterScope,
-    SlotWriter,
-    WriterOwnerKind,
     WriterScope,
     authored_site,
     build_containment_address,
     build_feature_slot_index,
     build_occurrence_index,
     semantic_owner,
+    slot_writer,
     writer_precedence,
 )
 from sysml_codegen.extraction import binding_evidence
@@ -683,6 +682,8 @@ class _ExactElaborator:
         #: The writer each value node was built from, by (scope, slot); a dotted override
         #: that the deep pass applies replaces its target's entry.
         self._value_writers: dict[tuple[ScopeId, FeatureSlotId], Any] = {}
+        #: Dotted overrides the deep pass refused, by element id; the count check skips them.
+        self._refused_dotted: set[UUID] = set()
         self._readiness: list[ReadinessFinding] = []
         self._readiness_keys: set[tuple[DeclarationId, ReadinessCode]] = set()
 
@@ -827,6 +828,7 @@ class _ExactElaborator:
     def run(self) -> InstanceGraph:
         self._build_value_nodes()
         self._apply_dotted_redefinitions()
+        self._check_count_writers()
         self._build_calculation_nodes()
         self._build_constraint_nodes()
         self._resolve_aliases()
@@ -1024,7 +1026,7 @@ class _ExactElaborator:
         base_id = declaration_id_for(base)
         precedence = writer_precedence(
             [
-                self._slot_writer(writer, is_root=declaration_id_for(writer) == base_id)
+                slot_writer(writer, is_root=declaration_id_for(writer) == base_id)
                 for writer in writers
             ],
             (),
@@ -1033,20 +1035,6 @@ class _ExactElaborator:
         if not precedence.winners:
             return base
         return self._require_one_writer([winner.element for winner in precedence.winners], scope)
-
-    @staticmethod
-    def _slot_writer(writer: Any, *, is_root: bool) -> SlotWriter:
-        """The owner facts of one writer, classified in the order ``_attachment`` uses."""
-        owner = semantic_owner(writer)
-        kinds: tuple[tuple[WriterOwnerKind, str], ...] = (
-            ("part_definition", "PartDefinition"),
-            ("part_usage", "PartUsage"),
-            ("package", "Package"),
-        )
-        for kind, metatype in kinds:
-            if owner is not None and SysideAdapter.is_instance(owner, metatype):
-                return SlotWriter(writer, kind, declaration_id_for(owner), is_root)
-        return SlotWriter(writer, "other", None, is_root)
 
     def _writer_scope(self, scope: ScopeId) -> WriterScope:
         if isinstance(scope, PackageScopeId):
@@ -1302,6 +1290,7 @@ class _ExactElaborator:
                             no_prefix=False,
                         )
                     except _ReferenceResolutionError as error:
+                        self._refused_dotted.add(SysideAdapter.element_id(feature))
                         self._diagnose(
                             ElaborationCode.OVERRIDE_TARGET_MISSING,
                             None,
@@ -1313,6 +1302,7 @@ class _ExactElaborator:
                         )
                         continue
                     if not all(isinstance(edge, NodeRef) for edge in edges):
+                        self._refused_dotted.add(SysideAdapter.element_id(feature))
                         self._diagnose(
                             ElaborationCode.OVERRIDE_TARGET_MISSING,
                             None,
@@ -1338,6 +1328,39 @@ class _ExactElaborator:
         for node_id in sorted(reaching, key=lambda item: item.to_wire()):
             self._apply_dotted_writers(self._graph.attrs[node_id], reaching[node_id])
 
+    def _check_count_writers(self) -> None:
+        """Refuse a count read from another writer than its bound attribute's value.
+
+        The count reader and the value builder pick writers by one precedence function,
+        but the count reader finds a dotted override's target by its own walk (design D3).
+        A difference means the generator disagrees with itself.
+        """
+        for (scope, slot), counted in sorted(
+            self._occurrences.count_writers().items(),
+            key=lambda item: (repr(item[0][0]), item[0][1].root_declaration.to_wire()),
+        ):
+            valued = self._value_writers.get((scope, slot))
+            if valued is None:
+                continue
+            counted_id = SysideAdapter.element_id(counted)
+            if counted_id in self._refused_dotted:
+                continue
+            if counted_id == SysideAdapter.element_id(valued):
+                continue
+            self._diagnose(
+                ElaborationCode.SI_INTERNAL_DEFECT,
+                None,
+                self._scope_display[scope],
+                None,
+                f"a count in {self._scope_display[scope]!r} was read from "
+                f"{self._writer_description(counted)}, but its bound attribute's value comes "
+                f"from {self._writer_description(valued)}; the generator disagrees with "
+                "itself about which writer sets this value",
+                reference=self._writer_description(valued),
+                location=self._source_location(counted),
+                reason=SiteReason.ELABORATION_COUNT_WRITER_DISAGREES,
+            )
+
     def _writer_description(self, writer: Any) -> str:
         """Name one value writer for a message: its qualified name, or where a dotted one is."""
         qualified_name = getattr(writer, "qualified_name", None)
@@ -1351,15 +1374,18 @@ class _ExactElaborator:
         writer = self._value_writers[(node.scope, node.slot_id)]
         precedence = writer_precedence(
             [
-                self._slot_writer(
+                slot_writer(
                     writer,
                     is_root=declaration_id_for(writer) == node.slot_id.root_declaration,
                 )
             ],
-            [self._slot_writer(item.feature, is_root=False) for item in dotted],
+            [slot_writer(item.feature, is_root=False) for item in dotted],
             self._writer_scope(node.scope),
         )
         if precedence.conflict is not None:
+            self._refused_dotted.update(
+                SysideAdapter.element_id(item.feature) for item in dotted
+            )
             sites = sorted(self._writer_description(item.element) for item in precedence.conflict)
             self._diagnose(
                 ElaborationCode.SI_REDEFINITION_INVALID,
