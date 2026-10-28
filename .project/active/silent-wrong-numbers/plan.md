@@ -791,6 +791,8 @@ At the coordinator's request, the repeated-parameter refusal (`elaboration_calc_
 - Controls that still build: aliases of the part's own members declared in the def (`alias ra for a;`), and a list on the collection's own declaration in the def, with a usage that redefines both members (`part servers : Server[2] = (a, b);`). Both check 0.
 - Refusal records gain the three cases (211). `modeling-assumptions.md` membership row updated. Corpus: the only difference from the A3 run is the three new roots (`evidence/corpus/b2-vs-base.txt`); dc3 and fusion-tea unchanged.
 
+**A6: the attachment rule written once.** The A3 filter in `_attachment` never removed anything, because `occurrences_for_type` and `occurrences_for_declaration` (`occurrence.py`) tested the same condition themselves. Those two index methods now call `owner_attaches` through a new `OccurrenceIndex.writer_scope`, and the filter in `_attachment` is gone. `occurrences_for_declaration` keeps its containment-slot test: that test picks the candidate occurrences, and the rule decides among them. No byte change: the whole corpus is identical to the B2 run, dc3 is identical, and fusion-tea matches the Phase 8 run.
+
 ---
 
 **Status**: Phases 0-8 done (2026-10-28); next `/_my_audit`

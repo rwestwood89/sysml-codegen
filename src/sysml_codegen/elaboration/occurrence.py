@@ -564,15 +564,25 @@ class OccurrenceIndex:
             occurrence
             for occurrence in self.occurrences()
             if occurrence.occurrence_id.steps[-1].containment_slot == slot
-            and (
-                occurrence.effective_usage_id == declaration
-                or self._slots.redefines(occurrence.effective_usage_id, declaration)
-            )
+            and owner_attaches("part_usage", declaration, self.writer_scope(occurrence))
         )
 
     def occurrences_for_type(self, definition: DeclarationId) -> tuple[ExactOccurrence, ...]:
+        """Occurrences typed by ``definition`` or a specialization of it."""
         return tuple(
-            occurrence for occurrence in self.occurrences() if definition in occurrence.type_closure
+            occurrence
+            for occurrence in self.occurrences()
+            if owner_attaches("part_definition", definition, self.writer_scope(occurrence))
+        )
+
+    def writer_scope(self, occurrence: ExactOccurrence) -> OccurrenceWriterScope:
+        """What the owner-attachment rule and writer precedence read about ``occurrence``."""
+        usage_id = occurrence.effective_usage_id
+        return OccurrenceWriterScope(
+            effective_usage_id=usage_id,
+            type_closure=occurrence.type_closure,
+            usage_redefines=lambda declaration: self._slots.redefines(usage_id, declaration),
+            most_specific_definition=self.most_specific_definition,
         )
 
     def ancestors(self, occurrence_id: OccurrenceId) -> tuple[ExactOccurrence, ...]:
@@ -824,8 +834,9 @@ def owner_attaches(owner_kind: str, owner_id: DeclarationId | None, scope: Write
     """The owner-attachment rule: whether an owner's members belong to ``scope``.
 
     One rule for both directions it is asked in: writer precedence asks it of one scope
-    and many writers (``_writer_reaches``), and the elaborator's ``_attachment`` asks it of
-    one owner and the candidate scopes the occurrence index returns for that owner. A
+    and many writers (``_writer_reaches``), and the occurrence index asks it of one owner
+    and every occurrence (``occurrences_for_type``, ``occurrences_for_declaration``, which
+    the elaborator's ``_attachment`` reads). A
     package owner attaches to its own package scope; a part definition to every
     occurrence typed by it or a specialization; a part usage to the occurrences of that
     usage or of a usage that redefines it.

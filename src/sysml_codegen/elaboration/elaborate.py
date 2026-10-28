@@ -99,7 +99,6 @@ from sysml_codegen.elaboration.occurrence import (
     build_containment_address,
     build_feature_slot_index,
     build_occurrence_index,
-    owner_attaches,
     semantic_owner,
     slot_writer,
     valued_declaration,
@@ -886,18 +885,13 @@ class _ExactElaborator:
         """
         if owner is None:
             return (), "owner_absent"
-        # The index lists the candidate occurrences of the owner's type or redefinition
-        # family; the owner-attachment rule writer precedence uses (`owner_attaches`,
-        # occurrence.py) decides which of them the owner's members belong to, so the two
-        # cannot disagree about a scope.
+        # The index applies the owner-attachment rule (`owner_attaches`, occurrence.py),
+        # the same one writer precedence uses.
         if SysideAdapter.is_instance(owner, "PartDefinition"):
             owner_id = declaration_id_for(owner)
             scopes: tuple[ScopeId, ...] = tuple(
                 occurrence.occurrence_id
                 for occurrence in self._occurrences.occurrences_for_type(owner_id)
-                if owner_attaches(
-                    "part_definition", owner_id, self._writer_scope(occurrence.occurrence_id)
-                )
             )
             return scopes, None if scopes else "owner_has_no_occurrences"
         if SysideAdapter.is_instance(owner, "PartUsage"):
@@ -905,9 +899,6 @@ class _ExactElaborator:
             scopes = tuple(
                 occurrence.occurrence_id
                 for occurrence in self._occurrences.occurrences_for_declaration(owner_id)
-                if owner_attaches(
-                    "part_usage", owner_id, self._writer_scope(occurrence.occurrence_id)
-                )
             )
             return scopes, None if scopes else "owner_has_no_occurrences"
         if SysideAdapter.is_instance(owner, "Package"):
