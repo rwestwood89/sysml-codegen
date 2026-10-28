@@ -184,7 +184,13 @@ The alternatives, and what each costs:
 
 ## Resolutions
 
-(To be filled in when the owner, or the orchestrator under the owner's delegation, rules on the issues above. The design agent reads this section.)
+Resolved 2026-10-28 by the orchestrating session under the owner's delegation. Each is `[AGENT]`; the owner can reverse it.
+
+- **[C1]** Accepted. The writer precedence lives in one pure function that `_select_writer` and the count reader both call, and the count reader reaches dotted targets through the shared path factory the deep pass uses. With one owner there is no second copy to hold equal, so the fixture parity test (invariant 1) is dropped. Add a run-time refusal only if the redesign leaves a route where the count and the bound attribute's value can still come from different writers; say which.
+- **[M1, M2]** Package-level and dotted membership lists are refused with the same code and message as other lists, each with a case. Do not widen the s7 exception.
+- **[M3]** Rewrite Q1 with the per-design facts (6 of 9 clean roots newly refuse; 4 usages bind the same value either way; the `aries_*` usages already refuse on main). The refusal stays (orchestrator lean; the question is with the owner). Refuse-only-when-readings-differ is out, because the model fix is one token per input and the rule would serve 4 usages. The sequencing of fusion-tea's `:>>` fix is the owner's question.
+- **[M4]** Accepted. State that D2 newly refuses `dotted_outer_block_inner`, which builds the correct 4.0 today, and that the other scan direction must run before implementation ends.
+- **[m1-m8]** Accepted as written in the review.
 
 ---
 
