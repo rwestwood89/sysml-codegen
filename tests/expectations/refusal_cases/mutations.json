@@ -218,6 +218,7 @@
       "membership-list__disagrees_with_subsets",
       "membership-list__dotted",
       "membership-list__list_only__part_usage",
+      "membership-list__names_other_parents_members",
       "membership-list__package_level",
       "membership-list__repeated_referent",
       "membership-list__shorter_than_count",

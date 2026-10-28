@@ -2873,7 +2873,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(server_1, spare)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part server_1 : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(server_1, spare)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part server_1 : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
     "refusal": {
      "items": [
       {
@@ -2891,7 +2891,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: md::hall::rack::servers: reference='md::hall::rack::servers': md::hall::rack::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each, with no copy left over [root-0/model.sysml:8] (reason: elaboration_membership_list_unread)",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: md::hall::rack::servers: reference='md::hall::rack::servers': md::hall::rack::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:8] (reason: elaboration_membership_list_unread)",
     "refusal": {
      "items": [
       {
@@ -2909,7 +2909,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
     "refusal": {
      "items": [
       {
@@ -2923,11 +2923,29 @@
     }
    }
   ],
+  "case:membership-list__names_other_parents_members": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: a10::rack1::servers: reference='a10::rack1::servers': a10::rack1::servers lists the parts 'servers' holds as its value `(rack2.a, rack2.b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:13] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 13
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:membership-list__package_level": [
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: mp::servers: reference='mp::servers': mp::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each, with no copy left over [root-0/model.sysml:5] (reason: elaboration_membership_list_unread)",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: mp::servers: reference='mp::servers': mp::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:5] (reason: elaboration_membership_list_unread)",
     "refusal": {
      "items": [
       {
@@ -2945,7 +2963,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(server_1, server_1, server_2)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part server_1 : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(server_1, server_1, server_2)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part server_1 : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
     "refusal": {
      "items": [
       {
@@ -2963,7 +2981,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(server_1)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part server_1 : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(server_1)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part server_1 : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
     "refusal": {
      "items": [
       {
@@ -2981,7 +2999,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::car::engine: reference='s::car::engine': s::car::engine lists the parts 'engine' holds as its value `(e1)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part e1 : Engine :> engine { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::car::engine: reference='s::car::engine': s::car::engine lists the parts 'engine' holds as its value `(e1)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part e1 : Engine :> engine { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
     "refusal": {
      "items": [
       {

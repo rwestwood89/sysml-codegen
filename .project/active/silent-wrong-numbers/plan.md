@@ -770,6 +770,11 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 
 At the coordinator's request, the repeated-parameter refusal (`elaboration_calc_input_formal_repeated`, `_refused_calc_inputs` in `elaborate.py`) now names each parameter no input binds and the form for it, `in :>> <name> = <value>;`, taking the value from an input of that name when there is one. `p_mixed` gives "No input binds PM::Sub::a … `in :>> a = big;`"; `p_mixed2` gives "No input binds PM2::Sub::b … `in :>> b = ...;`". Test `tests/conformance/test_calc_input_name_message.py::test_repeated_formal_names_the_unbound_parameter`. The stored answers hold no message text, so re-capture left them unchanged. The spec's "each other positional variant" criterion is now checked, `[POSITIONAL-FORMAL-REDEFINITION]` is closed, and `modeling-assumptions.md` § Formal redefinition order says the message names the unbound parameter. The -7/7 criterion is left to the coordinator, who will amend it.
 
+
+### Audit fixes (2026-10-28, `audit.md` at `13453479`)
+
+**B1 (blocker): a membership list naming another part's members.** `_check_membership_list` (`elaborate.py`) compared only each referent's leaf slot, so `part rack1 : Rack { part :>> servers = (rack2.a, rack2.b); }` was accepted and built rack1's own members (35). A referent now counts only when it is written as a bare name, which SysIDE resolves in the list's own scope, so it names a member in the collection's parent; a chain or qualified name is refused with the existing `SI_MULTIPLICITY_UNSUPPORTED` / `elaboration_membership_list_unread`. The message now shows the list as written (`(rack2.a, rack2.b)`) and says the accepted list uses bare names. New case `membership-list__names_other_parents_members` (the audit's `a10` probe), added to the site's account row and `mutations.json`. Refusal records: the 7 existing membership cases' messages change (the wording) and the new case is added (208). `modeling-assumptions.md` membership row updated. Corpus: the only difference from the Phase 8 run is the new root (`evidence/corpus/b1-vs-base.txt`); s7 still builds.
+
 ---
 
 **Status**: Phases 0-8 done (2026-10-28); next `/_my_audit`

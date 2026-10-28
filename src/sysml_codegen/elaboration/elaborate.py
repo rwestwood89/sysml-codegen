@@ -1030,6 +1030,12 @@ class _ExactElaborator:
             return
         referents: list[FeatureSlotId | None] = []
         for use in self._membership_referents(listed):
+            # Only a bare name resolves in the list's own scope, so only it names a member
+            # in the same parent as the collection. A chain (`rack2.a`) or a qualified name
+            # can name another occurrence's member of the same slot; it is refused.
+            if use.form != "bare" or len(use.path.segments) != 1:
+                referents.append(None)
+                continue
             try:
                 referents.append(self._slots.slot_of(DeclarationId(use.path.leaf.element_id)))
             except KeyError:
@@ -1058,7 +1064,9 @@ class _ExactElaborator:
         )
 
     def _refuse_membership_list(self, listed: Any, collection: Any, reference: str) -> None:
-        names = [use.path.leaf.element_name for use in self._membership_referents(listed)]
+        uses = self._membership_referents(listed)
+        names = [use.path.leaf.element_name for use in uses]
+        written = [use.authored_text for use in uses]
         collection_name = str(getattr(collection, "name", None) or "<collection>")
         # Message text only: the collection's type names, for the form to write.
         type_names = [
@@ -1074,11 +1082,12 @@ class _ExactElaborator:
             reference,
             None,
             f"{reference} lists the parts {collection_name!r} holds as its value "
-            f"`({', '.join(names)})`; the generator does not read a membership list, so it "
+            f"`({', '.join(written)})`; the generator does not read a membership list, so it "
             "would build default parts in their place. Declare each member beside the "
             f"collection as a part that subsets it, `part {member} : {type_name} :> "
             f"{collection_name} {{ ... }}`. A list is accepted only on the collection's own "
-            "declaration, naming exactly those parts once each, with no copy left over",
+            "declaration, naming exactly those parts once each by their bare names, with no "
+            "copy left over",
             reference=reference,
             location=self._source_location(listed),
             reason=SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD,
