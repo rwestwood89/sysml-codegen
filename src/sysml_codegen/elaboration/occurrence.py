@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, NoReturn
 
@@ -37,10 +37,17 @@ __all__ = [
     "FeatureSlotIndex",
     "MultiplicityExpansionError",
     "OccurrenceIndex",
+    "OccurrenceWriterScope",
+    "PackageWriterScope",
     "RecursiveContainmentError",
+    "SlotWriter",
+    "WriterOwnerKind",
+    "WriterPrecedence",
+    "WriterScope",
     "build_feature_slot_index",
     "build_occurrence_index",
     "semantic_owner",
+    "writer_precedence",
 ]
 
 
@@ -688,6 +695,127 @@ class OccurrenceIndex:
         return _most_specific_definition(
             candidates, self._definition_closures, self._definition_sites
         )
+
+
+WriterOwnerKind = Literal["part_definition", "part_usage", "package", "other"]
+
+
+@dataclass(frozen=True)
+class SlotWriter:
+    """One feature that writes a slot's value, with the owner facts precedence reads.
+
+    ``element`` is carried through untouched so the caller gets back what it passed in.
+    ``owner_id`` is ``None`` only for an owner of kind ``other``, which attaches nowhere.
+    ``is_root`` says the writer is the slot's root declaration rather than a
+    redefinition of it.
+    """
+
+    element: Any
+    owner_kind: WriterOwnerKind
+    owner_id: DeclarationId | None
+    is_root: bool
+
+
+@dataclass(frozen=True)
+class OccurrenceWriterScope:
+    """What writer precedence reads about one occurrence."""
+
+    effective_usage_id: DeclarationId
+    type_closure: frozenset[DeclarationId]
+    #: Whether the occurrence's effective usage redefines the given usage declaration.
+    usage_redefines: Callable[[DeclarationId], bool]
+    #: The sole definition among the given ones that specializes all the others; raises
+    #: ``InvalidRedefinitionFamilyError`` when there is none.
+    most_specific_definition: Callable[[set[DeclarationId]], DeclarationId]
+
+
+@dataclass(frozen=True)
+class PackageWriterScope:
+    """What writer precedence reads about one package scope."""
+
+    package_id: DeclarationId
+
+
+type WriterScope = OccurrenceWriterScope | PackageWriterScope
+
+
+@dataclass(frozen=True)
+class WriterPrecedence:
+    """The writers that win a slot in one scope, or the writers that cannot be ordered.
+
+    ``winners`` is the tied set at the deciding level, in the order given; it is empty
+    when no writer reaches the scope, and has more than one member when the deciding
+    level ties. ``conflict`` is set, and ``winners`` empty, when dotted writers cannot be
+    ordered against each other or against a usage-level redefinition.
+    """
+
+    winners: tuple[SlotWriter, ...]
+    conflict: tuple[SlotWriter, ...] | None
+
+
+def writer_precedence(
+    writers: Sequence[SlotWriter],
+    dotted: Sequence[SlotWriter],
+    scope: WriterScope,
+) -> WriterPrecedence:
+    """Pick the writers of one slot that win in one scope.
+
+    ``writers`` are every non-dotted writer of the slot; the ones whose owner does not
+    attach to ``scope`` are dropped here. Among the rest, the order is: a writer owned
+    by the occurrence's own usage, then one owned by a usage it redefines, then one
+    owned by the most specific definition. ``dotted`` are the dotted overrides already
+    known to reach this target; one beats every other writer, except that two of them,
+    or one over a usage-level redefinition, is a conflict.
+    """
+    reaching = [writer for writer in writers if _writer_reaches(writer, scope)]
+    winners = _ranked_winners(reaching, scope)
+    if not dotted:
+        return WriterPrecedence(winners, None)
+    usage_level = tuple(
+        writer for writer in winners if writer.owner_kind == "part_usage" and not writer.is_root
+    )
+    if len(dotted) > 1 or usage_level:
+        return WriterPrecedence((), tuple(dotted) + usage_level)
+    return WriterPrecedence(tuple(dotted), None)
+
+
+def _writer_reaches(writer: SlotWriter, scope: WriterScope) -> bool:
+    """Whether the writer's owner attaches to the scope (the owner-attachment rule)."""
+    if isinstance(scope, PackageWriterScope):
+        return writer.owner_kind == "package" and writer.owner_id == scope.package_id
+    if writer.owner_id is None:
+        return False
+    if writer.owner_kind == "part_definition":
+        return writer.owner_id in scope.type_closure
+    if writer.owner_kind == "part_usage":
+        return writer.owner_id == scope.effective_usage_id or scope.usage_redefines(
+            writer.owner_id
+        )
+    return False
+
+
+def _ranked_winners(
+    reaching: list[SlotWriter], scope: WriterScope
+) -> tuple[SlotWriter, ...]:
+    if isinstance(scope, PackageWriterScope):
+        return tuple(reaching)
+    usage_writers = [writer for writer in reaching if writer.owner_kind == "part_usage"]
+    exact_usage_writers = [
+        writer for writer in usage_writers if writer.owner_id == scope.effective_usage_id
+    ]
+    if exact_usage_writers:
+        return tuple(exact_usage_writers)
+    if usage_writers:
+        return tuple(usage_writers)
+    definition_writers = [
+        writer for writer in reaching if writer.owner_kind == "part_definition"
+    ]
+    if not definition_writers:
+        return ()
+    owner = scope.most_specific_definition(
+        {writer.owner_id for writer in definition_writers if writer.owner_id is not None}
+    )
+    return tuple(writer for writer in definition_writers if writer.owner_id == owner)
 
 
 def _definition_supertypes(

@@ -1,6 +1,6 @@
 # Implementation Plan: No silent wrong numbers from five model shapes
 
-**Status:** Draft
+**Status:** In progress (Phases 0 and 1 done, 2026-10-28)
 **Created:** 2026-10-28
 **Last Updated:** 2026-10-28
 **Branch / base:** `silent-wrong-numbers` at `d4da90f3`; `src/` and `tests/` are identical to main `cc6ac4d0`, which is the base every comparison below runs against.
@@ -153,18 +153,18 @@ def test_dotted_beats_definition_and_root_writer(): ...
 
 See design.md#key-decisions (D3) for the function's inputs, order and conflict rule, and design.md#implementation-notes for the "usage-level redefinition" test.
 
-- [ ] `tests/unit/test_writer_precedence.py` (NEW): the stencil, plus a tie between two definition writers returning both (the caller raises).
-- [ ] `src/sysml_codegen/elaboration/occurrence.py`: the pure function and its small result type. Keep `occurrence.py`'s single `getattr(element, "owning_type", None)` and `getattr(element, "owner", None)` (counted by `tests/unit/test_elaboration_import_boundaries.py:227-229`); use `semantic_owner`.
-- [ ] `src/sysml_codegen/elaboration/elaborate.py:953-1011`: the per-scope filter and `_select_writer`'s order call the function with no dotted writers. `_require_one_writer` (`elaborate.py:1013-1024`) keeps its raise and reason. The calc-usage call (`elaborate.py:1308`) goes through the same path.
-- [ ] Nothing else: the count reader does not call the function yet (Phase 3).
+- [x] `tests/unit/test_writer_precedence.py` (NEW): the stencil, plus a tie between two definition writers returning both (the caller raises).
+- [x] `src/sysml_codegen/elaboration/occurrence.py`: the pure function and its small result type. Keep `occurrence.py`'s single `getattr(element, "owning_type", None)` and `getattr(element, "owner", None)` (counted by `tests/unit/test_elaboration_import_boundaries.py:227-229`); use `semantic_owner`.
+- [x] `src/sysml_codegen/elaboration/elaborate.py:953-1011`: the per-scope filter and `_select_writer`'s order call the function with no dotted writers. `_require_one_writer` (`elaborate.py:1013-1024`) keeps its raise and reason. The calc-usage call (`elaborate.py:1308`) goes through the same path.
+- [x] Nothing else: the count reader does not call the function yet (Phase 3).
 
 ### Validation
 
 **Automated:**
-- [ ] New unit tests pass; phase exit check.
-- [ ] Whole-corpus `diff -rq` against Phase 0: empty.
-- [ ] `refusal_records.py compare`: no difference.
-- [ ] Site IDs unchanged (`git diff tests/expectations/refusal_cases/site_account.csv` shows at most line-number changes).
+- [x] New unit tests pass; phase exit check.
+- [x] Whole-corpus `diff -rq` against Phase 0: empty.
+- [x] `refusal_records.py compare`: no difference.
+- [x] Site IDs unchanged (`git diff tests/expectations/refusal_cases/site_account.csv` shows at most line-number changes).
 
 **What We Know Works After This Phase:** one owner for writer precedence, proven byte-identical on every root.
 
@@ -556,8 +556,30 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 - `run.sh` runs `generate` only when `check` exits 0, which gives the "check only" behaviour for the two `aries_*` folders without a separate flag. It names `+` folders with `_and_`, avoiding the link-path encoding failure the review's first `+` runs hit.
 
 ### Phase 1 Completion
-[Same structure, one block per phase through Phase 8]
+**Completed:** 2026-10-28.
+
+**Actual Changes:**
+- `src/sysml_codegen/elaboration/occurrence.py`: new pure `writer_precedence(writers, dotted, scope)` with its types `SlotWriter` (element, owner kind, owner id, is-root), `OccurrenceWriterScope` (effective usage, type closure, a `usage_redefines` predicate, the most-specific-definition lookup), `PackageWriterScope`, and the result `WriterPrecedence` (`winners`, `conflict`). It applies the scope filter itself (`_writer_reaches`) and then today's order (`_ranked_winners`); a dotted writer wins, except that two dotted writers, or one over a winner that is a usage-level redefinition (owned by a part usage and not the slot's root), is a conflict. No SysIDE reads; `owning_type`/`owner` getattr counts unchanged.
+- `src/sysml_codegen/elaboration/elaborate.py`: `_build_value_nodes` passes every writer of the slot (root, or has a value) instead of the scope-filtered list; the scope enumeration from `feature_scopes` stays in the caller. `_select_writer` builds `SlotWriter`s (`_slot_writer`, owner kind classified in `_attachment`'s order) and the scope facts (`_writer_scope`), calls `writer_precedence` with no dotted writers, returns the base when nothing reaches the scope, and otherwise `_require_one_writer` on the winners (raise and reason unchanged). The calc-usage call passes all `alternatives` and keeps `applicable` for its later use (registering the node for each in-scope declaration).
+- `tests/unit/test_writer_precedence.py` (NEW, 11 tests, no license): the stencil, a redefined-usage case, the definition tie, the lookup's raise, the package scope, and the "attribute declared in the usage is its own root" case.
+
+**Exit check:**
+- Licensed default lane: 9 failed, 8891 passed, 11 skipped (base 8880 passed plus the 11 new). Failing IDs and skips identical to `evidence/baseline/failing.txt` and `skipped.txt`.
+- ruff: findings identical to `evidence/baseline/ruff.txt` (none in `src/` or the new test). mypy: no issues.
+- Whole corpus (`evidence/corpus/phase1`, run with `src` confirmed from `phase1.status.txt`'s first line): `diff -rq` against `base-a` empty (`evidence/corpus/phase1-vs-base.txt`, 0 bytes).
+- `refusal_records.py compare`: 0 of 181 differ, so `record` would rewrite the same file; not re-run.
+- Site account: `test_site_account_completeness.py` and `test_site_account.py` pass (159 tests); `site_account.csv` untouched. No new raise or `_diagnose` site, so no site ID changed.
+- dc3 (`/tmp/claude-1000/swn-dc3-8bfdc28/phase1`): `diff -rq` identical to the base output and to dc3's committed baseline.
+- fusion-tea (`evidence/fusion/phase1/`): same exits as base for all eleven folders; the nine generated packages `diff -rq` identical; each `check.txt` identical once the output folder name in its paths is normalised.
+- `src/`, `tests/` changed only in the three files above.
+
+**Issues:**
+- The `line` column of `site_account.csv` is informational (the test compares site IDs only) and was already stale before this phase in other files (for example `orchestration/elaborated_pipeline.py`). Refreshing it would have touched 135 rows across unrelated files, so it was left as is.
+
+**Deviations:**
+- The scope filter for a usage-owned writer is "owner is the occurrence's usage, or that usage redefines it". `occurrences_for_declaration` also checks the slot, but a usage the occurrence's usage redefines always shares its slot (`FeatureSlotIndex._root_of` refuses unrelated roots), so the check is not repeated; the byte-identical corpus confirms it.
+- The dotted rule is in the function now (the plan's stencil tests it), but no caller passes dotted writers until Phase 2.
 
 ---
 
-**Status**: Draft
+**Status**: In progress (Phases 0 and 1 done)

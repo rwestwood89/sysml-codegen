@@ -90,11 +90,17 @@ from sysml_codegen.elaboration.occurrence import (
     ContainmentAddress,
     FeatureSlotIndex,
     OccurrenceResolutionError,
+    OccurrenceWriterScope,
+    PackageWriterScope,
+    SlotWriter,
+    WriterOwnerKind,
+    WriterScope,
     authored_site,
     build_containment_address,
     build_feature_slot_index,
     build_occurrence_index,
     semantic_owner,
+    writer_precedence,
 )
 from sysml_codegen.extraction import binding_evidence
 from sysml_codegen.extraction.binding_source import (
@@ -950,64 +956,61 @@ class _ExactElaborator:
                     location=location,
                 )
             base = roots[0]
+            writers = [
+                feature
+                for feature in features_by_slot[slot]
+                if declaration_id_for(feature) == declaration_id_for(base)
+                or getattr(feature, "feature_value_expression", None) is not None
+            ]
             scopes = {
                 scope
                 for attribute in attributes
                 for scope in feature_scopes[declaration_id_for(attribute)]
             }
             for scope in sorted(scopes, key=repr):
-                candidates = [
-                    feature
-                    for feature in features_by_slot[slot]
-                    if scope in feature_scopes[declaration_id_for(feature)]
-                    and (
-                        declaration_id_for(feature) == declaration_id_for(base)
-                        or getattr(feature, "feature_value_expression", None) is not None
-                    )
-                ]
-                writer = self._select_writer(base, candidates, scope)
+                writer = self._select_writer(base, writers, scope)
                 self._create_value_node(scope, slot, base, writer)
 
-    def _select_writer(self, base: Any, candidates: list[Any], scope: ScopeId) -> Any:
-        if not candidates:
-            return base
-        occurrence = (
-            self._occurrences.occurrence(scope) if isinstance(scope, OccurrenceId) else None
+    def _select_writer(self, base: Any, writers: list[Any], scope: ScopeId) -> Any:
+        """The one writer of ``base``'s slot that wins in ``scope``; ``base`` if none reaches it."""
+        base_id = declaration_id_for(base)
+        precedence = writer_precedence(
+            [self._slot_writer(writer, base_id) for writer in writers],
+            (),
+            self._writer_scope(scope),
         )
-        usage_writers = [
-            candidate
-            for candidate in candidates
-            if SysideAdapter.is_instance(semantic_owner(candidate), "PartUsage")
-        ]
-        if occurrence is not None:
-            exact_usage_writers = [
-                candidate
-                for candidate in usage_writers
-                if declaration_id_for(semantic_owner(candidate)) == occurrence.effective_usage_id
-            ]
-            if exact_usage_writers:
-                return self._require_one_writer(exact_usage_writers, scope)
-        if usage_writers:
-            return self._require_one_writer(usage_writers, scope)
+        if not precedence.winners:
+            return base
+        return self._require_one_writer([winner.element for winner in precedence.winners], scope)
 
-        definition_writers = [
-            candidate
-            for candidate in candidates
-            if SysideAdapter.is_instance(semantic_owner(candidate), "PartDefinition")
-        ]
-        if definition_writers:
-            owner = self._occurrences.most_specific_definition(
-                {declaration_id_for(semantic_owner(candidate)) for candidate in definition_writers}
-            )
-            return self._require_one_writer(
-                [
-                    candidate
-                    for candidate in definition_writers
-                    if declaration_id_for(semantic_owner(candidate)) == owner
-                ],
-                scope,
-            )
-        return self._require_one_writer(candidates, scope)
+    @staticmethod
+    def _slot_writer(writer: Any, root_id: DeclarationId) -> SlotWriter:
+        """The owner facts of one writer, classified in the order ``_attachment`` uses."""
+        owner = semantic_owner(writer)
+        is_root = declaration_id_for(writer) == root_id
+        kinds: tuple[tuple[WriterOwnerKind, str], ...] = (
+            ("part_definition", "PartDefinition"),
+            ("part_usage", "PartUsage"),
+            ("package", "Package"),
+        )
+        for kind, metatype in kinds:
+            if owner is not None and SysideAdapter.is_instance(owner, metatype):
+                return SlotWriter(writer, kind, declaration_id_for(owner), is_root)
+        return SlotWriter(writer, "other", None, is_root)
+
+    def _writer_scope(self, scope: ScopeId) -> WriterScope:
+        if isinstance(scope, PackageScopeId):
+            return PackageWriterScope(scope.package_declaration)
+        occurrence = self._occurrences.occurrence(scope)
+        effective_usage_id = occurrence.effective_usage_id
+        return OccurrenceWriterScope(
+            effective_usage_id=effective_usage_id,
+            type_closure=occurrence.type_closure,
+            usage_redefines=lambda declaration: self._slots.redefines(
+                effective_usage_id, declaration
+            ),
+            most_specific_definition=self._occurrences.most_specific_definition,
+        )
 
     @staticmethod
     def _require_one_writer(candidates: list[Any], scope: ScopeId) -> Any:
@@ -1305,7 +1308,7 @@ class _ExactElaborator:
                     for usage in alternatives
                     if scope in scopes_by_usage[declaration_id_for(usage)]
                 ]
-                selected.append((self._select_writer(base, applicable, scope), scope, applicable))
+                selected.append((self._select_writer(base, alternatives, scope), scope, applicable))
 
         for usage, scope, applicable in sorted(
             selected,
