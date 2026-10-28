@@ -490,19 +490,19 @@ diff -rq evidence/corpus/base-a evidence/corpus/branch-final > evidence/corpus/d
 
 ### Changes Required
 
-- [ ] `evidence/corpus-receipt.md` (NEW): the final whole-corpus run against Phase 0, every root that differs or newly refuses, with its reason, including `dotted_outer_block_inner` (correct 4.0, newly refused) and the five result-expression cases; for any root newly refused for ambiguous calc inputs, whether it was building SysIDE's opposite number or crashing at run.
-- [ ] dc3 final run: byte-identical to Phase 0, or each difference explained, in the receipt.
-- [ ] `evidence/fusion/receipt.md` (NEW): per folder, base and branch exits, the usages that newly refuse (from Phase 7) and the usages whose numbers would change without Phase 7 (from Phase 6), with the 4 same-value `heat_exchangers::evaluate` swaps marked; the `aries_*` folders' `check` on both sides. Note whether any folder instantiates `mfe_power_core::Divertor` (`divheat`), which design Appendix A left open.
-- [ ] Full real-TEAx lane once, against the branch commit, with `.project/active/repeated-rollup-collision/evidence/execution-lane/lane.sh` (it archives a commit, so commit the execution tests first); record pass counts.
-- [ ] agentic-mbse guidance: file a cross-repo follow-up row in `.project/backlog/BACKLOG.md` naming each passage the spec lists (`project_templates/MODELING_GUIDE.md.template:109`, `:233`, `:235`; `skills/sysml-conventions/SKILL.md:302` and the count heading; `docs/patterns/semantic-operators.md`; a membership-list warning in `docs/patterns/`) and what each should now say. agentic-mbse is not edited from this branch.
-- [ ] fusion-tea: if Phase 7 stands, file the `:>>` fix (125 inputs) as a cross-repo follow-up, with the owner's Q1b answer on sequencing.
-- [ ] `.project/backlog/BACKLOG.md`: close `[DOTTED-OVERRIDE-EXPRESSION-DROPPED]` (`:107`), `[ATTRIBUTE-MULTIPLICITY-DEFAULT-COUNT]` (`:55`), `[MEMBERSHIP-LIST-IGNORED]` (`:103`), `[CALC-USAGE-BINDING-LOST-WITH-RESULT-EXPRESSION]` (`:31`); rewrite `[SILENT-LOSSES-UNREPORTED]` (`:111`) to the String half only; correct `[POSITIONAL-FORMAL-REDEFINITION]`'s premise (`:21`) and close it only if every positional variant's message names the cause, the formal and the form; file a row for the general unread-values check and one for SysIDE's `owned_members` view quirk.
+- [x] `evidence/corpus-receipt.md` (NEW): the final whole-corpus run against Phase 0, every root that differs or newly refuses, with its reason, including `dotted_outer_block_inner` (correct 4.0, newly refused) and the five result-expression cases; for any root newly refused for ambiguous calc inputs, whether it was building SysIDE's opposite number or crashing at run.
+- [x] dc3 final run: byte-identical to Phase 0, or each difference explained, in the receipt.
+- [x] `evidence/fusion/receipt.md` (NEW): per folder, base and branch exits, the usages that newly refuse (from Phase 7) and the usages whose numbers would change without Phase 7 (from Phase 6), with the 4 same-value `heat_exchangers::evaluate` swaps marked; the `aries_*` folders' `check` on both sides. Note whether any folder instantiates `mfe_power_core::Divertor` (`divheat`), which design Appendix A left open.
+- [x] Full real-TEAx lane once, against the branch commit, with `.project/active/repeated-rollup-collision/evidence/execution-lane/lane.sh` (it archives a commit, so commit the execution tests first); record pass counts.
+- [x] agentic-mbse guidance: file a cross-repo follow-up row in `.project/backlog/BACKLOG.md` naming each passage the spec lists (`project_templates/MODELING_GUIDE.md.template:109`, `:233`, `:235`; `skills/sysml-conventions/SKILL.md:302` and the count heading; `docs/patterns/semantic-operators.md`; a membership-list warning in `docs/patterns/`) and what each should now say. agentic-mbse is not edited from this branch.
+- [x] fusion-tea: if Phase 7 stands, file the `:>>` fix (125 inputs) as a cross-repo follow-up, with the owner's Q1b answer on sequencing.
+- [x] `.project/backlog/BACKLOG.md`: close `[DOTTED-OVERRIDE-EXPRESSION-DROPPED]` (`:107`), `[ATTRIBUTE-MULTIPLICITY-DEFAULT-COUNT]` (`:55`), `[MEMBERSHIP-LIST-IGNORED]` (`:103`), `[CALC-USAGE-BINDING-LOST-WITH-RESULT-EXPRESSION]` (`:31`); rewrite `[SILENT-LOSSES-UNREPORTED]` (`:111`) to the String half only; correct `[POSITIONAL-FORMAL-REDEFINITION]`'s premise (`:21`) and close it only if every positional variant's message names the cause, the formal and the form; file a row for the general unread-values check and one for SysIDE's `owned_members` view quirk.
 
 ### Validation
 
-- [ ] Every line of `evidence/corpus/diff.txt` is in the receipt.
-- [ ] Every spec success criterion has a checked box with a pointer to its test, case or receipt line (add the pointers in Implementation Notes).
-- [ ] Suggest `/_my_audit`.
+- [x] Every line of `evidence/corpus/diff.txt` is in the receipt.
+- [ ] Every spec success criterion has a checked box with a pointer to its test, case or receipt line (add the pointers in Implementation Notes). Pointers are in for all; two criteria are left unchecked because their messages fall short of the spec's wording (Phase 8 notes).
+- [x] Suggest `/_my_audit`.
 
 **What We Know Works After This Phase:** the spec's comparisons are written down and each difference has a reason.
 
@@ -730,4 +730,41 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 
 ---
 
-**Status**: In progress (Phases 0-7 done)
+### Phase 8 notes (2026-10-28)
+
+**Completed:** the receipts, the cross-repo follow-ups and the backlog rows. No `src/` or `tests/` change.
+
+**What was written:**
+- `evidence/corpus-receipt.md` and `evidence/corpus/diff.txt`: final whole-corpus run (`evidence/corpus/final`, at `72042ecf`) against Phase 0's base. Seven roots on main change, each named with its phase and reason (g2; the five result-expression cases; `undeclared_input`'s first reason); 45 new roots (24 generate, 21 refuse). `final` is identical to the Phase 7 run. The same file holds dc3 (byte-identical) and the real-TEAx lane.
+- For the newly refused ambiguous-input cases, main was run on each case model (`/tmp/claude-1000/swn-main-ambig/`): `reversed` built 7 (SysIDE -7, the opposite number), `renamed` built and crashes at run, and the other four were already refused on main.
+- `evidence/fusion/receipt.md`: per-folder exits on both sides, the seven newly refused usages (Phase 7), the Phase 6-alone number changes with the four same-source `heat_exchangers::evaluate` usages marked, the `aries_*` first reasons on both sides, the `generic_mfe` note (accepted by the coordinator), and `divheat`: yes, `stellarator_09+generic_mfe` builds it.
+- Real-TEAx lane: branch `72042ecf` 178 passed; base `cc6ac4d0` 152 passed. The 26 extra are this item's TEAx tests; no base test ID is missing (six named-subset IDs carry a shifted parameter index). Manifests in `evidence/execution-lane/`.
+- `follow-ups/agentic-mbse-guidance.md`: every agentic-mbse passage that teaches the old behaviour, quoted, with its replacement. It covers the spec's list and four more passages that repeat the same statements (`docs/patterns/adr002-calculations.md:165`, `mbse-concepts.md:205-215`, `plant-idiom.md:335`, and `semantic-hazards.md` "The two execution routes disagree").
+- `follow-ups/fusion-tea-byname-inputs.{md,patch,txt}`: the `:>>` fix for the 125 inputs, built from the Phase 7 refusal locations. Checked on an archived copy of fusion-tea: with the patch, both main and the branch give every folder main's exit and every package main's bytes; `git apply --check` accepts it against fusion-tea `f96ad312c`.
+- `.project/backlog/BACKLOG.md`: four rows resolved (`[DOTTED-OVERRIDE-EXPRESSION-DROPPED]`, `[ATTRIBUTE-MULTIPLICITY-DEFAULT-COUNT]`, `[MEMBERSHIP-LIST-IGNORED]`, `[CALC-USAGE-BINDING-LOST-WITH-RESULT-EXPRESSION]`); `[SILENT-LOSSES-UNREPORTED]` narrowed to String values; `[POSITIONAL-FORMAL-REDEFINITION]`'s premise corrected and the row narrowed, not closed (below); new rows `[UNREAD-VALUES-CHECK]`, `[SYSIDE-RESULT-EXPRESSION-MEMBER-VIEW]` and `[SWN-CROSS-REPO-FOLLOW-UPS]` (pointing at the follow-up files).
+- `evidence/phase8-probes/skipped_default/`: the positional row's original shape (an unprefixed input skipping an earlier defaulted parameter). Main refused it with `SI_RENDERING_COLLISION`; the branch refuses it with the name rule, naming `Sub::pi` and both forms.
+
+**Why `[POSITIONAL-FORMAL-REDEFINITION]` stays open.** Its close condition is that every positional variant's message names the cause, the parameter and the form that works. The name-rule and past-last messages do. The repeated-parameter message (`p_mixed`, `p_mixed2`) names the cause, the parameter bound twice and both inputs, but gives only `in :>> <parameter> = ...;` and does not name the parameter left unbound. The row now asks for that one message.
+
+**Spec success criteria, with pointers.** Each checked box in `spec.md` points here.
+- Dotted, numbers and controls: `tests/execution/test_dotted_override_teax.py` (16; `nest_lit`, `xnest_deep2`, `xnest_indef` pin `r` only, 10, because `x` is a literal input or an alias with no output of its own, and `xnest_other` pins `r` 14 for the same reason). Dotted equals block: the `nest_expr`/`nest_block` and `xnest_const`/`xnest_long` pairs in the same file. Shadowing: `d_shadow_dotted` 16/32 and `d_shadow_block` 200/400. Further variants: `specializing_def_expr` 16/32, `multi_valued` 12. `test_redefinition_forms.py` without `xfail`: Phase 2 notes. Two writers: cases `deep-override__two_dotted_writers__*`, `deep-override__dotted_under_outer_block`, `deep-override__block_under_outer_dotted` (= `dotted_outer_block_inner`, receipt § New roots).
+- Count: `tests/execution/test_default_count_teax.py` (usage 3 and 9.6; spec 3; keyword 3 and 9.6; two usages 9.6 and 6.4; dotted 9.6; through a named member 3 per pack, total 6). g2: receipt § Roots on main, Phase 3 notes (stored answer re-captured, `loss` removed, family dropped from `SPEC_FAMILIES`).
+- Membership: cases `membership-list__list_only__part_usage`, `__package_level`, `__dotted`, `__repeated_referent`, `__disagrees_with_subsets` (and `__shorter_than_count`, `__single_value`); s7: `membership_list/list_with_subsets` 35 in `tests/execution/test_named_subset_members_teax.py`.
+- Calc inputs: `p_explicit_rename`, `positional_byname`, `p_inorder` 7 each in `tests/execution/test_calc_input_formal_teax.py`. Reversed: case `calc-input-formal__name_not_formal__reversed`, `tests/conformance/test_calc_input_name_message.py`. Other variants: cases `calc-input-formal__name_not_formal__{renamed, fewer, mixed}`, `calc-input-formal__repeated_formal`, `calc-input-formal__past_last_formal`.
+- Result expression: case `calc-usage-result__own_result_expression`; the five re-captured cases and the control, receipt § Roots on main.
+- Across all five: corpus `evidence/corpus-receipt.md`; dc3 the same file § dc3; fusion-tea `evidence/fusion/receipt.md`; product limits `docs/architecture/modeling-assumptions.md` (Phase 2-7 notes name each passage); agentic-mbse `follow-ups/agentic-mbse-guidance.md` and backlog `[SWN-CROSS-REPO-FOLLOW-UPS]`; backlog rows above.
+
+**Left unchecked in the spec, for the audit or the owner:**
+- "positional_reversed … The message states both readings and the form for each: … (-7) … gives 7." The message states both readings and both forms but not the numbers: the generator does not evaluate the model (Phase 7 deviation).
+- "Each other positional variant is refused with a message that names the binding cause, the formal involved and the form that works." Met for `p_renamed`, `p_fewer_other` and `k5`; for `p_mixed` and `p_mixed2` the form is the generic `in :>> <parameter> = ...;` (backlog row above).
+
+**Not done (by instruction):** pinning the by-position TEAx numbers, which applies only if Phase 7 is reverted. agentic-mbse, dc3 and fusion-tea were not edited.
+
+**Deviations:**
+- `lane.sh` starts with `rm -rf "$L"` on a variable path, which this item's shell rules forbid. The lane was run from a copy (`/tmp/claude-1000/swn-lane-tools/lane.sh`) that refuses an existing folder instead; nothing else differs.
+- The plan put the cross-repo follow-ups in `BACKLOG.md` rows; per the coordinator they are files in `follow-ups/`, with one backlog row pointing at them.
+- The final corpus folder is `final`, not `branch-final`.
+
+---
+
+**Status**: Phases 0-8 done (2026-10-28); next `/_my_audit`

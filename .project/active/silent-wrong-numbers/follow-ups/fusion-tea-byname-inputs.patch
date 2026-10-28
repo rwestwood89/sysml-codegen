@@ -1,0 +1,371 @@
+diff -ru a/models/designs/aries_cs_integrated/plant.sysml b/models/designs/aries_cs_integrated/plant.sysml
+--- a/models/designs/aries_cs_integrated/plant.sysml	2026-10-01 18:40:47.000000000 +0000
++++ b/models/designs/aries_cs_integrated/plant.sysml	2026-10-28 06:05:34.701132097 +0000
+@@ -267,8 +267,8 @@
+             in return_pressure_in = cycle.return_pressure;
+             in recuperator_effectiveness_in = cycle.recuperator_effectiveness;
+             in he_available_in = he_coolant.delivered_heat;
+-            in pbli_available_in = pbli_coolant.delivered_heat;
+-            in divertor_available_in = divertor_coolant.delivered_heat;
++            in :>> pbli_available_in = pbli_coolant.delivered_heat;
++            in :>> divertor_available_in = divertor_coolant.delivered_heat;
+             in he_flow_in = he_flow;
+             in he_cp_in = he_cp;
+             in he_ua_in = he_ua;
+@@ -431,63 +431,63 @@
+         attribute reference_heater_temperature : Real = 628.15;
+         attribute reference_blanket_deposition : Real = 2496.0;
+         calc evaluate : 'Integrated Plant Ledger' {
+-            in electric_primary_pump_electric_in = generator_auxiliaries.primary_pump_electric;
+-            in electric_other_electric_demand_in = generator_auxiliaries.other_electric_demand;
+-            in electric_control_electric_in = generator_auxiliaries.control_electric;
+-            in electric_cryo_electric_in = generator_auxiliaries.cryo_electric;
+-            in electric_dissipated_auxiliary_in = generator_auxiliaries.dissipated_auxiliary;
+-            in electric_pump_loss_in = generator_auxiliaries.pump_loss;
+-            in electric_net_electric_in = generator_auxiliaries.net_electric;
+-            in electric_auxiliary_electric_in = generator_auxiliaries.auxiliary_electric;
+-            in electric_fuel_variable_electric_in = generator_auxiliaries.fuel_variable_electric;
+-            in electric_fuel_base_electric_in = generator_auxiliaries.fuel_base_electric;
+-            in electric_fuel_electric_in = generator_auxiliaries.fuel_electric;
+-            in electric_heating_loss_in = generator_auxiliaries.heating_loss;
+-            in electric_heating_electric_in = generator_auxiliaries.heating_electric;
+-            in electric_motor_loss_in = generator_auxiliaries.motor_loss;
+-            in electric_generator_loss_in = generator_auxiliaries.generator_loss;
+-            in electric_shaft_import_in = generator_auxiliaries.shaft_import;
+-            in electric_gross_electric_in = generator_auxiliaries.gross_electric;
+-            in electric_net_shaft_in = generator_auxiliaries.net_shaft;
+-            in electric_compressor_demand_in = generator_auxiliaries.compressor_demand;
+-            in reference_fusion_in = reference_fusion;
+-            in reference_gross_in = reference_gross;
+-            in reference_net_in = reference_net;
+-            in reference_turbine_temperature_in = reference_turbine_temperature;
+-            in reference_heater_temperature_in = reference_heater_temperature;
+-            in reference_blanket_deposition_in = reference_blanket_deposition;
+-            in fusion_power_in = source.selected_power;
+-            in producer_mode_in = source.selected_mode;
+-            in nuclear_gain_in = deposition.nuclear_gain;
+-            in auxiliary_heat_in = deposition.auxiliary_heat;
+-            in other_heat_in = deposition.other_heat;
+-            in source_residual_in = deposition.source_residual;
+-            in accepted_heat_in = heat_exchangers.accepted_heat;
+-            in unmet_heat_in = heat_exchangers.unmet_heat;
+-            in turbine_work_in = turbine.shaft_produced;
+-            in precooler_in = precooler.heat_into_fluid;
+-            in pump_electric_in = deposition.pump_electric;
+-            in pump_recovered_in = deposition.pump_recovered;
+-            in turbine_temperature_in = heat_exchangers.turbine_temperature;
+-            in turbine_exhaust_in = turbine.temperature_out;
+-            in expansion_factor_in = heat_exchangers.expansion_factor;
+-            in heater_inlet_in = heat_exchangers.heater_inlet;
+-            in recuperator_cold_out_in = recuperator.cold_out;
+-            in closure_residual_in = heat_exchangers.closure_residual;
+-            in he_available_in = he_coolant.delivered_heat;
+-            in he_deposition_in = deposition.he_deposition;
+-            in he_friction_in = deposition.he_friction;
+-            in pbli_available_in = pbli_coolant.delivered_heat;
+-            in pbli_deposition_in = deposition.pbli_deposition;
+-            in pbli_friction_in = deposition.pbli_friction;
+-            in divertor_available_in = divertor_coolant.delivered_heat;
+-            in divertor_deposition_in = deposition.divertor_deposition;
+-            in divertor_friction_in = deposition.divertor_friction;
+-            in compressor_1_in = compressor_1.shaft_demand;
+-            in compressor_2_in = compressor_2.shaft_demand;
+-            in compressor_3_in = compressor_3.shaft_demand;
+-            in intercooler_1_in = intercooler_1.heat_into_fluid;
+-            in intercooler_2_in = intercooler_2.heat_into_fluid;
++            in :>> electric_primary_pump_electric_in = generator_auxiliaries.primary_pump_electric;
++            in :>> electric_other_electric_demand_in = generator_auxiliaries.other_electric_demand;
++            in :>> electric_control_electric_in = generator_auxiliaries.control_electric;
++            in :>> electric_cryo_electric_in = generator_auxiliaries.cryo_electric;
++            in :>> electric_dissipated_auxiliary_in = generator_auxiliaries.dissipated_auxiliary;
++            in :>> electric_pump_loss_in = generator_auxiliaries.pump_loss;
++            in :>> electric_net_electric_in = generator_auxiliaries.net_electric;
++            in :>> electric_auxiliary_electric_in = generator_auxiliaries.auxiliary_electric;
++            in :>> electric_fuel_variable_electric_in = generator_auxiliaries.fuel_variable_electric;
++            in :>> electric_fuel_base_electric_in = generator_auxiliaries.fuel_base_electric;
++            in :>> electric_fuel_electric_in = generator_auxiliaries.fuel_electric;
++            in :>> electric_heating_loss_in = generator_auxiliaries.heating_loss;
++            in :>> electric_heating_electric_in = generator_auxiliaries.heating_electric;
++            in :>> electric_motor_loss_in = generator_auxiliaries.motor_loss;
++            in :>> electric_generator_loss_in = generator_auxiliaries.generator_loss;
++            in :>> electric_shaft_import_in = generator_auxiliaries.shaft_import;
++            in :>> electric_gross_electric_in = generator_auxiliaries.gross_electric;
++            in :>> electric_net_shaft_in = generator_auxiliaries.net_shaft;
++            in :>> electric_compressor_demand_in = generator_auxiliaries.compressor_demand;
++            in :>> reference_fusion_in = reference_fusion;
++            in :>> reference_gross_in = reference_gross;
++            in :>> reference_net_in = reference_net;
++            in :>> reference_turbine_temperature_in = reference_turbine_temperature;
++            in :>> reference_heater_temperature_in = reference_heater_temperature;
++            in :>> reference_blanket_deposition_in = reference_blanket_deposition;
++            in :>> fusion_power_in = source.selected_power;
++            in :>> producer_mode_in = source.selected_mode;
++            in :>> nuclear_gain_in = deposition.nuclear_gain;
++            in :>> auxiliary_heat_in = deposition.auxiliary_heat;
++            in :>> other_heat_in = deposition.other_heat;
++            in :>> source_residual_in = deposition.source_residual;
++            in :>> accepted_heat_in = heat_exchangers.accepted_heat;
++            in :>> unmet_heat_in = heat_exchangers.unmet_heat;
++            in :>> turbine_work_in = turbine.shaft_produced;
++            in :>> precooler_in = precooler.heat_into_fluid;
++            in :>> pump_electric_in = deposition.pump_electric;
++            in :>> pump_recovered_in = deposition.pump_recovered;
++            in :>> turbine_temperature_in = heat_exchangers.turbine_temperature;
++            in :>> turbine_exhaust_in = turbine.temperature_out;
++            in :>> expansion_factor_in = heat_exchangers.expansion_factor;
++            in :>> heater_inlet_in = heat_exchangers.heater_inlet;
++            in :>> recuperator_cold_out_in = recuperator.cold_out;
++            in :>> closure_residual_in = heat_exchangers.closure_residual;
++            in :>> he_available_in = he_coolant.delivered_heat;
++            in :>> he_deposition_in = deposition.he_deposition;
++            in :>> he_friction_in = deposition.he_friction;
++            in :>> pbli_available_in = pbli_coolant.delivered_heat;
++            in :>> pbli_deposition_in = deposition.pbli_deposition;
++            in :>> pbli_friction_in = deposition.pbli_friction;
++            in :>> divertor_available_in = divertor_coolant.delivered_heat;
++            in :>> divertor_deposition_in = deposition.divertor_deposition;
++            in :>> divertor_friction_in = deposition.divertor_friction;
++            in :>> compressor_1_in = compressor_1.shaft_demand;
++            in :>> compressor_2_in = compressor_2.shaft_demand;
++            in :>> compressor_3_in = compressor_3.shaft_demand;
++            in :>> intercooler_1_in = intercooler_1.heat_into_fluid;
++            in :>> intercooler_2_in = intercooler_2.heat_into_fluid;
+         }
+         attribute compressor_demand : Real = evaluate.compressor_demand;
+         attribute net_shaft : Real = evaluate.net_shaft;
+diff -ru a/models/designs/aries_cs_transfer/constituent_inventory.sysml b/models/designs/aries_cs_transfer/constituent_inventory.sysml
+--- a/models/designs/aries_cs_transfer/constituent_inventory.sysml	2026-10-01 18:40:47.000000000 +0000
++++ b/models/designs/aries_cs_transfer/constituent_inventory.sysml	2026-10-28 06:05:34.702132110 +0000
+@@ -60,15 +60,15 @@
+         }
+         calc recipe : 'Three Constituent Recipe Summary' {
+             in region_volume_in = region_volume;
+-            in unquantified_fraction_in = helium_fraction;
+-            in fraction_1_in = lipb.volume_fraction;
+-            in mass_1_in = lipb.known_mass;
+-            in price_1_in = lipb.source_price_subtotal;
+-            in fraction_2_in = sic_insert.volume_fraction;
++            in :>> unquantified_fraction_in = helium_fraction;
++            in :>> fraction_1_in = lipb.volume_fraction;
++            in :>> mass_1_in = lipb.known_mass;
++            in :>> price_1_in = lipb.source_price_subtotal;
++            in :>> fraction_2_in = sic_insert.volume_fraction;
+             in mass_2_in = sic_insert.known_mass;
+-            in price_2_in = sic_insert.source_price_subtotal;
+-            in fraction_3_in = ferritic_steel.volume_fraction;
+-            in mass_3_in = ferritic_steel.known_mass;
++            in :>> price_2_in = sic_insert.source_price_subtotal;
++            in :>> fraction_3_in = ferritic_steel.volume_fraction;
++            in :>> mass_3_in = ferritic_steel.known_mass;
+             in price_3_in = ferritic_steel.source_price_subtotal;
+         }
+         attribute known_mass : Real = recipe.known_mass;
+@@ -134,15 +134,15 @@
+         }
+         calc recipe : 'Three Constituent Recipe Summary' {
+             in region_volume_in = region_volume;
+-            in unquantified_fraction_in = helium_fraction;
+-            in fraction_1_in = lipb.volume_fraction;
+-            in mass_1_in = lipb.known_mass;
+-            in price_1_in = lipb.source_price_subtotal;
+-            in fraction_2_in = sic_insert.volume_fraction;
++            in :>> unquantified_fraction_in = helium_fraction;
++            in :>> fraction_1_in = lipb.volume_fraction;
++            in :>> mass_1_in = lipb.known_mass;
++            in :>> price_1_in = lipb.source_price_subtotal;
++            in :>> fraction_2_in = sic_insert.volume_fraction;
+             in mass_2_in = sic_insert.known_mass;
+-            in price_2_in = sic_insert.source_price_subtotal;
+-            in fraction_3_in = ferritic_steel.volume_fraction;
+-            in mass_3_in = ferritic_steel.known_mass;
++            in :>> price_2_in = sic_insert.source_price_subtotal;
++            in :>> fraction_3_in = ferritic_steel.volume_fraction;
++            in :>> mass_3_in = ferritic_steel.known_mass;
+             in price_3_in = ferritic_steel.source_price_subtotal;
+         }
+         attribute known_mass : Real = recipe.known_mass;
+@@ -208,15 +208,15 @@
+         }
+         calc recipe : 'Three Constituent Recipe Summary' {
+             in region_volume_in = region_volume;
+-            in unquantified_fraction_in = helium_fraction;
+-            in fraction_1_in = lipb.volume_fraction;
+-            in mass_1_in = lipb.known_mass;
+-            in price_1_in = lipb.source_price_subtotal;
+-            in fraction_2_in = sic_insert.volume_fraction;
++            in :>> unquantified_fraction_in = helium_fraction;
++            in :>> fraction_1_in = lipb.volume_fraction;
++            in :>> mass_1_in = lipb.known_mass;
++            in :>> price_1_in = lipb.source_price_subtotal;
++            in :>> fraction_2_in = sic_insert.volume_fraction;
+             in mass_2_in = sic_insert.known_mass;
+-            in price_2_in = sic_insert.source_price_subtotal;
+-            in fraction_3_in = ferritic_steel.volume_fraction;
+-            in mass_3_in = ferritic_steel.known_mass;
++            in :>> price_2_in = sic_insert.source_price_subtotal;
++            in :>> fraction_3_in = ferritic_steel.volume_fraction;
++            in :>> mass_3_in = ferritic_steel.known_mass;
+             in price_3_in = ferritic_steel.source_price_subtotal;
+         }
+         attribute known_mass : Real = recipe.known_mass;
+@@ -226,20 +226,20 @@
+     part reference_blanket_subset {
+         doc /* Sum of three modeled blanket layer regions only. Unknown helium mass and price remain unquantified. Excludes first wall, divertor hardware, back walls, shields and manifolds. Source: work/active/WI-084_aries-sector-constituent-inventory/spec.md. Reference: supplied normalized geometry and partial-inventory contract. Last Updated: 2026-09-21. */
+         calc totals : 'Three Sector Inventory Sum' {
+-            in coverage_1_in = full.coverage;
+-            in coverage_2_in = behind_divertor.coverage;
+-            in coverage_3_in = tapered.coverage;
+-            in volume_1_in = full.region_volume;
+-            in mass_1_in = full.known_mass;
+-            in price_1_in = full.source_price_subtotal;
+-            in unquantified_volume_1_in = full.unquantified_helium_volume;
+-            in volume_2_in = behind_divertor.region_volume;
+-            in mass_2_in = behind_divertor.known_mass;
+-            in price_2_in = behind_divertor.source_price_subtotal;
+-            in unquantified_volume_2_in = behind_divertor.unquantified_helium_volume;
+-            in volume_3_in = tapered.region_volume;
+-            in mass_3_in = tapered.known_mass;
+-            in price_3_in = tapered.source_price_subtotal;
++            in :>> coverage_1_in = full.coverage;
++            in :>> coverage_2_in = behind_divertor.coverage;
++            in :>> coverage_3_in = tapered.coverage;
++            in :>> volume_1_in = full.region_volume;
++            in :>> mass_1_in = full.known_mass;
++            in :>> price_1_in = full.source_price_subtotal;
++            in :>> unquantified_volume_1_in = full.unquantified_helium_volume;
++            in :>> volume_2_in = behind_divertor.region_volume;
++            in :>> mass_2_in = behind_divertor.known_mass;
++            in :>> price_2_in = behind_divertor.source_price_subtotal;
++            in :>> unquantified_volume_2_in = behind_divertor.unquantified_helium_volume;
++            in :>> volume_3_in = tapered.region_volume;
++            in :>> mass_3_in = tapered.known_mass;
++            in :>> price_3_in = tapered.source_price_subtotal;
+             in unquantified_volume_3_in = tapered.unquantified_helium_volume;
+         }
+     }
+diff -ru a/models/designs/combinations/combinations_loop_brayton.sysml b/models/designs/combinations/combinations_loop_brayton.sysml
+--- a/models/designs/combinations/combinations_loop_brayton.sysml	2026-10-01 18:40:47.000000000 +0000
++++ b/models/designs/combinations/combinations_loop_brayton.sysml	2026-10-28 06:05:34.703132123 +0000
+@@ -204,8 +204,8 @@
+                 in return_pressure_in = cycle.return_pressure;
+                 in recuperator_effectiveness_in = cycle.recuperator_effectiveness;
+                 in he_available_in = primary_loop.q_ihx;
+-                in pbli_available_in = idle_branches.available;
+-                in divertor_available_in = idle_branches.available;
++                in :>> pbli_available_in = idle_branches.available;
++                in :>> divertor_available_in = idle_branches.available;
+                 in he_flow_in = primary_loop.mdot;
+                 in he_cp_in = he_cp;
+                 in he_ua_in = he_hx.ua;
+diff -ru a/models/designs/combinations/combinations_plasma_chain.sysml b/models/designs/combinations/combinations_plasma_chain.sysml
+--- a/models/designs/combinations/combinations_plasma_chain.sysml	2026-10-01 18:40:47.000000000 +0000
++++ b/models/designs/combinations/combinations_plasma_chain.sysml	2026-10-28 06:05:34.703132123 +0000
+@@ -446,8 +446,8 @@
+                 in return_pressure_in = cycle.return_pressure;
+                 in recuperator_effectiveness_in = cycle.recuperator_effectiveness;
+                 in he_available_in = he_coolant.delivered_heat;
+-                in pbli_available_in = pbli_coolant.delivered_heat;
+-                in divertor_available_in = divertor_coolant.delivered_heat;
++                in :>> pbli_available_in = pbli_coolant.delivered_heat;
++                in :>> divertor_available_in = divertor_coolant.delivered_heat;
+                 in he_flow_in = he_flow;
+                 in he_cp_in = he_cp;
+                 in he_ua_in = he_ua;
+diff -ru a/models/designs/component_alternatives/plant.sysml b/models/designs/component_alternatives/plant.sysml
+--- a/models/designs/component_alternatives/plant.sysml	2026-10-01 18:40:47.000000000 +0000
++++ b/models/designs/component_alternatives/plant.sysml	2026-10-28 06:05:34.703132123 +0000
+@@ -219,8 +219,8 @@
+                 in return_pressure_in = cycle.return_pressure;
+                 in recuperator_effectiveness_in = cycle.recuperator_effectiveness;
+                 in he_available_in = primary_loop.q_ihx;
+-                in pbli_available_in = idle_branches.available;
+-                in divertor_available_in = idle_branches.available;
++                in :>> pbli_available_in = idle_branches.available;
++                in :>> divertor_available_in = idle_branches.available;
+                 in he_flow_in = primary_loop.mdot;
+                 in he_cp_in = he_cp;
+                 in he_ua_in = he_hx.ua;
+diff -ru a/models/designs/costed_loop_brayton/costed_loop_brayton.sysml b/models/designs/costed_loop_brayton/costed_loop_brayton.sysml
+--- a/models/designs/costed_loop_brayton/costed_loop_brayton.sysml	2026-10-01 18:40:47.000000000 +0000
++++ b/models/designs/costed_loop_brayton/costed_loop_brayton.sysml	2026-10-28 06:05:34.704132136 +0000
+@@ -228,8 +228,8 @@
+                 in return_pressure_in = cycle.return_pressure;
+                 in recuperator_effectiveness_in = cycle.recuperator_effectiveness;
+                 in he_available_in = primary_loop.q_ihx;
+-                in pbli_available_in = idle_branches.available;
+-                in divertor_available_in = idle_branches.available;
++                in :>> pbli_available_in = idle_branches.available;
++                in :>> divertor_available_in = idle_branches.available;
+                 in he_flow_in = primary_loop.mdot;
+                 in he_cp_in = he_cp;
+                 in he_ua_in = he_hx.ua;
+diff -ru a/models/designs/generic_mfe/mfe_plant.sysml b/models/designs/generic_mfe/mfe_plant.sysml
+--- a/models/designs/generic_mfe/mfe_plant.sysml	2026-10-01 18:40:47.000000000 +0000
++++ b/models/designs/generic_mfe/mfe_plant.sysml	2026-10-28 06:05:34.705132149 +0000
+@@ -652,12 +652,12 @@
+             in cas20 = cas20_capital;
+             in cas23_to_28 = cas23_to_28_capital;
+             in cas30 = indirect.cost;    // read the CAS30 producer directly (cas30_capital is expose_pure)
+-            in delivered_shipping_exclusion_in = shipping_scope.cooling_exclusion;
+-            in facility_exclusion_in = shipping_scope.facility_exclusion;
+-            in fuel_installation_exclusion_in = shipping_scope.fuel_installation_exclusion;
+-            in startup_net_class_in = startup_cost_net_class_MWe_checked;
+-            in decom_net_class_in = decom_cost_net_class_MWe_checked;
+-            in n_mod_in = n_mod;
++            in :>> delivered_shipping_exclusion_in = shipping_scope.cooling_exclusion;
++            in :>> facility_exclusion_in = shipping_scope.facility_exclusion;
++            in :>> fuel_installation_exclusion_in = shipping_scope.fuel_installation_exclusion;
++            in :>> startup_net_class_in = startup_cost_net_class_MWe_checked;
++            in :>> decom_net_class_in = decom_cost_net_class_MWe_checked;
++            in :>> n_mod_in = n_mod;
+         }
+         // CAS50 (expose calc cost as sibling attr)
+         attribute supplementary_capital : Real = supplementary.cost;
+diff -ru a/models/designs/whole_plant_conversion/plant.sysml b/models/designs/whole_plant_conversion/plant.sysml
+--- a/models/designs/whole_plant_conversion/plant.sysml	2026-10-01 18:40:47.000000000 +0000
++++ b/models/designs/whole_plant_conversion/plant.sysml	2026-10-28 06:05:34.705132149 +0000
+@@ -221,8 +221,8 @@
+                 in return_pressure_in = cycle.return_pressure;
+                 in recuperator_effectiveness_in = cycle.recuperator_effectiveness;
+                 in he_available_in = primary_loop.q_ihx;
+-                in pbli_available_in = idle_branches.available;
+-                in divertor_available_in = idle_branches.available;
++                in :>> pbli_available_in = idle_branches.available;
++                in :>> divertor_available_in = idle_branches.available;
+                 in he_flow_in = primary_loop.mdot;
+                 in he_cp_in = he_cp;
+                 in he_ua_in = he_hx.ua;
+diff -ru a/models/library/cost_structure/mfe_power_core.sysml b/models/library/cost_structure/mfe_power_core.sysml
+--- a/models/library/cost_structure/mfe_power_core.sysml	2026-10-01 18:40:47.000000000 +0000
++++ b/models/library/cost_structure/mfe_power_core.sysml	2026-10-28 06:05:34.706132162 +0000
+@@ -479,18 +479,18 @@
+             in n_mod_in = 1.0;
+         }
+         calc divheat : 'Divertor Heat Ledger' {
+-            in target_capture_fraction_in = target_capture_fraction;
+-            in p_alpha_heat_in = p_alpha_heat;
+-            in p_coupled_in = p_coupled;
+-            in p_aux_required_in = p_aux_required;
+-            in p_installed_coupled_in = p_installed_coupled;
+-            in p_rad_core_in = p_rad;
+-            in f_rad_total_in = f_rad_total;
+-            in q_target_ref_in = q_target_ref;
+-            in p_nonrad_ref_in = p_nonrad_ref;
+-            in q_target_limit_in = q_target_limit;
+-            in R_in = R;
+-            in R_ref_in = R_ref_divertor;
++            in :>> target_capture_fraction_in = target_capture_fraction;
++            in :>> p_alpha_heat_in = p_alpha_heat;
++            in :>> p_coupled_in = p_coupled;
++            in :>> p_aux_required_in = p_aux_required;
++            in :>> p_installed_coupled_in = p_installed_coupled;
++            in :>> p_rad_core_in = p_rad;
++            in :>> f_rad_total_in = f_rad_total;
++            in :>> q_target_ref_in = q_target_ref;
++            in :>> p_nonrad_ref_in = p_nonrad_ref;
++            in :>> q_target_limit_in = q_target_limit;
++            in :>> R_in = R;
++            in :>> R_ref_in = R_ref_divertor;
+         }
+     }
+ }

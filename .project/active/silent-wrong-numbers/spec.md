@@ -1,6 +1,6 @@
 # Spec: No silent wrong numbers from five model shapes
 
-**Status:** Implementation In Progress (plan Phases 0-7 of 0-8 done, 2026-10-28; revised from `spec-review.md`, 2026-10-28)
+**Status:** Implemented (plan Phases 0-8 done, 2026-10-28; awaiting `/_my_audit`; two criteria left unchecked, see `plan.md` Phase 8 notes; revised from `spec-review.md`, 2026-10-28)
 **Owner:** Reid Westwood
 **Created:** 2026-10-27
 **Complexity:** HIGH (five independent shapes across occurrence building, value building and calc wiring; each changes what the generator accepts or builds)
@@ -38,48 +38,48 @@ This breaks the product's identity: the generator rebuilds the math the model st
 Numbers use the reproducers in `evidence/repro/` and the review probes in `evidence/spec-review-scratch/`, and are checked in real TEAx. Where native SysIDE does not expand a multiplicity, the by-hand number is the reference, as in the report.
 
 **Dotted override: builds what the model means** `[AGENT]`
-- [ ] `dotted/nest_expr`: `h.inner.x` 16, `h.t.r` 32.
-- [ ] `dotted/nest_neg`: -5, -10. `dotted/xnest_const`: 8, 16. `dotted/xnest_neg`: -5, -10. `dotted/xnest_other`: 7, 14.
-- [ ] The controls give what they give today: `nest_lit` 5/10, `xnest_deep2` 5/10, `xnest_indef` 5/10, `nest_block` 16/32, `xnest_long` 8/16.
-- [ ] A dotted override and the block form of the same override produce the same value in every case above, none of which has a same-named feature in the nested part.
-- [ ] Shadowing case `d_shadow_dotted` (`Inner` has its own `q` 100): `h.inner.x` 16, `h.t.r` 32. The block form `d_shadow_block` still gives 200/400, which is what that model means.
-- [ ] Each further dotted variant gives the model's number or a named refusal, pinned by a case: an expression in a specializing part def, and an override through a multi-valued part (`:>> cells.capacity = q`).
-- [ ] `test_dotted_override_expression_reaches_package` (`tests/conformance/test_redefinition_forms.py:125`) passes with its `xfail` removed and checks that the base-default input is gone and `h.q` is 8.0; a TEAx test pins the computed 16/32 (that test file reads only the generated inputs, and the default lane does not run TEAx).
-- [ ] Two dotted overrides on one target, and a dotted override combined with a block override on the same target, are refused by name (design D2). Today document order decides them (3.0 and 5.0 for the model's 4.0 and 6.0). This also newly refuses `dotted_outer_block_inner`, which builds the correct 4.0 today; the receipt says so.
+- [x] `dotted/nest_expr`: `h.inner.x` 16, `h.t.r` 32.
+- [x] `dotted/nest_neg`: -5, -10. `dotted/xnest_const`: 8, 16. `dotted/xnest_neg`: -5, -10. `dotted/xnest_other`: 7, 14.
+- [x] The controls give what they give today: `nest_lit` 5/10, `xnest_deep2` 5/10, `xnest_indef` 5/10, `nest_block` 16/32, `xnest_long` 8/16.
+- [x] A dotted override and the block form of the same override produce the same value in every case above, none of which has a same-named feature in the nested part.
+- [x] Shadowing case `d_shadow_dotted` (`Inner` has its own `q` 100): `h.inner.x` 16, `h.t.r` 32. The block form `d_shadow_block` still gives 200/400, which is what that model means.
+- [x] Each further dotted variant gives the model's number or a named refusal, pinned by a case: an expression in a specializing part def, and an override through a multi-valued part (`:>> cells.capacity = q`).
+- [x] `test_dotted_override_expression_reaches_package` (`tests/conformance/test_redefinition_forms.py:125`) passes with its `xfail` removed and checks that the base-default input is gone and `h.q` is 8.0; a TEAx test pins the computed 16/32 (that test file reads only the generated inputs, and the default lane does not run TEAx).
+- [x] Two dotted overrides on one target, and a dotted override combined with a block override on the same target, are refused by name (design D2). Today document order decides them (3.0 and 5.0 for the model's 4.0 and 6.0). This also newly refuses `dotted_outer_block_inner`, which builds the correct 4.0 today; the receipt says so.
 
 **Count from a redefined Integer default: builds the redefined count** `[AGENT]`
-- [ ] `default_count/default_count_usage`: 3 cells, `pack.total` 9.6.
-- [ ] `default_count/default_count_spec`: 3 cells.
-- [ ] `default_count/control_attribute_keyword` (usage writes `attribute :>> cell_count = 3`): 3 cells, 9.6.
-- [ ] Two usages of one part def with different counts each build their own count (for example `pack_a : Pack { :>> cell_count = 3; }` and `pack_b : Pack;` build 3 and 2 cells).
-- [ ] Dotted count override `c_dotted_count` (`part car : Car { :>> pack.cell_count = 3; }`): 3 cells, `car.energy` 9.6. Today it builds 2 cells and 6.4.
-- [ ] Dotted count through a named member, `dotted_count_through_named_member` (`:>> packs.cell_count = 3` beside `part a : Pack :> packs`): 3 cells per pack, total 6. Today it builds 2 per pack, total 4.
-- [ ] Case `g2__usage_override_of_referenced_bound` (a silent-loss case in the refusal corpus) changes from 2 copies to 3: its stored answer is re-captured, its `loss` entry removed, and its family dropped from `tests/conformance/test_silent_loss_seams.py:26`.
+- [x] `default_count/default_count_usage`: 3 cells, `pack.total` 9.6.
+- [x] `default_count/default_count_spec`: 3 cells.
+- [x] `default_count/control_attribute_keyword` (usage writes `attribute :>> cell_count = 3`): 3 cells, 9.6.
+- [x] Two usages of one part def with different counts each build their own count (for example `pack_a : Pack { :>> cell_count = 3; }` and `pack_b : Pack;` build 3 and 2 cells).
+- [x] Dotted count override `c_dotted_count` (`part car : Car { :>> pack.cell_count = 3; }`): 3 cells, `car.energy` 9.6. Today it builds 2 cells and 6.4.
+- [x] Dotted count through a named member, `dotted_count_through_named_member` (`:>> packs.cell_count = 3` beside `part a : Pack :> packs`): 3 cells per pack, total 6. Today it builds 2 per pack, total 4.
+- [x] Case `g2__usage_override_of_referenced_bound` (a silent-loss case in the refusal corpus) changes from 2 copies to 3: its stored answer is re-captured, its `loss` entry removed, and its family dropped from `tests/conformance/test_silent_loss_seams.py:26`.
 
 **Written-out membership list: refused by name** `[AGENT]` (design D4)
-- [ ] `membership/list_only` is refused (`check` exit 1) with a named code, and the message names the subsetting form that works (`part a : Server :> servers { ... }`).
-- [ ] A package-level list and a dotted list (`:>> rack.servers = (a, b)`) are refused the same way, each with a case. Both build 20 for 35 today. A list with a repeated referent (`(a, a, b)`) is refused, with a case.
-- [ ] `membership/list_with_subsets` (s7) still gives 35.
-- [ ] The only list that builds is one naming exactly the parts that subset the collection on its own declaration, with those parts filling its count (s7). A list that disagrees with them is refused, with a case.
+- [x] `membership/list_only` is refused (`check` exit 1) with a named code, and the message names the subsetting form that works (`part a : Server :> servers { ... }`).
+- [x] A package-level list and a dotted list (`:>> rack.servers = (a, b)`) are refused the same way, each with a case. Both build 20 for 35 today. A list with a repeated referent (`(a, a, b)`) is refused, with a case.
+- [x] `membership/list_with_subsets` (s7) still gives 35.
+- [x] The only list that builds is one naming exactly the parts that subset the collection on its own declaration, with those parts filling its count (s7). A list that disagrees with them is refused, with a case.
 
 **Calc inputs: wired by the formal SysIDE resolves; ambiguous inputs refused by name** `[AGENT]`
-- [ ] `p_explicit_rename` (`in y redefines b = small; in x redefines a = big;`) builds and gives 7. Today it passes `check` and crashes at run.
-- [ ] `positional/positional_byname` still gives 7, and in-order unprefixed inputs (`p_inorder`) still give 7.
+- [x] `p_explicit_rename` (`in y redefines b = small; in x redefines a = big;`) builds and gives 7. Today it passes `check` and crashes at run.
+- [x] `positional/positional_byname` still gives 7, and in-order unprefixed inputs (`p_inorder`) still give 7.
 - [ ] `positional/positional_reversed` is refused (`check` exit 1) with a named code. The message states both readings and the form for each: as written, SysIDE binds `small` to `Sub::a` (-7), and writing the definition's names in its order says that plainly; if the modeller meant by name, `in :>> b = small;` gives 7.
 - [ ] Each other positional variant is refused with a message that names the binding cause, the formal involved and the form that works, pinned by a case: renamed unprefixed inputs (`p_renamed`, today crashes at run), fewer inputs than the definition (`p_fewer_other`), a mix of `:>>` and unprefixed inputs (`p_mixed`), an unprefixed and a `:>>` input on the same formal (`p_mixed2`), and an unprefixed input past the definition's last parameter (`k5`). Today's `SI_RENDERING_COLLISION` and `SI_ID_UNSTABLE` refusals for these do not meet this, because they describe a naming or identity problem, not the binding.
 
 **Calc usage with its own result expression: refused by name** `[AGENT]` (RG1-3, the entry in the RG-1 recommendations file that recommends refusing this shape)
-- [ ] `result_expression/result_expression` is refused (`check` exit 1) with a named code.
-- [ ] Case `calc-usage-result__bare_result__other_expression_site` and the four other cases of the same shape (`conditional-expression__conditional_resolved_branches__other_expression_site`, `conditional-expression__conditional_unresolved_branch__other_expression_site`, `indexed-reference__indexed_reference__other_expression_site`, `invocation-callable__unsupported_callable__other_expression_site`) move from generated to refused, and their stored answers in `tests/expectations/refusal_cases/cases/` are re-captured.
-- [ ] Control `calc-usage-result__no_bare_result__other_expression_site` still generates, unchanged.
+- [x] `result_expression/result_expression` is refused (`check` exit 1) with a named code.
+- [x] Case `calc-usage-result__bare_result__other_expression_site` and the four other cases of the same shape (`conditional-expression__conditional_resolved_branches__other_expression_site`, `conditional-expression__conditional_unresolved_branch__other_expression_site`, `indexed-reference__indexed_reference__other_expression_site`, `invocation-callable__unsupported_callable__other_expression_site`) move from generated to refused, and their stored answers in `tests/expectations/refusal_cases/cases/` are re-captured.
+- [x] Control `calc-usage-result__no_bare_result__other_expression_site` still generates, unchanged.
 
 **Across all five**
-- [ ] **Nothing else that builds today changes.** Whole-corpus byte check by the method of `.project/active/repeated-rollup-collision/evidence/corpus-receipt.md` (every generating root, generated on main and on this branch, `diff -rq`). Every root that differs or newly refuses is listed in a receipt with its reason. A root that newly refuses for ambiguous calc inputs was building SysIDE's opposite number or crashing at run; the receipt says which.
-- [ ] **dc3 unchanged.** Regenerating `/home/reid/src/dc3/models` gives a package byte-identical to `/home/reid/src/dc3/exploration/ac_dc_baseline/dc3_baseline/`, or every difference is explained. dc3 is read-only.
-- [ ] **fusion-tea checked.** Regenerate `/home/reid/src/fusion-tea/models` on main and on this branch, with output under this item's `evidence/` (fusion-tea stays read-only), and list every usage that newly refuses or whose numbers change. Run it once per design folder, with the library: on the whole `models/` tree a refusal ends the run, and on main that tree already stops at an unrelated `SI_RENDERING_COLLISION` (`designs/aries_cs_transfer/nominal_brayton.sysml:60`). Where a folder does not generate on main, run `check` on both sides and list the refusals. Its migration ledger (`/home/reid/src/fusion-tea/models/stellarator_migration_ledger.md:36-39`) reordered calc inputs on the basis that binding is by name, which this item treats as ambiguous for unprefixed inputs.
-- [ ] **Product limits are written down** in `docs/architecture/modeling-assumptions.md`: each new refusal with the form that works, and the passages this item makes false are corrected: `:242` and `:723` (result expression), `:368-400` (dotted override), `:749-754` (count) and `:758` (positional note).
-- [ ] **agentic-mbse guidance is corrected, or a cross-repo follow-up is filed before close.** Today it teaches the wrong behaviour for each fixed shape: the dotted override warning ("Value overrides", `project_templates/MODELING_GUIDE.md.template:235`, `skills/sysml-conventions/SKILL.md:302`, and `docs/patterns/semantic-operators.md`); the count warning (`MODELING_GUIDE.md.template:109`, and the same heading in `skills/sysml-conventions/SKILL.md`); and, if the list is refused, a warning in agentic-mbse's own pattern docs (`docs/patterns/`). The positional warning (`MODELING_GUIDE.md.template:233`, `L2_POSITIONAL_BINDING`) stays true and gains the refusal; its "rename on purpose with `redefines`" advice becomes true once that form builds. `docs/syside/examples/unit_evaluation.md` is left alone, because it is vendored SysIDE documentation, not agentic-mbse guidance.
-- [ ] **Backlog rows are closed or rewritten** at close. `[POSITIONAL-FORMAL-REDEFINITION]`'s premise is corrected to what the report found, and the row closes only once every positional variant's refusal names the binding cause, the formal and the form that works (its original ask). A new row is filed for the general unread-values check (below).
+- [x] **Nothing else that builds today changes.** Whole-corpus byte check by the method of `.project/active/repeated-rollup-collision/evidence/corpus-receipt.md` (every generating root, generated on main and on this branch, `diff -rq`). Every root that differs or newly refuses is listed in a receipt with its reason. A root that newly refuses for ambiguous calc inputs was building SysIDE's opposite number or crashing at run; the receipt says which.
+- [x] **dc3 unchanged.** Regenerating `/home/reid/src/dc3/models` gives a package byte-identical to `/home/reid/src/dc3/exploration/ac_dc_baseline/dc3_baseline/`, or every difference is explained. dc3 is read-only.
+- [x] **fusion-tea checked.** Regenerate `/home/reid/src/fusion-tea/models` on main and on this branch, with output under this item's `evidence/` (fusion-tea stays read-only), and list every usage that newly refuses or whose numbers change. Run it once per design folder, with the library: on the whole `models/` tree a refusal ends the run, and on main that tree already stops at an unrelated `SI_RENDERING_COLLISION` (`designs/aries_cs_transfer/nominal_brayton.sysml:60`). Where a folder does not generate on main, run `check` on both sides and list the refusals. Its migration ledger (`/home/reid/src/fusion-tea/models/stellarator_migration_ledger.md:36-39`) reordered calc inputs on the basis that binding is by name, which this item treats as ambiguous for unprefixed inputs.
+- [x] **Product limits are written down** in `docs/architecture/modeling-assumptions.md`: each new refusal with the form that works, and the passages this item makes false are corrected: `:242` and `:723` (result expression), `:368-400` (dotted override), `:749-754` (count) and `:758` (positional note).
+- [x] **agentic-mbse guidance is corrected, or a cross-repo follow-up is filed before close.** Today it teaches the wrong behaviour for each fixed shape: the dotted override warning ("Value overrides", `project_templates/MODELING_GUIDE.md.template:235`, `skills/sysml-conventions/SKILL.md:302`, and `docs/patterns/semantic-operators.md`); the count warning (`MODELING_GUIDE.md.template:109`, and the same heading in `skills/sysml-conventions/SKILL.md`); and, if the list is refused, a warning in agentic-mbse's own pattern docs (`docs/patterns/`). The positional warning (`MODELING_GUIDE.md.template:233`, `L2_POSITIONAL_BINDING`) stays true and gains the refusal; its "rename on purpose with `redefines`" advice becomes true once that form builds. `docs/syside/examples/unit_evaluation.md` is left alone, because it is vendored SysIDE documentation, not agentic-mbse guidance.
+- [x] **Backlog rows are closed or rewritten** at close. `[POSITIONAL-FORMAL-REDEFINITION]`'s premise is corrected to what the report found, and the row closes only once every positional variant's refusal names the binding cause, the formal and the form that works (its original ask). A new row is filed for the general unread-values check (below).
 
 ## Known Requirements
 
