@@ -1,6 +1,6 @@
 # Spec: No silent wrong numbers from five model shapes
 
-**Status:** Implemented (plan Phases 0-8 done, 2026-10-28; awaiting `/_my_audit`; two criteria left unchecked, see `plan.md` Phase 8 notes; revised from `spec-review.md`, 2026-10-28)
+**Status:** Implemented (plan Phases 0-8 done, 2026-10-28; awaiting `/_my_audit`; one criterion left unchecked, see `plan.md` Phase 8 notes; revised from `spec-review.md`, 2026-10-28)
 **Owner:** Reid Westwood
 **Created:** 2026-10-27
 **Complexity:** HIGH (five independent shapes across occurrence building, value building and calc wiring; each changes what the generator accepts or builds)
@@ -66,7 +66,7 @@ Numbers use the reproducers in `evidence/repro/` and the review probes in `evide
 - [x] `p_explicit_rename` (`in y redefines b = small; in x redefines a = big;`) builds and gives 7. Today it passes `check` and crashes at run.
 - [x] `positional/positional_byname` still gives 7, and in-order unprefixed inputs (`p_inorder`) still give 7.
 - [ ] `positional/positional_reversed` is refused (`check` exit 1) with a named code. The message states both readings and the form for each: as written, SysIDE binds `small` to `Sub::a` (-7), and writing the definition's names in its order says that plainly; if the modeller meant by name, `in :>> b = small;` gives 7.
-- [ ] Each other positional variant is refused with a message that names the binding cause, the formal involved and the form that works, pinned by a case: renamed unprefixed inputs (`p_renamed`, today crashes at run), fewer inputs than the definition (`p_fewer_other`), a mix of `:>>` and unprefixed inputs (`p_mixed`), an unprefixed and a `:>>` input on the same formal (`p_mixed2`), and an unprefixed input past the definition's last parameter (`k5`). Today's `SI_RENDERING_COLLISION` and `SI_ID_UNSTABLE` refusals for these do not meet this, because they describe a naming or identity problem, not the binding.
+- [x] Each other positional variant is refused with a message that names the binding cause, the formal involved and the form that works, pinned by a case: renamed unprefixed inputs (`p_renamed`, today crashes at run), fewer inputs than the definition (`p_fewer_other`), a mix of `:>>` and unprefixed inputs (`p_mixed`), an unprefixed and a `:>>` input on the same formal (`p_mixed2`), and an unprefixed input past the definition's last parameter (`k5`). Today's `SI_RENDERING_COLLISION` and `SI_ID_UNSTABLE` refusals for these do not meet this, because they describe a naming or identity problem, not the binding.
 
 **Calc usage with its own result expression: refused by name** `[AGENT]` (RG1-3, the entry in the RG-1 recommendations file that recommends refusing this shape)
 - [x] `result_expression/result_expression` is refused (`check` exit 1) with a named code.

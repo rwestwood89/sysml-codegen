@@ -616,7 +616,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PM__plant__diff: reference='PM::Plant::diff': calc usage PM::Plant::diff binds parameter PM::Sub::b 2 times (inputs 'b', 'a'), so its value is not one input. Bind each parameter once, by name: `in :>> <parameter> = ...;` [root-0/model.sysml:7] (reason: elaboration_calc_input_formal_repeated)",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PM__plant__diff: reference='PM::Plant::diff': calc usage PM::Plant::diff binds parameter PM::Sub::b 2 times (inputs 'b', 'a'), so its value is not one input. No input binds PM::Sub::a. Bind each parameter once, by name: `in :>> a = big;` [root-0/model.sysml:7] (reason: elaboration_calc_input_formal_repeated)",
     "refusal": {
      "items": [
       {
@@ -700,7 +700,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PM2__plant__diff: reference='PM2::Plant::diff': calc usage PM2::Plant::diff binds parameter PM2::Sub::a 2 times (inputs 'a', 'a'), so its value is not one input. Bind each parameter once, by name: `in :>> <parameter> = ...;` [root-0/model.sysml:7] (reason: elaboration_calc_input_formal_repeated)",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PM2__plant__diff: reference='PM2::Plant::diff': calc usage PM2::Plant::diff binds parameter PM2::Sub::a 2 times (inputs 'a', 'a'), so its value is not one input. No input binds PM2::Sub::b. Bind each parameter once, by name: `in :>> b = ...;` [root-0/model.sysml:7] (reason: elaboration_calc_input_formal_repeated)",
     "refusal": {
      "items": [
       {

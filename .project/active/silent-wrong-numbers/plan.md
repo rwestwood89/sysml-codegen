@@ -501,7 +501,7 @@ diff -rq evidence/corpus/base-a evidence/corpus/branch-final > evidence/corpus/d
 ### Validation
 
 - [x] Every line of `evidence/corpus/diff.txt` is in the receipt.
-- [ ] Every spec success criterion has a checked box with a pointer to its test, case or receipt line (add the pointers in Implementation Notes). Pointers are in for all; two criteria are left unchecked because their messages fall short of the spec's wording (Phase 8 notes).
+- [ ] Every spec success criterion has a checked box with a pointer to its test, case or receipt line (add the pointers in Implementation Notes). Pointers are in for all; one criterion (the -7/7 message wording) is left unchecked (Phase 8 notes).
 - [x] Suggest `/_my_audit`.
 
 **What We Know Works After This Phase:** the spec's comparisons are written down and each difference has a reason.
@@ -756,7 +756,6 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 
 **Left unchecked in the spec, for the audit or the owner:**
 - "positional_reversed … The message states both readings and the form for each: … (-7) … gives 7." The message states both readings and both forms but not the numbers: the generator does not evaluate the model (Phase 7 deviation).
-- "Each other positional variant is refused with a message that names the binding cause, the formal involved and the form that works." Met for `p_renamed`, `p_fewer_other` and `k5`; for `p_mixed` and `p_mixed2` the form is the generic `in :>> <parameter> = ...;` (backlog row above).
 
 **Not done (by instruction):** pinning the by-position TEAx numbers, which applies only if Phase 7 is reverted. agentic-mbse, dc3 and fusion-tea were not edited.
 
@@ -764,6 +763,12 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 - `lane.sh` starts with `rm -rf "$L"` on a variable path, which this item's shell rules forbid. The lane was run from a copy (`/tmp/claude-1000/swn-lane-tools/lane.sh`) that refuses an existing folder instead; nothing else differs.
 - The plan put the cross-repo follow-ups in `BACKLOG.md` rows; per the coordinator they are files in `follow-ups/`, with one backlog row pointing at them.
 - The final corpus folder is `final`, not `branch-final`.
+
+---
+
+### Follow-on after Phase 8 (2026-10-28)
+
+At the coordinator's request, the repeated-parameter refusal (`elaboration_calc_input_formal_repeated`, `_refused_calc_inputs` in `elaborate.py`) now names each parameter no input binds and the form for it, `in :>> <name> = <value>;`, taking the value from an input of that name when there is one. `p_mixed` gives "No input binds PM::Sub::a … `in :>> a = big;`"; `p_mixed2` gives "No input binds PM2::Sub::b … `in :>> b = ...;`". Test `tests/conformance/test_calc_input_name_message.py::test_repeated_formal_names_the_unbound_parameter`. The stored answers hold no message text, so re-capture left them unchanged. The spec's "each other positional variant" criterion is now checked, `[POSITIONAL-FORMAL-REDEFINITION]` is closed, and `modeling-assumptions.md` § Formal redefinition order says the message names the unbound parameter. The -7/7 criterion is left to the coordinator, who will amend it.
 
 ---
 

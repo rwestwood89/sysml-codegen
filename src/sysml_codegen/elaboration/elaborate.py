@@ -2463,6 +2463,12 @@ class _ExactElaborator:
                 by_formal[self._slots.slot_of(declaration_id_for(formal))].append(
                     (member, formal)
                 )
+        # The parameters no input binds, in definition order: what a repeated formal left out.
+        unbound = [
+            self._feature(formal_id)
+            for slot, formal_id in self._effective_input_formals(definition).items()
+            if slot not in by_formal
+        ]
         for pairs in by_formal.values():
             if len(pairs) < 2:
                 continue
@@ -2470,14 +2476,31 @@ class _ExactElaborator:
             written = ", ".join(
                 repr(str(getattr(member, "name", None) or "input")) for member, _ in pairs
             )
+            by_member_name = {
+                str(getattr(member, "name", None) or ""): member for member, _ in pairs
+            }
+            forms = []
+            for parameter in unbound:
+                parameter_name = str(getattr(parameter, "name", None) or "")
+                named = by_member_name.get(parameter_name)
+                value = self._written_input_value(named) if named is not None else "..."
+                forms.append(f"`in :>> {parameter_name} = {value};`")
+            if unbound:
+                left = ", ".join(
+                    str(getattr(parameter, "qualified_name", None) or "") for parameter in unbound
+                )
+                remedy = f"No input binds {left}. Bind each parameter once, by name: " + ", ".join(
+                    forms
+                )
+            else:
+                remedy = "Bind each parameter once, by name: `in :>> <parameter> = ...;`"
             self._diagnose(
                 ElaborationCode.SI_BINDING_AMBIGUOUS,
                 consumer.node_id,
                 consumer.display_path,
                 formal_name,
                 f"calc usage {usage_name} binds parameter {formal_name} {len(pairs)} times "
-                f"(inputs {written}), so its value is not one input. Bind each parameter "
-                "once, by name: `in :>> <parameter> = ...;`",
+                f"(inputs {written}), so its value is not one input. {remedy}",
                 reference=usage_name,
                 location=max(self._source_location(member) for member, _ in pairs),
                 reason=SiteReason.ELABORATION_CALC_INPUT_FORMAL_REPEATED,

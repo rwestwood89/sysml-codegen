@@ -44,3 +44,31 @@ def test_reversed_inputs_name_both_readings() -> None:
     assert "binds small to PositionalReversed::Sub::a" in first
     assert "`in a = small;`" in first
     assert "`in :>> b = small;`" in first
+
+
+@pytest.mark.parametrize(
+    ("case", "repeated", "unbound", "form"),
+    [
+        # `in :>> b = small; in a = big;`: the unprefixed `a` lands on `Sub::b` too.
+        (
+            "calc-input-formal__name_not_formal__mixed",
+            "PM::Sub::b",
+            "PM::Sub::a",
+            "`in :>> a = big;`",
+        ),
+        # `in a = big; in :>> a = small;`: both on `Sub::a`; no input is named `b`.
+        ("calc-input-formal__repeated_formal", "PM2::Sub::a", "PM2::Sub::b", "`in :>> b = ...;`"),
+    ],
+)
+def test_repeated_formal_names_the_unbound_parameter(
+    case: str, repeated: str, unbound: str, form: str
+) -> None:
+    extractor = SysMLDataExtractor([FIXTURES_DIR / "refusal_cases" / case])
+    assert extractor.load_models()
+    with pytest.raises(ElaborationDiagnosticError) as excinfo:
+        elaborate(extractor.model, extractor.extract_calculation_definitions())
+    [diagnostic] = excinfo.value.diagnostics
+    assert diagnostic.reason == SiteReason.ELABORATION_CALC_INPUT_FORMAL_REPEATED
+    assert f"binds parameter {repeated} 2 times" in diagnostic.detail
+    assert f"No input binds {unbound}." in diagnostic.detail
+    assert form in diagnostic.detail
