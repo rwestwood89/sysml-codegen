@@ -8,9 +8,10 @@ The base declares `x` with `default 1.0`, so a dropped override shows up as a `p
 1.0. A kept literal shows up as a `p__x` input of 0.95. A kept expression (`y * 3.0`) makes
 `x` computed: it is not an input, and its generated implementation returns 15.0 for y = 5.0.
 
-A dotted override (`:>> inner.x = …`) keeps only a literal; an expression is dropped and the
-package uses the base value (backlog `[DOTTED-OVERRIDE-EXPRESSION-DROPPED]`). That case is a
-strict expected failure, so fixing the generator turns this file red until it is updated.
+A dotted override (`:>> inner.x = …`) carries a literal or an expression; the expression
+resolves from the dotted feature's owner (silent-wrong-numbers, design D1). This file reads
+only the generated inputs and implementations; the computed numbers are pinned in real TEAx
+by `tests/execution/test_dotted_override_teax.py`.
 """
 
 from __future__ import annotations
@@ -81,15 +82,16 @@ def _inputs(output: Path) -> dict[str, float]:
     return inputs
 
 
-def _computed_x(output: Path, name: str, y: float) -> float:
-    """Call the generated `run_x` with y, without importing the package (it needs simkit)."""
+def _computed_x(output: Path, name: str, **inputs: float) -> float:
+    """Call the generated `run_x` with its inputs, without importing the package (it needs
+    simkit)."""
     (impl,) = (output / "handwritten" / name).rglob("x_impl.py")
     source = impl.read_text()
     tree = ast.parse(source)
     tree.body = [node for node in tree.body if not isinstance(node, ast.ImportFrom)]
     namespace: dict[str, object] = {}
     exec(compile(tree, "x_impl.py", "exec"), namespace)
-    return namespace["run_x"](SimpleNamespace(y=y))  # type: ignore[operator]
+    return namespace["run_x"](SimpleNamespace(**inputs))  # type: ignore[operator]
 
 
 NESTED = """package {name} {{
@@ -105,11 +107,28 @@ NESTED = """package {name} {{
 }}
 """
 
+#: The same, with an attribute in Host that aliases the dotted target (design invariant 8).
+NESTED_ALIAS = """package {name} {{
+    private import ScalarValues::*;
+    calc def Twice {{ in v : Real; return r : Real = 2.0 * v; }}
+    part def Inner {{ attribute x : Real default 1.0; }}
+    part def Host {{
+        attribute q : Real = 8.0;
+        part inner : Inner;
+        attribute y : Real = inner.x;
+        calc t : Twice {{ in v = y; }}
+    }}
+    part h : Host {{ :>> inner.x = {value}; }}
+}}
+"""
 
-def _generate_nested(tmp_path: Path, name: str, value: str) -> dict[str, float]:
+
+def _generate_nested(
+    tmp_path: Path, name: str, value: str, template: str = NESTED
+) -> dict[str, float]:
     models = tmp_path / "models"
     models.mkdir()
-    (models / "model.sysml").write_text(NESTED.format(name=name, value=value))
+    (models / "model.sysml").write_text(template.format(name=name, value=value))
     output = tmp_path / "pkg"
     assert run_codegen(
         GenerationConfig(models_path=models, output_path=output, package_name=name, overwrite=True)
@@ -122,7 +141,20 @@ def test_dotted_override_literal_reaches_package(tmp_path: Path) -> None:
     assert inputs.get("nest_lit__h__inner__x") == 5.0, inputs
 
 
-@pytest.mark.xfail(strict=True, reason="[DOTTED-OVERRIDE-EXPRESSION-DROPPED]")
 def test_dotted_override_expression_reaches_package(tmp_path: Path) -> None:
+    # The expression makes h.inner.x computed, so the base default's input is gone; its
+    # one input is h.q.
     inputs = _generate_nested(tmp_path, "nest_expr", "q * 2.0")
-    assert inputs.get("nest_expr__h__inner__x") != 1.0, inputs
+    assert "nest_expr__h__inner__x" not in inputs, inputs
+    assert inputs.get("nest_expr__h__q") == 8.0, inputs
+    assert _computed_x(tmp_path / "pkg", "nest_expr", q=8.0) == 16.0
+
+
+def test_alias_of_a_dotted_expression_target_reads_the_dotted_value(tmp_path: Path) -> None:
+    # y = inner.x was resolved after the deep pass replaced the target node, so it names
+    # the computed x, not the default: no default input, and y's output file carries x.
+    inputs = _generate_nested(tmp_path, "nest_alias", "q * 2.0", NESTED_ALIAS)
+    assert inputs == {"nest_alias__h__q": 8.0}, inputs
+    pipeline = (tmp_path / "pkg" / "pipelines" / "pipeline.yaml").read_text()
+    assert "nest_alias__h__inner__x__x: RootModel[float] h__y.json" in pipeline
+    assert "v: float nest_alias__h__inner__x__x.root" in pipeline

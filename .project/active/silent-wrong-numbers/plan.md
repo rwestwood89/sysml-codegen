@@ -1,6 +1,6 @@
 # Implementation Plan: No silent wrong numbers from five model shapes
 
-**Status:** In progress (Phases 0 and 1 done, 2026-10-28)
+**Status:** In progress (Phases 0-2 done, 2026-10-28)
 **Created:** 2026-10-28
 **Last Updated:** 2026-10-28
 **Branch / base:** `silent-wrong-numbers` at `d4da90f3`; `src/` and `tests/` are identical to main `cc6ac4d0`, which is the base every comparison below runs against.
@@ -204,33 +204,33 @@ Channel names are read off the generated package's pipeline once and written in 
 See design.md#key-decisions (D1, D2), design.md#architecture (data flow for a dotted expression), design.md#implementation-notes.
 
 **Tests first:**
-- [ ] `tests/fixtures/dotted_override/<name>/model.sysml` (NEW), copied from `evidence/repro/dotted/` and `evidence/spec-review-scratch/`: `nest_expr`, `nest_neg`, `xnest_const`, `xnest_neg`, `xnest_other`, `d_shadow_dotted`, `d_shadow_block`, the controls `nest_lit`, `xnest_deep2`, `xnest_indef`, `nest_block`, `xnest_long`, and two new variants the spec requires: an expression in a specializing part def, and `:>> cells.capacity = q` through a multi-valued part. Add each folder to `tests/expectations/refusal_cases/fixture_classes.json` (container plus generating roots; `test_fixture_classes_live.py` confirms them).
-- [ ] `tests/execution/test_dotted_override_teax.py` (NEW): every value in spec "Dotted override" (16/32, -5/-10, 8/16, -5/-10, 7/14; controls 5/10, 16/32, 8/16; `d_shadow_block` 200/400), and for each non-shadowing case, that the dotted and block forms give the same value.
-- [ ] The two new variants: if either refuses, it becomes a refusal case instead (below) and the receipt says so. If either builds a number other than the model's, stop and surface it.
-- [ ] Refusal cases (NEW, `tests/fixtures/refusal_cases/<id>/model.sysml` plus `tests/expectations/refusal_cases/cases/<id>.json`): `deep-override__two_dotted_writers__def_and_usage` (`dotted_two_writers_def_usage`), `deep-override__two_dotted_writers__nested` (`dotted_two_writers_nested`), `deep-override__two_dotted_writers__reordered` (`dotted_two_writers_reordered`, the same refusal in the other document order), `deep-override__dotted_under_outer_block` (`dotted_inner_block_outer`), `deep-override__block_under_outer_dotted` (`dotted_outer_block_inner`, correct 4.0 today, newly refused by D2).
-- [ ] Invariant 8 test in `tests/conformance/test_redefinition_forms.py`: a dotted expression target that another attribute aliases (`attribute y = inner.x` in `h`) gives the alias the dotted value, not the default.
-- [ ] `tests/conformance/test_redefinition_forms.py:124-127`: remove the `xfail`. Under D1 the input `nest_expr__h__inner__x` disappears (it becomes a computed node), so the current assertion passes without checking anything; change it to assert that the input is absent and the input for `h.q` is 8.0. The 16/32 is asserted by the TEAx test above (see "Found while planning", item 1).
+- [x] `tests/fixtures/dotted_override/<name>/model.sysml` (NEW), copied from `evidence/repro/dotted/` and `evidence/spec-review-scratch/`: `nest_expr`, `nest_neg`, `xnest_const`, `xnest_neg`, `xnest_other`, `d_shadow_dotted`, `d_shadow_block`, the controls `nest_lit`, `xnest_deep2`, `xnest_indef`, `nest_block`, `xnest_long`, and two new variants the spec requires: an expression in a specializing part def, and `:>> cells.capacity = q` through a multi-valued part. Add each folder to `tests/expectations/refusal_cases/fixture_classes.json` (container plus generating roots; `test_fixture_classes_live.py` confirms them).
+- [x] `tests/execution/test_dotted_override_teax.py` (NEW): every value in spec "Dotted override" (16/32, -5/-10, 8/16, -5/-10, 7/14; controls 5/10, 16/32, 8/16; `d_shadow_block` 200/400), and for each non-shadowing case, that the dotted and block forms give the same value.
+- [x] The two new variants: if either refuses, it becomes a refusal case instead (below) and the receipt says so. If either builds a number other than the model's, stop and surface it.
+- [x] Refusal cases (NEW, `tests/fixtures/refusal_cases/<id>/model.sysml` plus `tests/expectations/refusal_cases/cases/<id>.json`): `deep-override__two_dotted_writers__def_and_usage` (`dotted_two_writers_def_usage`), `deep-override__two_dotted_writers__nested` (`dotted_two_writers_nested`), `deep-override__two_dotted_writers__reordered` (`dotted_two_writers_reordered`, the same refusal in the other document order), `deep-override__dotted_under_outer_block` (`dotted_inner_block_outer`), `deep-override__block_under_outer_dotted` (`dotted_outer_block_inner`, correct 4.0 today, newly refused by D2).
+- [x] Invariant 8 test in `tests/conformance/test_redefinition_forms.py`: a dotted expression target that another attribute aliases (`attribute y = inner.x` in `h`) gives the alias the dotted value, not the default.
+- [x] `tests/conformance/test_redefinition_forms.py:124-127`: remove the `xfail`. Under D1 the input `nest_expr__h__inner__x` disappears (it becomes a computed node), so the current assertion passes without checking anything; change it to assert that the input is absent and the input for `h.q` is 8.0. The 16/32 is asserted by the TEAx test above (see "Found while planning", item 1).
 
 **Code:**
-- [ ] `src/sysml_codegen/elaboration/expression_evidence.py:285-329` (`_enumerate_sites`): also enumerate dotted redefinitions, through one shared predicate (no qualified name, has a value, owns a chained redefinition; the test at `elaborate.py:1210-1221`). Where the predicate lives is open in the design; `tests/unit/test_elaboration_import_boundaries.py` decides. It reads chains only through `relationship_has_path` / `exact_path_from_relationship` (`extraction/binding_source.py:210`, `:273`), already a reviewed row; any new direct read of `chaining_features` needs a `REVIEWED_ROWS` entry (`tests/conformance/test_expression_evidence_ownership.py:113`).
-- [ ] `src/sysml_codegen/elaboration/elaborate.py:1026` (`_create_value_node`): optional node identity and resolution scope; site lookup by raw element id; the identity reads at `:1029`, `:1054`, `:1067-1070`, `:1111-1113`, `:1118`, `:1195` take the passed identity or the base declaration's, as design.md#implementation-notes lists.
-- [ ] `elaborate.py:312-316`, `:366-370` (`_PendingExpression`, `_PendingAlias`): optional resolution scope; `_resolve_aliases` (`:2623`) and `_resolve_computed_expressions` (`:2699`) resolve in it, defaulting to the node's own scope.
-- [ ] `elaborate.py:1207-1266` (`_apply_deep_literal_redefinitions`): collect every dotted writer per target first, ask the Phase 1 function, refuse a conflict through `self._diagnose` with `SI_REDEFINITION_INVALID` and new reason `ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE`; keep the literal branch; add the expression branch. When replacing a node, remove it from `self._attrs` and `self._graph.attrs` and drop its `_PendingAlias`. Record the writer per value node in an elaborator-side map (Phase 3 reads it). Keep the computed-target refusal (`:1247`) for expressions too.
-- [ ] `src/sysml_codegen/elaboration/diagnostics.py:40`: the new `SiteReason` member.
-- [ ] Refusal bookkeeping: capture the five cases; add the site row to `site_account.csv` (role `public_capability`); add the site to `mutations.json` `generator` with the cases that flip when it is neutralized (`test_generator_mutations.py` checks the set).
-- [ ] `docs/architecture/modeling-assumptions.md:368-400`: the dotted passage now says dotted expressions build from the dotted feature's owner, and that two override writers on one target are refused, with the form that works.
+- [x] `src/sysml_codegen/elaboration/expression_evidence.py:285-329` (`_enumerate_sites`): also enumerate dotted redefinitions, through one shared predicate (no qualified name, has a value, owns a chained redefinition; the test at `elaborate.py:1210-1221`). Where the predicate lives is open in the design; `tests/unit/test_elaboration_import_boundaries.py` decides. It reads chains only through `relationship_has_path` / `exact_path_from_relationship` (`extraction/binding_source.py:210`, `:273`), already a reviewed row; any new direct read of `chaining_features` needs a `REVIEWED_ROWS` entry (`tests/conformance/test_expression_evidence_ownership.py:113`).
+- [x] `src/sysml_codegen/elaboration/elaborate.py:1026` (`_create_value_node`): optional node identity and resolution scope; site lookup by raw element id; the identity reads at `:1029`, `:1054`, `:1067-1070`, `:1111-1113`, `:1118`, `:1195` take the passed identity or the base declaration's, as design.md#implementation-notes lists.
+- [x] `elaborate.py:312-316`, `:366-370` (`_PendingExpression`, `_PendingAlias`): optional resolution scope; `_resolve_aliases` (`:2623`) and `_resolve_computed_expressions` (`:2699`) resolve in it, defaulting to the node's own scope.
+- [x] `elaborate.py:1207-1266` (`_apply_deep_literal_redefinitions`): collect every dotted writer per target first, ask the Phase 1 function, refuse a conflict through `self._diagnose` with `SI_REDEFINITION_INVALID` and new reason `ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE`; keep the literal branch; add the expression branch. When replacing a node, remove it from `self._attrs` and `self._graph.attrs` and drop its `_PendingAlias`. Record the writer per value node in an elaborator-side map (Phase 3 reads it). Keep the computed-target refusal (`:1247`) for expressions too.
+- [x] `src/sysml_codegen/elaboration/diagnostics.py:40`: the new `SiteReason` member.
+- [x] Refusal bookkeeping: capture the five cases; add the site row to `site_account.csv` (role `public_capability`); add the site to `mutations.json` `generator` with the cases that flip when it is neutralized (`test_generator_mutations.py` checks the set).
+- [x] `docs/architecture/modeling-assumptions.md:368-400`: the dotted passage now says dotted expressions build from the dotted feature's owner, and that two override writers on one target are refused, with the form that works.
 
 ### Validation
 
 **Automated:**
-- [ ] TEAx: `tests/execution/test_dotted_override_teax.py` passes.
-- [ ] Licensed default lane, including `test_check_matches_stored_answers.py`, `test_witnesses.py`, `test_generator_mutations.py`.
-- [ ] Whole corpus against Phase 0: the only differences are the new fixture roots. B3 says the 25 corpus dotted overrides are literal and alone on their target, so none changes. Any root that now refuses with `elaboration_deep_override_writers_incomparable` is a scan hit: stop and surface it.
-- [ ] dc3 generate: identical to Phase 0.
-- [ ] fusion-tea `run.sh` on the branch: `grep` every output for the new reason; expect none.
+- [x] TEAx: `tests/execution/test_dotted_override_teax.py` passes.
+- [x] Licensed default lane, including `test_check_matches_stored_answers.py`, `test_witnesses.py`, `test_generator_mutations.py`.
+- [x] Whole corpus against Phase 0: the only differences are the new fixture roots. B3 says the 25 corpus dotted overrides are literal and alone on their target, so none changes. Any root that now refuses with `elaboration_deep_override_writers_incomparable` is a scan hit: stop and surface it.
+- [x] dc3 generate: identical to Phase 0.
+- [x] fusion-tea `run.sh` on the branch: `grep` every output for the new reason; expect none.
 
 **Manual:**
-- [ ] `evidence/design-review-probes/membership_dotted` (`:>> rack.servers = (a, b)`): run `check` and record what it does now that the deep pass reads expressions (expected: the existing part-target refusal, `deep-override__reference_part_target`). Phase 4 gives it its own refusal; it must not build.
+- [x] `evidence/design-review-probes/membership_dotted` (`:>> rack.servers = (a, b)`): run `check` and record what it does now that the deep pass reads expressions (expected: the existing part-target refusal, `deep-override__reference_part_target`). Phase 4 gives it its own refusal; it must not build.
 
 **What We Know Works After This Phase:** dotted expressions give the model's number in TEAx, the shadowing case resolves from the right scope, document order no longer decides any dotted result, and D2 refuses nothing that exists in the corpus, dc3 or fusion-tea.
 
@@ -580,6 +580,42 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 - The scope filter for a usage-owned writer is "owner is the occurrence's usage, or that usage redefines it". `occurrences_for_declaration` also checks the slot, but a usage the occurrence's usage redefines always shares its slot (`FeatureSlotIndex._root_of` refuses unrelated roots), so the check is not repeated; the byte-identical corpus confirms it.
 - The dotted rule is in the function now (the plan's stencil tests it), but no caller passes dotted writers until Phase 2.
 
+### Phase 2 Completion
+**Completed:** 2026-10-28.
+
+**Actual Changes:**
+- `src/sysml_codegen/extraction/binding_source.py`: `is_dotted_value_redefinition(feature)`, the one predicate for a dotted override with a value (no qualified name, a value expression, an owned redefinition whose endpoint has a path). It reads chains only through `relationship_has_path`, so no new `REVIEWED_ROWS` entry. It lives in `binding_source.py` because the inventory and the elaborator (and Phase 3's occurrence reader) can all import it there.
+- `src/sysml_codegen/elaboration/expression_evidence.py` (`_enumerate_sites`): dotted overrides are sites too, keyed by SysIDE's element id.
+- `src/sysml_codegen/elaboration/elaborate.py`:
+  - `_PendingExpression` and `_PendingAlias` carry a required `resolution_scope`; every existing creation passes the node's own scope, so the resolvers' behaviour is unchanged for them. `_resolve_aliases` and `_resolve_computed_expressions` resolve in it.
+  - `_create_value_node(scope, slot, base, writer, declaration, *, resolution_scope)`: the new `_ValueDeclaration` carries the node's identity, its owner and output qualified names and its value site. `_build_value_nodes` fills it from the writer exactly as before; the site lookup uses SysIDE's raw element id (equal to the declaration id for every existing caller). It records the writer of every value node in `_value_writers`, keyed by (scope, slot), for Phase 3.
+  - The deep pass is renamed `_apply_dotted_redefinitions` (it is no longer literal-only). It first collects every dotted writer per target node, then `_apply_dotted_writers` asks `writer_precedence` (the value node's writer plus the dotted writers) and refuses a conflict through `_diagnose` with `SI_REDEFINITION_INVALID` / `elaboration_deep_override_writers_incomparable`. A literal is written onto the node as before. Any other value removes the node (and its pending alias) and calls `_create_value_node` with the target's identity, `OCCURRENCE_OVERRIDE`, the dotted feature's owner scope for resolution, and the owner qualified name the block form would give (`<dotted owner>::<chain parts>`, for example `nest_expr::h::inner`). The computed-target refusal applies to expressions too.
+  - Projection check (design asked for it): `calc_def_qualified_name` becomes the computed module's type and class name, and modules of one type are grouped as copies of one class (`elaboration/project.py:879-882`, `_retype_split_shapes`); a formula type shared by different expressions raises. So the dotted node takes the block form's owner name, not the dotted owner's (`h`, shared by every dotted override in `h`) or the base's (`Inner`, shared with every other `Inner`). `output_metadata.qualified_name` is not read by projection's outputs (`_outputs`, `:850-865`).
+- `src/sysml_codegen/elaboration/diagnostics.py`: `ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE`.
+- Tests: `tests/fixtures/dotted_override/` (14 models: the 12 from the plan plus `specializing_def_expr` and `multi_valued`), classed in `fixture_classes.json`; `tests/execution/test_dotted_override_teax.py` (16 TEAx tests: every spec number, and dotted equals block for `nest_expr`/`nest_block` and `xnest_const`/`xnest_long`); five refusal cases `deep-override__two_dotted_writers__{def_and_usage,nested,reordered}`, `deep-override__dotted_under_outer_block`, `deep-override__block_under_outer_dotted`; `tests/conformance/test_redefinition_forms.py` without the `xfail` (asserts the default input is gone, `h.q` is 8.0 and the generated `run_x` returns 16) plus the invariant 8 test (an alias `y = inner.x` reads the computed dotted value).
+- Bookkeeping: site row and `mutations.json` entry for `_apply_dotted_writers::coded::SI_REDEFINITION_INVALID::1` (five cases); `refusal_records.json` re-recorded (only the five new case entries added).
+- Docs: `docs/architecture/modeling-assumptions.md` (the dotted passage, the new refusal with the form that works, and shape (c) of the supplied-values list); `docs/architecture/reference/18-literal-value-propagation.md` (the renamed pass).
+
+**Exit check:**
+- TEAx: `test_dotted_override_teax.py` 16 passed. Values: `nest_expr` 16/32, `nest_neg` -5/-10, `xnest_const` 8/16, `xnest_neg` -5/-10, `xnest_other` r 14 (x is an alias of `src.k`, so it has no output of its own), controls `nest_lit` 10, `xnest_deep2` 10, `xnest_indef` 10, `nest_block` 16/32, `xnest_long` 8/16, `d_shadow_dotted` 16/32, `d_shadow_block` 200/400, `specializing_def_expr` 16/32, `multi_valued` 12 (three cells at 4). Neither new variant refuses.
+- Licensed default lane: 9 failed (the Phase 0 IDs), 9037 passed, 11 skipped; the old `xfail` is gone; the 16 TEAx tests are deselected in this lane.
+- ruff: identical to the baseline. mypy: no issues.
+- Whole corpus (`evidence/corpus/phase2`, `phase2-vs-base.txt`): the only differences are 19 new roots, the 14 `dotted_override/*` (generated) and the 5 new cases (refused). No existing root changed or newly refused, so the "outer block over inner dotted" scan has no hit in the corpus.
+- `refusal_records.py compare`: 5 of 181 differ, all new case entries; then `record`.
+- Site account tests pass; `site_account.csv` gains one row (495 sites) and the four `_apply_deep_literal_redefinitions` IDs are renamed to `_apply_dotted_redefinitions` (pure rename, in `site_account.csv`, `mutations.json` and the two `deep-override__*` cases' `witnesses`).
+- dc3: byte-identical to Phase 0.
+- fusion-tea (`evidence/fusion/phase2/`): exits unchanged, all nine generated packages identical, no output names the new reason, so no scan hit in fusion-tea either. `generic_ife` and `generic_mfe` `check.txt` differed only because that run passed an absolute output path, which makes extraction warnings print full paths; rerun with a relative path (`phase2-rel/`) both are identical to base.
+- Manual: `membership_dotted` (`:>> rack.servers = (a, b)` in `hall`) now refuses at `check` with `OVERRIDE_TARGET_MISSING` / `elaboration_deep_override_target_missing` (the reference-part-target refusal); on main it built 20.
+
+**Issues:**
+- The first lane run had 61 new failures, all bookkeeping: `test_refusal_before_first_write.py` needs every case in `refusal_records.json` (fixed by `record`), and `test_diagnostic_provenance_sites.py` requires a `reference=` on every `_diagnose` (added: the target's declaration name).
+- The conflict message first named writers by absolute file path; it now names each by qualified name, or "the dotted override in <owner> at line N".
+
+**Deviations:**
+- `_create_value_node` takes a required `_ValueDeclaration` and `resolution_scope` instead of optional identity and scope parameters, so no caller relies on a default.
+- The deep pass was renamed (site IDs re-keyed as a pure rename, above).
+- The D2 check passes the value node's recorded writer as the one non-dotted writer instead of re-reading the slot; the winner is the same by construction.
+
 ---
 
-**Status**: In progress (Phases 0 and 1 done)
+**Status**: In progress (Phases 0-2 done)

@@ -2059,6 +2059,24 @@
     }
    }
   ],
+  "case:deep-override__block_under_outer_dotted": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dob__g__car__inner__x: reference='dob::Host::x': value 'dob__g__car__inner__x' has more than one override writer (dob::Garage::car::inner::x, the dotted override in dob::g at line 7); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:7] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:deep-override__computed_target": [
    {
     "level": "ERROR",
@@ -2077,6 +2095,24 @@
     }
    }
   ],
+  "case:deep-override__dotted_under_outer_block": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dib__g__car__inner__x: reference='dib::Host::x': value 'dib__g__car__inner__x' has more than one override writer (dib::g::car::inner::x, the dotted override in dib::Garage::car at line 6); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:6] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:deep-override__reference_part_target": [
    {
     "level": "ERROR",
@@ -2089,6 +2125,66 @@
        "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_TARGET_MISSING",
        "source_file": "root-0/model.sysml",
        "source_line": 9
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:deep-override__two_dotted_writers__def_and_usage": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dw1__o__inner__x: reference='dw1::Host::x': value 'dw1__o__inner__x' has more than one override writer (the dotted override in dw1::Outer2 at line 6, the dotted override in dw1::o at line 7); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:6] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:deep-override__two_dotted_writers__nested": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dw2__g__car__inner__x: reference='dw2::Host::x': value 'dw2__g__car__inner__x' has more than one override writer (the dotted override in dw2::Garage::car at line 6, the dotted override in dw2::g at line 7); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:6] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:deep-override__two_dotted_writers__reordered": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dw3__o__inner__x: reference='dw3::Host::x': value 'dw3__o__inner__x' has more than one override writer (the dotted override in dw3::Outer2 at line 10, the dotted override in dw3::o at line 5); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:5] (reason: elaboration_deep_override_writers_incomparable); SI_REDEFINITION_INVALID: dw3__g__car__inner__x: reference='dw3::Host::x': value 'dw3__g__car__inner__x' has more than one override writer (the dotted override in dw3::Garage::car at line 8, the dotted override in dw3::g at line 4); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:4] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 5
+      },
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 4
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"

@@ -112,6 +112,7 @@ from sysml_codegen.extraction.binding_source import (
     binding_source_kind,
     bound_formal,
     exact_path_from_relationship,
+    is_dotted_value_redefinition,
     relationship_has_path,
     require_exact_binding_use,
 )
@@ -320,6 +321,10 @@ class _PendingExpression:
     consumer: CalcNode | ConstraintNode
     site: ExpressionSite
     location: tuple[str, int] | None
+    #: The scope the expression's references resolve from: the consumer's own scope,
+    #: except for a dotted override, whose right-hand side resolves from the dotted
+    #: feature's owner (design D1).
+    resolution_scope: ScopeId
 
 
 @dataclass(frozen=True)
@@ -374,6 +379,32 @@ class _PendingAlias:
     node: AttrNode
     site: ExpressionSite
     location: tuple[str, int] | None
+    #: As for ``_PendingExpression.resolution_scope``.
+    resolution_scope: ScopeId
+
+
+@dataclass(frozen=True)
+class _ValueDeclaration:
+    """What a value node is declared as: its identity and the names it renders under.
+
+    For a value built from its own writer, all of it is the writer's. For a dotted
+    override it is the target's: the node keeps the target's identity, and renders under
+    the names the equivalent block form would give it.
+    """
+
+    declaration_id: DeclarationId
+    owner_qualified_name: str
+    qualified_name: str
+    value_site: ValueSite
+
+
+@dataclass(frozen=True)
+class _DottedWriter:
+    """One dotted override reaching a target: the feature, its owner's scope, its path."""
+
+    feature: Any
+    owner_scope: ScopeId
+    path: ExactSemanticPath
 
 
 def _computed_expression_input_names(
@@ -649,6 +680,9 @@ class _ExactElaborator:
         self._pending_bindings: list[_PendingBinding] = []
         self._pending_expressions: list[_PendingExpression] = []
         self._pending_aliases: list[_PendingAlias] = []
+        #: The writer each value node was built from, by (scope, slot); a dotted override
+        #: that the deep pass applies replaces its target's entry.
+        self._value_writers: dict[tuple[ScopeId, FeatureSlotId], Any] = {}
         self._readiness: list[ReadinessFinding] = []
         self._readiness_keys: set[tuple[DeclarationId, ReadinessCode]] = set()
 
@@ -792,7 +826,7 @@ class _ExactElaborator:
 
     def run(self) -> InstanceGraph:
         self._build_value_nodes()
-        self._apply_deep_literal_redefinitions()
+        self._apply_dotted_redefinitions()
         self._build_calculation_nodes()
         self._build_constraint_nodes()
         self._resolve_aliases()
@@ -969,13 +1003,30 @@ class _ExactElaborator:
             }
             for scope in sorted(scopes, key=repr):
                 writer = self._select_writer(base, writers, scope)
-                self._create_value_node(scope, slot, base, writer)
+                self._create_value_node(
+                    scope,
+                    slot,
+                    base,
+                    writer,
+                    _ValueDeclaration(
+                        declaration_id=declaration_id_for(writer),
+                        owner_qualified_name=str(
+                            getattr(semantic_owner(writer), "qualified_name", None) or ""
+                        ),
+                        qualified_name=str(getattr(writer, "qualified_name", None) or ""),
+                        value_site=self._value_site(base, writer, scope),
+                    ),
+                    resolution_scope=scope,
+                )
 
     def _select_writer(self, base: Any, writers: list[Any], scope: ScopeId) -> Any:
         """The one writer of ``base``'s slot that wins in ``scope``; ``base`` if none reaches it."""
         base_id = declaration_id_for(base)
         precedence = writer_precedence(
-            [self._slot_writer(writer, base_id) for writer in writers],
+            [
+                self._slot_writer(writer, is_root=declaration_id_for(writer) == base_id)
+                for writer in writers
+            ],
             (),
             self._writer_scope(scope),
         )
@@ -984,10 +1035,9 @@ class _ExactElaborator:
         return self._require_one_writer([winner.element for winner in precedence.winners], scope)
 
     @staticmethod
-    def _slot_writer(writer: Any, root_id: DeclarationId) -> SlotWriter:
+    def _slot_writer(writer: Any, *, is_root: bool) -> SlotWriter:
         """The owner facts of one writer, classified in the order ``_attachment`` uses."""
         owner = semantic_owner(writer)
-        is_root = declaration_id_for(writer) == root_id
         kinds: tuple[tuple[WriterOwnerKind, str], ...] = (
             ("part_definition", "PartDefinition"),
             ("part_usage", "PartUsage"),
@@ -1027,14 +1077,27 @@ class _ExactElaborator:
         return candidates[0]
 
     def _create_value_node(
-        self, scope: ScopeId, slot: FeatureSlotId, base: Any, writer: Any
+        self,
+        scope: ScopeId,
+        slot: FeatureSlotId,
+        base: Any,
+        writer: Any,
+        declaration: _ValueDeclaration,
+        *,
+        resolution_scope: ScopeId,
     ) -> None:
-        writer_id = declaration_id_for(writer)
+        """Build the value node of ``slot`` in ``scope`` from ``writer``'s value.
+
+        ``declaration`` gives the node's identity and rendered names; references in the
+        value resolve from ``resolution_scope``.
+        """
+        self._value_writers[(scope, slot)] = writer
+        writer_id = declaration.declaration_id
         name = str(getattr(base, "name", None) or getattr(writer, "name", None) or "value")
         display_path = self._display_path(scope, name)
         raw_expression = getattr(writer, "feature_value_expression", None)
         expression = self._without_unit_annotation(raw_expression)
-        value_site = self._value_site(base, writer, scope)
+        value_site = declaration.value_site
         # An enumeration value reference names a value, not another feature:
         # `:>> scope = 'CAS Scope'::shared;` has no occurrence to resolve against.
         # Reading it as a reference sends it down the alias walk, which then fails
@@ -1054,7 +1117,7 @@ class _ExactElaborator:
             and enumeration_literal is None
             and not is_literal_node(expression)
         ):
-            site = self._site_for_expression(writer_id.value, raw_expression)
+            site = self._site_for_expression(SysideAdapter.element_id(writer), raw_expression)
             if site.role is ExpressionSiteRole.ALIAS:
                 node_id = NodeId(NodeKind.ATTRIBUTE, scope, slot)
                 alias_node = AttrNode(
@@ -1084,6 +1147,7 @@ class _ExactElaborator:
                         alias_node,
                         site,
                         SysideAdapter.get_source_location(expression),
+                        resolution_scope,
                     )
                 )
                 return
@@ -1111,15 +1175,13 @@ class _ExactElaborator:
                 display_path=display_path,
                 display_name=display_name(name),
                 calc_def_name=name,
-                calc_def_qualified_name=str(
-                    getattr(semantic_owner(writer), "qualified_name", None) or ""
-                ),
+                calc_def_qualified_name=declaration.owner_qualified_name,
                 outputs={writer_id: output},
                 output_names={writer_id: display_name(name)},
                 output_metadata={
                     writer_id: PortMetadata(
                         python_type="float",
-                        qualified_name=str(getattr(writer, "qualified_name", None) or ""),
+                        qualified_name=declaration.qualified_name,
                     )
                 },
                 is_computed=True,
@@ -1135,6 +1197,7 @@ class _ExactElaborator:
                     computed_node,
                     site,
                     SysideAdapter.get_source_location(expression),
+                    resolution_scope,
                 )
             )
             return
@@ -1207,16 +1270,19 @@ class _ExactElaborator:
         self._attrs[key] = node
         self._graph.attrs[node.node_id] = node
 
-    def _apply_deep_literal_redefinitions(self) -> None:
+    def _apply_dotted_redefinitions(self) -> None:
+        """Apply every dotted override (``:>> inner.x = ...``) to the value nodes it reaches.
+
+        Every dotted writer of a target is collected before any is applied, so document
+        order decides nothing (design D2).
+        """
+        reaching: dict[NodeId, list[_DottedWriter]] = defaultdict(list)
+        seen: set[tuple[NodeId, UUID, ScopeId]] = set()
         for feature in SysideAdapter.elements_of_type(
             self._model, "Feature", include_subtypes=True
         ):
-            if getattr(feature, "qualified_name", None) is not None:
+            if not is_dotted_value_redefinition(feature):
                 continue
-            expression = getattr(feature, "feature_value_expression", None)
-            if expression is None or not is_literal_node(expression):
-                continue
-            literal = extract_literal_value(expression)
             owner = semantic_owner(feature)
             for relationship in getattr(feature, "owned_redefinitions", ()) or ():
                 redefined = getattr(relationship, "redefined_feature", None)
@@ -1265,8 +1331,88 @@ class _ExactElaborator:
                         node = self._graph.attrs.get(edge.target)
                         if node is None:
                             raise RuntimeError("literal override targets a computed value")
-                        node.value = literal
-                        node.value_site = ValueSite.OCCURRENCE_OVERRIDE
+                        key = (node.node_id, SysideAdapter.element_id(feature), scope)
+                        if key not in seen:
+                            seen.add(key)
+                            reaching[node.node_id].append(_DottedWriter(feature, scope, path))
+        for node_id in sorted(reaching, key=lambda item: item.to_wire()):
+            self._apply_dotted_writers(self._graph.attrs[node_id], reaching[node_id])
+
+    def _writer_description(self, writer: Any) -> str:
+        """Name one value writer for a message: its qualified name, or where a dotted one is."""
+        qualified_name = getattr(writer, "qualified_name", None)
+        if qualified_name is not None:
+            return str(qualified_name)
+        owner = str(getattr(semantic_owner(writer), "qualified_name", None) or "<unnamed>")
+        return f"the dotted override in {owner} at line {self._source_location(writer)[1]}"
+
+    def _apply_dotted_writers(self, node: AttrNode, dotted: list[_DottedWriter]) -> None:
+        """Give one value node its dotted override's value, or refuse two override writers."""
+        writer = self._value_writers[(node.scope, node.slot_id)]
+        precedence = writer_precedence(
+            [
+                self._slot_writer(
+                    writer,
+                    is_root=declaration_id_for(writer) == node.slot_id.root_declaration,
+                )
+            ],
+            [self._slot_writer(item.feature, is_root=False) for item in dotted],
+            self._writer_scope(node.scope),
+        )
+        if precedence.conflict is not None:
+            sites = sorted(self._writer_description(item.element) for item in precedence.conflict)
+            self._diagnose(
+                ElaborationCode.SI_REDEFINITION_INVALID,
+                node.node_id,
+                node.display_path,
+                node.display_name,
+                f"value {node.display_path!r} has more than one override writer "
+                f"({', '.join(sites)}); the generator does not order a dotted override "
+                "against another override of the same value. Write the value once: keep "
+                "one override, as a dotted override or as a nested block, and remove the "
+                "others",
+                reference=node.declaration_qn,
+                location=min(self._source_location(item.feature) for item in dotted),
+                reason=SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE,
+            )
+            return
+        (applied,) = dotted
+        expression = getattr(applied.feature, "feature_value_expression", None)
+        if is_literal_node(expression):
+            node.value = extract_literal_value(expression)
+            node.value_site = ValueSite.OCCURRENCE_OVERRIDE
+            self._value_writers[(node.scope, node.slot_id)] = applied.feature
+            return
+        # Replace the target's node with the node its block form would build. Nothing has
+        # read the target node yet (design invariant 8): aliases, computed expressions and
+        # bindings all resolve later, by key.
+        del self._attrs[(node.scope, node.slot_id)]
+        del self._graph.attrs[node.node_id]
+        if node.is_alias:
+            self._pending_aliases = [
+                pending for pending in self._pending_aliases if pending.node is not node
+            ]
+        base = self._elements[node.slot_id.root_declaration]
+        owner_qualified_name = "::".join(
+            (
+                str(getattr(semantic_owner(applied.feature), "qualified_name", None) or ""),
+                applied.path.root.element_name,
+                *applied.path.resolved_member_names[:-1],
+            )
+        )
+        self._create_value_node(
+            node.scope,
+            node.slot_id,
+            base,
+            applied.feature,
+            _ValueDeclaration(
+                declaration_id=node.declaration_id,
+                owner_qualified_name=owner_qualified_name,
+                qualified_name=f"{owner_qualified_name}::{node.display_name}",
+                value_site=ValueSite.OCCURRENCE_OVERRIDE,
+            ),
+            resolution_scope=applied.owner_scope,
+        )
 
     # ---- calculation and constraint population ---------------------------
 
@@ -1451,6 +1597,7 @@ class _ExactElaborator:
                                     predicate_expression,
                                 ),
                                 SysideAdapter.get_source_location(predicate_expression),
+                                node.scope,
                             )
                         )
         self._assert_minting_totality()
@@ -2640,7 +2787,7 @@ class _ExactElaborator:
             try:
                 edges = self._resolve_semantic_reference(
                     use.path,
-                    pending.node.scope,
+                    pending.resolution_scope,
                     plural=use.plural,
                     no_prefix=use.form == "bare",
                 )
@@ -2715,7 +2862,7 @@ class _ExactElaborator:
                 try:
                     edges = self._resolve_semantic_reference(
                         path,
-                        pending.consumer.scope,
+                        pending.resolution_scope,
                         plural=use.plural,
                         no_prefix=use.form == "bare",
                     )

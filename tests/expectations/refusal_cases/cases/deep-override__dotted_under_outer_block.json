@@ -1,0 +1,23 @@
+{
+  "id": "deep-override__dotted_under_outer_block",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      6,
+      7
+    ],
+    "description": "a dotted override `:>> inner.x = 3.0` in `Garage::car` under an outer block override `part :>> car { part :>> inner { :>> x = 4.0; } }` in `g`"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_REDEFINITION_INVALID"
+    ],
+    "reasons": [
+      "elaboration_deep_override_writers_incomparable"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_writers::coded::SI_REDEFINITION_INVALID::1"
+    ]
+  }
+}

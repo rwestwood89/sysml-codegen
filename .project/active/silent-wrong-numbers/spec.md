@@ -1,6 +1,6 @@
 # Spec: No silent wrong numbers from five model shapes
 
-**Status:** Implementation In Progress (plan Phases 0 and 1 of 0-8 done, 2026-10-28; revised from `spec-review.md`, 2026-10-28)
+**Status:** Implementation In Progress (plan Phases 0-2 of 0-8 done, 2026-10-28; revised from `spec-review.md`, 2026-10-28)
 **Owner:** Reid Westwood
 **Created:** 2026-10-27
 **Complexity:** HIGH (five independent shapes across occurrence building, value building and calc wiring; each changes what the generator accepts or builds)

@@ -198,11 +198,18 @@
     "sysml_codegen/cli/prepare.py::_preflight_registry_class_names::unrecognized::residual_class_name_collision_error::1": [
       "output-naming__registry_class_collision"
     ],
-    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_deep_literal_redefinitions::coded::OVERRIDE_TARGET_MISSING::1": [
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_redefinitions::coded::OVERRIDE_TARGET_MISSING::1": [
       "deep-override__reference_part_target"
     ],
-    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_deep_literal_redefinitions::coded::OVERRIDE_TARGET_MISSING::2": [
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_redefinitions::coded::OVERRIDE_TARGET_MISSING::2": [
       "deep-override__computed_target"
+    ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_writers::coded::SI_REDEFINITION_INVALID::1": [
+      "deep-override__block_under_outer_dotted",
+      "deep-override__dotted_under_outer_block",
+      "deep-override__two_dotted_writers__def_and_usage",
+      "deep-override__two_dotted_writers__nested",
+      "deep-override__two_dotted_writers__reordered"
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._build_calculation_nodes::coded::SI_EDGE_DANGLING::1": [
       "calc-usage-typing__library_calc_def"

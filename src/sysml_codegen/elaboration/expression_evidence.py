@@ -49,6 +49,8 @@ from agentic_mbse.sysml.reference_use import (
 )
 from agentic_mbse.sysml.syside_adapter import SysideAdapter
 
+from sysml_codegen.extraction.binding_source import is_dotted_value_redefinition
+
 if TYPE_CHECKING:
     from sysml_codegen.elaboration.diagnostics import SiteReason
 
@@ -285,14 +287,19 @@ def _acquire(
 def _enumerate_sites(model: Any) -> list[tuple[ExpressionSite, Any]]:
     """The closed production site set, in a stable order.
 
-    Only declared features are sites.  SysIDE also models an expression's own operands as
-    anonymous features carrying value expressions; those are parts of an expression, not
-    declarations of one, and enumerating them would report a sub-span of the authored text
-    as if the modeller had written it.
+    Only declared features are sites: features with a qualified name, and dotted overrides
+    (``:>> inner.x = q * 2.0``), which have none.  SysIDE also models an expression's own
+    operands as anonymous features carrying value expressions; those are parts of an
+    expression, not declarations of one, and enumerating them would report a sub-span of
+    the authored text as if the modeller had written it.  A dotted override's site is keyed
+    by SysIDE's element id, which is stable within the one load that builds the inventory
+    and the graph; it never enters the graph.
     """
     sites: list[tuple[ExpressionSite, Any]] = []
     for feature in SysideAdapter.elements_of_type(model, "Feature", include_subtypes=True):
-        if getattr(feature, "qualified_name", None) is None:
+        if getattr(
+            feature, "qualified_name", None
+        ) is None and not is_dotted_value_redefinition(feature):
             continue
         expression = getattr(feature, "feature_value_expression", None)
         if expression is None:

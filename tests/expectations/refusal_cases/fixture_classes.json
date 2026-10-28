@@ -240,6 +240,52 @@
     "def_qual_two_occ_inside": {
       "class": "generating"
     },
+    "dotted_override": {
+      "class": "container",
+      "note": "Dotted overrides with any right-hand side (silent-wrong-numbers D1): real-TEAx values in tests/execution/test_dotted_override_teax.py."
+    },
+    "dotted_override/d_shadow_block": {
+      "class": "generating"
+    },
+    "dotted_override/d_shadow_dotted": {
+      "class": "generating"
+    },
+    "dotted_override/multi_valued": {
+      "class": "generating"
+    },
+    "dotted_override/nest_block": {
+      "class": "generating"
+    },
+    "dotted_override/nest_expr": {
+      "class": "generating"
+    },
+    "dotted_override/nest_lit": {
+      "class": "generating"
+    },
+    "dotted_override/nest_neg": {
+      "class": "generating"
+    },
+    "dotted_override/specializing_def_expr": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_const": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_deep2": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_indef": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_long": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_neg": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_other": {
+      "class": "generating"
+    },
     "elab_constraint_formal_identity": {
       "class": "refusing",
       "codes": [

@@ -90,6 +90,9 @@ class SiteReason(StrEnum):
     ELABORATION_CALC_PARAMETER_ID_MISSING = "elaboration_calc_parameter_id_missing"
     ELABORATION_DEEP_OVERRIDE_TARGET_MISSING = "elaboration_deep_override_target_missing"
     ELABORATION_DEEP_OVERRIDE_TARGET_COMPUTED = "elaboration_deep_override_target_computed"
+    ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE = (
+        "elaboration_deep_override_writers_incomparable"
+    )
     ELABORATION_CALC_DEF_PAYLOAD_MISSING = "elaboration_calc_def_payload_missing"
     ELABORATION_USAGE_DEFINITION_TYPING_COUNT = "elaboration_usage_definition_typing_count"
     ELABORATION_CONSTRAINT_DEFINITION_DISAGREES = "elaboration_constraint_definition_disagrees"

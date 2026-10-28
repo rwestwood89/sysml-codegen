@@ -365,20 +365,9 @@ the def or on a part usage (the two-level shape, REQ-VBR-11) — it is how a con
 declared on a base def reaches a value or channel supplied by the subtype (e.g. the
 `gamma → lcoe` wiring).
 
-**Every redefinition form carries a value, except dotted expressions.** `:>> attr = v`,
-`attribute :>> attr = v`, `redefines attr = v`, `attribute redefines attr = v` and
-`:>> attr default v` give the same generated value, in a part usage and in a specializing
-part def, through two levels, with a literal or an expression on the right: the value
-builder takes any Feature with a value expression as a writer
-(`elaboration/elaborate.py:902-1011`). A dotted override (`:>> inner.attr = …`) has no
-qualified name, so only the deep-literal pass reads it, and that pass skips anything but a
-literal node (`elaborate.py:1211-1214`): an expression, or `-5.0`, is dropped without a
-diagnostic and the package uses the base value. The block form
-(`part :>> inner { :>> attr = …; }`) keeps any right-hand side. A base written `= v` or
-`:= v` cannot be overridden (SysIDE refuses the redefinition). Part counts follow § 10.
-Probed at `a3429411`, 2026-10-24 (agentic-mbse
-`.project/execution/evidence/redef-forms-20261024/`); backlog
-`[DOTTED-OVERRIDE-EXPRESSION-DROPPED]`.
+**Every redefinition form carries a value.** `:>> attr = v`, `attribute :>> attr = v`, `redefines attr = v`, `attribute redefines attr = v` and `:>> attr default v` give the same generated value, in a part usage and in a specializing part def, through two levels, with a literal or an expression on the right: the value builder takes any Feature with a value expression as a writer (`elaboration/elaborate.py`, `_build_value_nodes`). A dotted override (`:>> inner.attr = …`) carries a literal or an expression too. It has no qualified name, so the deep pass applies it after the value nodes are built (`_apply_dotted_redefinitions`); an expression is built by the same value-node builder as the block form, and its right-hand side resolves from the dotted feature's owner, as KerML reads it. So in `part h : Host { :>> inner.x = q * 2.0; }` the `q` is `h`'s, even when `Inner` has its own `q`; the block form `part :>> inner { :>> x = q * 2.0; }` resolves `q` from inside `inner` and can give a different number (fixtures `tests/fixtures/dotted_override/d_shadow_dotted`, `d_shadow_block`). A dotted override of a computed attribute is refused (`elaboration_deep_override_target_computed`). A base written `= v` or `:= v` cannot be overridden (SysIDE refuses the redefinition). Part counts follow § 10.
+
+**One override writer per value reached by a dotted override.** A value that a dotted override reaches may have no other override: two dotted overrides of one value (`:>> inner.x = 5.0` in `part def Outer2` and `:>> inner.x = 6.0` in its usage), or a dotted override and a nested block override of the same value (in either nesting order), are refused with `SI_REDEFINITION_INVALID` (`elaboration_deep_override_writers_incomparable`). The generator does not order override writers by nesting level, and before this refusal the file's document order decided the number. The form that works: write the value once, as one dotted override or one nested block. A dotted override over a definition default or a specializing definition's value is not a conflict; it wins. Cases `deep-override__two_dotted_writers__*`, `deep-override__dotted_under_outer_block`, `deep-override__block_under_outer_dotted` (the last is refused although it built the right number).
 
 ### Cross-Part Supplied Values (Item 2, REQ-SVM-01..04)
 
@@ -395,8 +384,7 @@ one. Four value-provision shapes are supported (see
 
 Precedence is **usage override > specialized-def `:>>` > base def**. Entry points key by
 the **source attribute's QN**, so two differently-named consumers of one source collapse
-onto one parameter. In shape (c) only a literal applies: a dotted override with any other
-right-hand side is dropped and the entry point keeps the base value (see above). Shapes (b)
+onto one parameter. In shape (c) the dotted override may carry a literal or an expression (see above). Shapes (b)
 and (d) apply an expression too; (a) with an expression has not been probed. (The V11 uncovered-parameter diagnostic once
 documented here was dead by construction and was deleted — REPO-CLEANUP Move C.)
 
