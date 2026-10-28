@@ -44,7 +44,7 @@ Numbers use the reproducers in `evidence/repro/` and the review probes in `evide
 - [ ] A dotted override and the block form of the same override produce the same value in every case above, none of which has a same-named feature in the nested part.
 - [ ] Shadowing case `d_shadow_dotted` (`Inner` has its own `q` 100): `h.inner.x` 16, `h.t.r` 32. The block form `d_shadow_block` still gives 200/400, which is what that model means.
 - [ ] Each further dotted variant gives the model's number or a named refusal, pinned by a case: an expression in a specializing part def, and an override through a multi-valued part (`:>> cells.capacity = q`).
-- [ ] `test_dotted_override_expression_reaches_package` (`tests/conformance/test_redefinition_forms.py:125`) passes with its `xfail` removed and asserts the computed 16/32. As written it checks only that the input is not 1.0, which passes once that input disappears.
+- [ ] `test_dotted_override_expression_reaches_package` (`tests/conformance/test_redefinition_forms.py:125`) passes with its `xfail` removed and checks that the base-default input is gone and `h.q` is 8.0; a TEAx test pins the computed 16/32 (that test file reads only the generated inputs, and the default lane does not run TEAx).
 - [ ] Two dotted overrides on one target, and a dotted override combined with a block override on the same target, are refused by name (design D2). Today document order decides them (3.0 and 5.0 for the model's 4.0 and 6.0). This also newly refuses `dotted_outer_block_inner`, which builds the correct 4.0 today; the receipt says so.
 
 **Count from a redefined Integer default: builds the redefined count** `[AGENT]`
