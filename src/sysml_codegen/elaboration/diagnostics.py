@@ -101,6 +101,7 @@ class SiteReason(StrEnum):
     ELABORATION_CALC_USAGE_RESULT_EXPRESSION = "elaboration_calc_usage_result_expression"
     ELABORATION_CALC_INPUT_FORMAL_REPEATED = "elaboration_calc_input_formal_repeated"
     ELABORATION_CALC_INPUT_PAST_LAST_FORMAL = "elaboration_calc_input_past_last_formal"
+    ELABORATION_CALC_INPUT_NAME_NOT_FORMAL = "elaboration_calc_input_name_not_formal"
     ELABORATION_CALC_DEF_PAYLOAD_MISSING = "elaboration_calc_def_payload_missing"
     ELABORATION_USAGE_DEFINITION_TYPING_COUNT = "elaboration_usage_definition_typing_count"
     ELABORATION_CONSTRAINT_DEFINITION_DISAGREES = "elaboration_constraint_definition_disagrees"

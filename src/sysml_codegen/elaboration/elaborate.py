@@ -2483,7 +2483,57 @@ class _ExactElaborator:
                 reason=SiteReason.ELABORATION_CALC_INPUT_FORMAL_REPEATED,
             )
             refused.update(SysideAdapter.element_id(member) for member, _ in pairs)
+        # An input written without `:>>` binds the parameter at its position (SysIDE marks
+        # that redefinition implied). When its name is another parameter's, the model
+        # reads two ways, so it is refused rather than built by either.
+        for member in inputs:
+            if SysideAdapter.element_id(member) in refused:
+                continue
+            for relationship in getattr(member, "owned_redefinitions", ()) or ():
+                formal = getattr(relationship, "redefined_feature", None)
+                name = str(getattr(member, "name", None) or "")
+                formal_name = str(getattr(formal, "name", None) or "")
+                if not getattr(relationship, "is_implied", False) or name == formal_name:
+                    continue
+                value = self._written_input_value(member)
+                formal_reference = str(getattr(formal, "qualified_name", None) or formal_name)
+                parameter_names = {
+                    str(getattr(self._feature(formal_id), "name", None) or "")
+                    for formal_id in self._effective_input_formals(definition).values()
+                }
+                by_name = (
+                    f"To bind by name, write `in :>> {name} = {value};`"
+                    if name in parameter_names
+                    else f"{definition_name} has no parameter named {name!r}"
+                )
+                self._diagnose(
+                    ElaborationCode.SI_BINDING_AMBIGUOUS,
+                    consumer.node_id,
+                    consumer.display_path,
+                    name,
+                    f"calc usage {usage_name} input {name!r} is written without `:>>`, so "
+                    f"SysIDE binds {value} to {formal_reference}, the parameter at its "
+                    f"position, not to a parameter named {name!r}. To bind {formal_reference}, "
+                    f"write the definition's names in its order: `in {formal_name} = "
+                    f"{value};`. {by_name}",
+                    reference=usage_name,
+                    location=self._source_location(member),
+                    reason=SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL,
+                )
+                refused.add(SysideAdapter.element_id(member))
+                break
         return refused
+
+    def _written_input_value(self, member: Any) -> str:
+        """The input's value as written, when it is one plain reference; else ``...``."""
+        if getattr(member, "feature_value_expression", None) is None:
+            return "..."
+        uses = self._inventory.require_exact(
+            self._inventory.site_for(SysideAdapter.element_id(member))
+        )
+        if len(uses) != 1:
+            return "..."
+        return ".".join(segment.element_name for segment in uses[0].path.segments)
 
     def _collect_unbound_constraint_formals(
         self, definition: Any, consumer: ConstraintNode

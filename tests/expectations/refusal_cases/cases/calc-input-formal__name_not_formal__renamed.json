@@ -1,0 +1,25 @@
+{
+  "id": "calc-input-formal__name_not_formal__renamed",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      7,
+      7
+    ],
+    "description": "unprefixed inputs named after no parameter, `in x = big; in y = small;`, bound by position"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_BINDING_AMBIGUOUS",
+      "SI_BINDING_AMBIGUOUS"
+    ],
+    "reasons": [
+      "elaboration_calc_input_name_not_formal",
+      "elaboration_calc_input_name_not_formal"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::3"
+    ]
+  }
+}

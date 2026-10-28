@@ -1,0 +1,25 @@
+{
+  "id": "calc-input-formal__name_not_formal__reversed",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      18,
+      19
+    ],
+    "description": "unprefixed inputs in reversed order, `in b = small; in a = big;`: SysIDE binds `small` to `Sub::a` by position (-7), a by-name reading gives 7"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_BINDING_AMBIGUOUS",
+      "SI_BINDING_AMBIGUOUS"
+    ],
+    "reasons": [
+      "elaboration_calc_input_name_not_formal",
+      "elaboration_calc_input_name_not_formal"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::3"
+    ]
+  }
+}

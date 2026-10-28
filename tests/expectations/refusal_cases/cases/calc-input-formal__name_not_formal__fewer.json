@@ -1,0 +1,23 @@
+{
+  "id": "calc-input-formal__name_not_formal__fewer",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      6,
+      6
+    ],
+    "description": "one unprefixed input `in b = small;` on a two-parameter definition: SysIDE binds it to `Sub::a` by position"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_BINDING_AMBIGUOUS"
+    ],
+    "reasons": [
+      "elaboration_calc_input_name_not_formal"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::3"
+    ]
+  }
+}

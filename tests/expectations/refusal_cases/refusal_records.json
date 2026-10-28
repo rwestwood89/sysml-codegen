@@ -594,6 +594,90 @@
     }
    }
   ],
+  "case:calc-input-formal__name_not_formal__fewer": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PF__plant__diff: reference='PF::Plant::diff': calc usage PF::Plant::diff input 'b' is written without `:>>`, so SysIDE binds small to PF::Sub::a, the parameter at its position, not to a parameter named 'b'. To bind PF::Sub::a, write the definition's names in its order: `in a = small;`. To bind by name, write `in :>> b = small;` [root-0/model.sysml:6] (reason: elaboration_calc_input_name_not_formal)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-input-formal__name_not_formal__mixed": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PM__plant__diff: reference='PM::Plant::diff': calc usage PM::Plant::diff binds parameter PM::Sub::b 2 times (inputs 'b', 'a'), so its value is not one input. Bind each parameter once, by name: `in :>> <parameter> = ...;` [root-0/model.sysml:7] (reason: elaboration_calc_input_formal_repeated)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_FORMAL_REPEATED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-input-formal__name_not_formal__renamed": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PR__plant__diff: reference='PR::Plant::diff': calc usage PR::Plant::diff input 'x' is written without `:>>`, so SysIDE binds big to PR::Sub::a, the parameter at its position, not to a parameter named 'x'. To bind PR::Sub::a, write the definition's names in its order: `in a = big;`. PR::Sub has no parameter named 'x' [root-0/model.sysml:7] (reason: elaboration_calc_input_name_not_formal); SI_BINDING_AMBIGUOUS: PR__plant__diff: reference='PR::Plant::diff': calc usage PR::Plant::diff input 'y' is written without `:>>`, so SysIDE binds small to PR::Sub::b, the parameter at its position, not to a parameter named 'y'. To bind PR::Sub::b, write the definition's names in its order: `in b = small;`. PR::Sub has no parameter named 'y' [root-0/model.sysml:7] (reason: elaboration_calc_input_name_not_formal)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      },
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-input-formal__name_not_formal__reversed": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PositionalReversed__plant__diff: reference='PositionalReversed::Plant::diff': calc usage PositionalReversed::Plant::diff input 'b' is written without `:>>`, so SysIDE binds small to PositionalReversed::Sub::a, the parameter at its position, not to a parameter named 'b'. To bind PositionalReversed::Sub::a, write the definition's names in its order: `in a = small;`. To bind by name, write `in :>> b = small;` [root-0/model.sysml:18] (reason: elaboration_calc_input_name_not_formal); SI_BINDING_AMBIGUOUS: PositionalReversed__plant__diff: reference='PositionalReversed::Plant::diff': calc usage PositionalReversed::Plant::diff input 'a' is written without `:>>`, so SysIDE binds big to PositionalReversed::Sub::b, the parameter at its position, not to a parameter named 'a'. To bind PositionalReversed::Sub::b, write the definition's names in its order: `in b = big;`. To bind by name, write `in :>> a = big;` [root-0/model.sysml:19] (reason: elaboration_calc_input_name_not_formal)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 18
+      },
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 19
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:calc-input-formal__past_last_formal": [
    {
     "level": "ERROR",

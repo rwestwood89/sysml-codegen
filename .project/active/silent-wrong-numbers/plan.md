@@ -1,6 +1,6 @@
 # Implementation Plan: No silent wrong numbers from five model shapes
 
-**Status:** In progress (Phases 0-6 done, 2026-10-28)
+**Status:** In progress (Phases 0-7 done, 2026-10-28)
 **Created:** 2026-10-28
 **Last Updated:** 2026-10-28
 **Branch / base:** `silent-wrong-numbers` at `d4da90f3`; `src/` and `tests/` are identical to main `cc6ac4d0`, which is the base every comparison below runs against.
@@ -454,17 +454,17 @@ Plus a test in `tests/conformance/` that the reversed case's message names `Sub:
 
 See design.md#key-decisions (D5, the name rule) and design.md#implementation-notes ("Messages").
 
-- [ ] Refusal cases (NEW): `calc-input-formal__name_not_formal__reversed` (`evidence/repro/positional/positional_reversed`), `__renamed` (`p_renamed`), `__fewer` (`p_fewer_other`), `__mixed` (`p_mixed`). If one of these trips a Phase 6 reason instead, keep that and record it.
-- [ ] `src/sysml_codegen/elaboration/elaborate.py`, the Phase 6 pre-check: one more condition, `_diagnose` with reason `ELABORATION_CALC_INPUT_NAME_NOT_FORMAL`, placed after the Phase 6 sites so their ordinals do not change.
-- [ ] `diagnostics.py`: the reason. Site row; `mutations.json` entry with the four cases.
-- [ ] `docs/architecture/modeling-assumptions.md:758`: the refusal and both forms.
+- [x] Refusal cases (NEW): `calc-input-formal__name_not_formal__reversed` (`evidence/repro/positional/positional_reversed`), `__renamed` (`p_renamed`), `__fewer` (`p_fewer_other`), `__mixed` (`p_mixed`). If one of these trips a Phase 6 reason instead, keep that and record it.
+- [x] `src/sysml_codegen/elaboration/elaborate.py`, the Phase 6 pre-check: one more condition, `_diagnose` with reason `ELABORATION_CALC_INPUT_NAME_NOT_FORMAL`, placed after the Phase 6 sites so their ordinals do not change.
+- [x] `diagnostics.py`: the reason. Site row; `mutations.json` entry with the four cases.
+- [x] `docs/architecture/modeling-assumptions.md:758`: the refusal and both forms.
 
 ### Validation
 
 **Automated:**
-- [ ] Licensed default lane; Phase 6's TEAx test still passes (`positional_byname`, `p_inorder`, `p_explicit_rename` still 7).
-- [ ] Whole corpus against Phase 0: Phase 6's differences and the new cases only.
-- [ ] fusion-tea `run.sh` on the branch into `evidence/fusion/branch/`: the six folders `combinations`, `component_alternatives`, `costed_loop_brayton`, `whole_plant_conversion`, `generic_mfe`, `stellarator_09+generic_mfe` now refuse with `SI_BINDING_AMBIGUOUS` and list every renamed input in one run; `generic_ife`, `hif_ife+generic_ife`, `magnet_materials` are byte-identical to base. Any other result is surfaced.
+- [x] Licensed default lane; Phase 6's TEAx test still passes (`positional_byname`, `p_inorder`, `p_explicit_rename` still 7).
+- [x] Whole corpus against Phase 0: Phase 6's differences and the new cases only.
+- [x] fusion-tea `run.sh` on the branch into `evidence/fusion/branch/`: the six folders `combinations`, `component_alternatives`, `costed_loop_brayton`, `whole_plant_conversion`, `generic_mfe`, `stellarator_09+generic_mfe` now refuse with `SI_BINDING_AMBIGUOUS` and list every renamed input in one run; `generic_ife`, `hif_ife+generic_ife`, `magnet_materials` are byte-identical to base. Any other result is surfaced.
 
 **What We Know Works After This Phase:** no unprefixed input builds a number that depends on which reading the modeller meant.
 
@@ -707,6 +707,27 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 - `calc-input-formal__past_last_formal` is not `k5_spec3_third` alone: `Sub3 :> Sub` inherits its only result, which the extractor does not see, so that model refuses for having no output. The case is `calc diff : Sub { in a = big; in b = small; in c = 1.0; }`, the same shape (SysIDE gives `c` no redefinition).
 - `p_mixed` (`in :>> b = small; in a = big;`) is refused by this phase as a repeated formal: SysIDE binds the unprefixed `a` to `Sub::b` by position, the formal `:>> b` already takes.
 
+### Phase 7 notes (2026-10-28)
+
+**Completed:** an input written without `:>>` whose name differs from the parameter SysIDE binds it to is refused with `SI_BINDING_AMBIGUOUS` / `elaboration_calc_input_name_not_formal`. This commit touches only the name rule, its cases, its message test and its doc sentence, so it can be reverted alone, leaving Phase 6's build-by-position.
+
+**What changed:**
+- `elaborate.py`, `_refused_calc_inputs`: one more loop after the Phase 6 checks (site `::3`, so `::1` and `::2` keep their ordinals), over inputs Phase 6 did not refuse, firing on an implied redefinition whose target's name differs from the member's. The message names the parameter SysIDE binds and gives the form for each reading: `in <formal> = <value>;` to bind by position, and `in :>> <name> = <value>;` when the name is a parameter, otherwise that the definition has no such parameter. `<value>` is the input's single written reference from the inventory (`_written_input_value`), else `...`.
+- `diagnostics.py`: the reason. `site_account.csv`: one row (502 sites). `mutations.json`: the site with three cases. `modeling-assumptions.md` (§ Formal redefinition order): the refusal and both forms. `tests/conformance/test_calc_input_name_message.py`: the reversed case reports both inputs in one run, and its message names `PositionalReversed::Sub::a`, `in a = small;` and `in :>> b = small;`.
+- Cases: `calc-input-formal__name_not_formal__reversed` and `__renamed` (two diagnostics each), `__fewer`. `__mixed` trips the Phase 6 reason (repeated formal: SysIDE binds the unprefixed `a` to `Sub::b`, which `:>> b` already takes); kept so, and its site is Phase 6's `::2`.
+
+**Roots that changed (`evidence/corpus/phase7-vs-base.txt`):** Phase 6's differences plus the four new cases. No other root changed. Phase 6's TEAx test still gives 7, 7, 7.
+
+**fusion-tea (`evidence/fusion/phase7/`):**
+- Newly refused (were generating at base): `combinations` (both `heat_exchangers::evaluate` usages, plasma_chain and loop_brayton, `pbli_available_in` and `divertor_available_in`), `component_alternatives`, `costed_loop_brayton`, `whole_plant_conversion` (each its `heat_exchangers::evaluate`, the same two inputs), and `stellarator_09+generic_mfe` (`stellaris::divertor::divheat`, 12 inputs, and `stellaris::supplementary`, 6 inputs). Every renamed input is listed in one run.
+- Byte-identical to base: `generic_ife`, `hif_ife+generic_ife`, `magnet_materials`.
+- **Differs from the plan:** `generic_mfe` alone still generates, byte-identical to base. The plan listed it among the six to refuse, but on its own it instantiates no MFE plant (its package holds constraints only), so no calc usage is built and no input is checked. The usages it holds refuse where `stellarator_09` instantiates them.
+- **Differs from the design:** the two aries folders (`aries_cs_transfer`, `aries_cs_integrated+aries_cs_transfer`) were already refused at base by the projection-time `SI_RENDERING_COLLISION`, and now refuse first with `SI_BINDING_AMBIGUOUS` (the four `aries_constituent_inventory` usages, and in the integrated folder also `aries_integrated_plant::heat_exchangers::evaluate` and `::plant_ledger::evaluate`). Design D5 said such a model "still stops at that raise first"; it does not, because elaboration diagnostics are reported before projection runs. Both folders refused before and still refuse; only the first reported cause changes. Surfaced, not worked around.
+
+**Exit checks:** licensed lane: 9 failed (the Phase 0 IDs), 9501 passed, 11 skipped. ruff: identical to the baseline. mypy: clean. `refusal_records.py compare`: 4 of 203 differ, the new cases; then `record` (207). dc3: byte-identical.
+
+**Deviations:** the message cannot state the number each reading gives (the plan's stencil asked for `-7`): the generator does not evaluate the model. It names the parameter SysIDE binds and the form for each reading instead. The fusion run went to `evidence/fusion/phase7/`, not `evidence/fusion/branch/`, to match the other phases.
+
 ---
 
-**Status**: In progress (Phases 0-6 done)
+**Status**: In progress (Phases 0-7 done)

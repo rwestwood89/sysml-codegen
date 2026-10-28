@@ -1,0 +1,23 @@
+{
+  "id": "calc-input-formal__name_not_formal__mixed",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      7,
+      7
+    ],
+    "description": "`in :>> b = small; in a = big;`: SysIDE binds the unprefixed `a` to `Sub::b` by position, the formal `:>> b` already takes, so it is refused as a repeated formal (the Phase 6 reason)"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_BINDING_AMBIGUOUS"
+    ],
+    "reasons": [
+      "elaboration_calc_input_formal_repeated"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::2"
+    ]
+  }
+}
