@@ -223,6 +223,14 @@
       "membership-list__shorter_than_count",
       "membership-list__single_value"
     ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refuse_own_result_expression::coded::SI_EXPRESSION_SOURCE_UNSUPPORTED::1": [
+      "calc-usage-result__bare_result__other_expression_site",
+      "calc-usage-result__own_result_expression",
+      "conditional-expression__conditional_resolved_branches__other_expression_site",
+      "conditional-expression__conditional_unresolved_branch__other_expression_site",
+      "indexed-reference__indexed_reference__other_expression_site",
+      "invocation-callable__unsupported_callable__other_expression_site"
+    ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._build_calculation_nodes::coded::SI_EDGE_DANGLING::1": [
       "calc-usage-typing__library_calc_def"
     ],

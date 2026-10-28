@@ -774,6 +774,42 @@
     }
    }
   ],
+  "case:calc-usage-result__bare_result__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:4] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 4
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-usage-result__own_result_expression": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:4] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 4
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:calc-usage-typing__library_calc_def": [
    {
     "level": "ERROR",
@@ -1425,6 +1461,24 @@
     }
    }
   ],
+  "case:conditional-expression__conditional_resolved_branches__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:6] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:conditional-expression__conditional_unresolved_branch__attribute_value": [
    {
     "level": "ERROR",
@@ -1579,6 +1633,24 @@
       {
        "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
        "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:conditional-expression__conditional_unresolved_branch__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:6] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
        "source_file": "root-0/model.sysml",
        "source_line": 6
       }
@@ -2407,6 +2479,24 @@
     }
    }
   ],
+  "case:indexed-reference__indexed_reference__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:8] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 8
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:invocation-callable__unsupported_callable__attribute_value": [
    {
     "level": "ERROR",
@@ -2579,6 +2669,24 @@
       {
        "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
        "reason": "SiteReason.EVIDENCE_EXPRESSION_KIND_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:invocation-callable__unsupported_callable__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:6] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
        "source_file": "root-0/model.sysml",
        "source_line": 6
       }

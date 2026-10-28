@@ -1,6 +1,6 @@
 # Implementation Plan: No silent wrong numbers from five model shapes
 
-**Status:** In progress (Phases 0-4 done, 2026-10-28)
+**Status:** In progress (Phases 0-5 done, 2026-10-28)
 **Created:** 2026-10-28
 **Last Updated:** 2026-10-28
 **Branch / base:** `silent-wrong-numbers` at `d4da90f3`; `src/` and `tests/` are identical to main `cc6ac4d0`, which is the base every comparison below runs against.
@@ -362,18 +362,18 @@ That SysIDE's `result_expression` with the usage as owner identifies the shape o
 
 See design.md#key-decisions (D7) and design.md#research-findings ("Result expression").
 
-- [ ] Refusal case `calc-usage-result__own_result_expression` (NEW).
-- [ ] The five existing cases (`calc-usage-result__bare_result__other_expression_site`, `conditional-expression__conditional_resolved_branches__other_expression_site`, `conditional-expression__conditional_unresolved_branch__other_expression_site`, `indexed-reference__indexed_reference__other_expression_site`, `invocation-callable__unsupported_callable__other_expression_site`): add `witnesses`, re-capture (generated → refused); delete the `loss` block from `calc-usage-result__bare_result__other_expression_site.json`; drop `"calc-usage-bare-result-drop"` from `SPEC_FAMILIES` (`test_silent_loss_seams.py:24`).
-- [ ] `src/sysml_codegen/elaboration/elaborate.py:1270` (`_build_calculation_nodes`): the refusal through `_diagnose`, before `_collect_bound_members`. The function already has `SI_REDEFINITION_INVALID::1`, `::2` and `SI_EDGE_DANGLING::1`; the new code `SI_EXPRESSION_SOURCE_UNSUPPORTED` is its first, so no renumbering. Message: put the expression in a calc def and type the usage by it.
-- [ ] `diagnostics.py`: `ELABORATION_CALC_USAGE_RESULT_EXPRESSION`. Site row; `mutations.json` entry with the six cases.
-- [ ] `docs/architecture/modeling-assumptions.md:242` and `:723`: the result expression is refused, with the form that works.
+- [x] Refusal case `calc-usage-result__own_result_expression` (NEW).
+- [x] The five existing cases (`calc-usage-result__bare_result__other_expression_site`, `conditional-expression__conditional_resolved_branches__other_expression_site`, `conditional-expression__conditional_unresolved_branch__other_expression_site`, `indexed-reference__indexed_reference__other_expression_site`, `invocation-callable__unsupported_callable__other_expression_site`): add `witnesses`, re-capture (generated → refused); delete the `loss` block from `calc-usage-result__bare_result__other_expression_site.json`; drop `"calc-usage-bare-result-drop"` from `SPEC_FAMILIES` (`test_silent_loss_seams.py:24`).
+- [x] `src/sysml_codegen/elaboration/elaborate.py:1270` (`_build_calculation_nodes`): the refusal through `_diagnose`, before `_collect_bound_members`. The function already has `SI_REDEFINITION_INVALID::1`, `::2` and `SI_EDGE_DANGLING::1`; the new code `SI_EXPRESSION_SOURCE_UNSUPPORTED` is its first, so no renumbering. Message: put the expression in a calc def and type the usage by it.
+- [x] `diagnostics.py`: `ELABORATION_CALC_USAGE_RESULT_EXPRESSION`. Site row; `mutations.json` entry with the six cases.
+- [x] `docs/architecture/modeling-assumptions.md:242` and `:723`: the result expression is refused, with the form that works.
 
 ### Validation
 
 **Automated:**
-- [ ] Licensed default lane; the control case unchanged.
-- [ ] Whole corpus against Phase 0: earlier differences plus the five result-expression cases (generated → refused, `elaboration_calc_usage_result_expression`).
-- [ ] dc3 identical.
+- [x] Licensed default lane; the control case unchanged.
+- [x] Whole corpus against Phase 0: earlier differences plus the five result-expression cases (generated → refused, `elaboration_calc_usage_result_expression`).
+- [x] dc3 identical.
 
 **What We Know Works After This Phase:** the calc-usage route that loses `in v = x` through the `owned_members` view (B5) no longer builds.
 
@@ -664,6 +664,21 @@ Surfaced, not changed. Each needs a reader's decision only where noted.
 
 **Deviations:** the `single_value` case carries a calc so the model has something to generate; without one it refused for having nothing to generate.
 
+### Phase 5 notes (2026-10-28)
+
+**Completed:** a calc usage that owns its own result expression is refused with `SI_EXPRESSION_SOURCE_UNSUPPORTED` / `elaboration_calc_usage_result_expression`, before its bound members are read. RG1-3 is answered.
+
+**What changed:**
+- `elaborate.py`: `_build_calculation_nodes` calls `_refuse_own_result_expression` after the calc node and its output producers are recorded and before `_collect_bound_members`. It checks every declaration of the usage's redefinition family that reaches the scope (`applicable`) for a SysIDE `result_expression` whose `owner` is that declaration, diagnoses once per declaration, and skips the bound and unbound member collection for that node. The message names the usage and its definition and says to put the expression in a calc def and type the usage by it.
+- `diagnostics.py`: `ELABORATION_CALC_USAGE_RESULT_EXPRESSION`. `site_account.csv`: one row (499 sites). `mutations.json`: the site with the six cases. `modeling-assumptions.md`: the conditional passage (`:242`) and the result-expression section (`:712`, which the spec cited as `:723`) now state the refusal and the form that works.
+- Stored answers: the five `…__other_expression_site` cases now record `refused` with the new code, reason and witness; their seams are gone with the build, and `calc-usage-result__bare_result__other_expression_site` loses its `loss` block. `calc-usage-bare-result-drop` is dropped from `SPEC_FAMILIES`. New case `calc-usage-result__own_result_expression` (from `evidence/repro/result_expression/result_expression`).
+
+**Roots that changed (`evidence/corpus/phase5-vs-base.txt`):** the five result-expression cases, generated to refused with `elaboration_calc_usage_result_expression`, as predicted; the new case (refused). The control `calc-usage-result__no_bare_result__other_expression_site` still generates, byte-identical. No other root changed.
+
+**Exit checks:** licensed lane: 9 failed (the Phase 0 IDs), 9324 passed, 11 skipped. ruff: identical to the baseline. mypy: clean. `refusal_records.py compare`: 6 of 194 differ, the six cases (the five had no record while they generated); then `record` (200). dc3: byte-identical. fusion-tea: exits, generated packages and `check.txt` identical; no output names a new reason.
+
+**Deviations:** the refusal sits in a helper, `_refuse_own_result_expression`, called from `_build_calculation_nodes`, so its site ID names the helper; the plan placed it in `_build_calculation_nodes` itself. Nothing else in that function is renumbered either way.
+
 ---
 
-**Status**: In progress (Phases 0-4 done)
+**Status**: In progress (Phases 0-5 done)

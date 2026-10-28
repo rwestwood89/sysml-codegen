@@ -1600,6 +1600,7 @@ class _ExactElaborator:
             usages_by_slot[self._slots.slot_of(declaration_id_for(usage))].append(usage)
 
         selected: list[tuple[Any, ScopeId, list[Any]]] = []
+        refused_results: set[UUID] = set()
         for slot, alternatives in usages_by_slot.items():
             roots = [
                 usage
@@ -1717,8 +1718,48 @@ class _ExactElaborator:
                             location=producer_location,
                         )
                     bucket.append(record)
+            if self._refuse_own_result_expression(applicable, node, refused_results):
+                continue
             self._collect_bound_members(usage, definition, node)
             self._collect_unbound_calculation_formals(definition, node)
+
+    def _refuse_own_result_expression(
+        self, family: list[Any], node: CalcNode, refused: set[UUID]
+    ) -> bool:
+        """Refuse a calc usage that owns its own result expression (design D7).
+
+        ``calc m : Twice { in v = x; v * 3.0 }`` gives ``m`` a second result beside its
+        definition's ``return``, and SysIDE drops ``m``'s inputs from the member view the
+        bound-member loop reads, so building it would lose ``in v = x``. Checked on every
+        declaration of the usage's redefinition family that reaches this scope.
+        """
+        owning = [
+            declaration
+            for declaration in family
+            if (expression := getattr(declaration, "result_expression", None)) is not None
+            and (owner := getattr(expression, "owner", None)) is not None
+            and SysideAdapter.element_id(owner) == SysideAdapter.element_id(declaration)
+        ]
+        if not owning:
+            return False
+        declaration = min(owning, key=lambda item: declaration_id_for(item).to_wire())
+        if SysideAdapter.element_id(declaration) not in refused:
+            refused.add(SysideAdapter.element_id(declaration))
+            reference = str(getattr(declaration, "qualified_name", None) or node.display_path)
+            self._diagnose(
+                ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED,
+                node.node_id,
+                node.display_path,
+                None,
+                f"calc usage {reference} has its own result expression beside the result of "
+                f"its definition {node.calc_def_qualified_name}; the generator does not "
+                "build a calc usage with its own result expression. Put the expression in a "
+                "calc def and type the usage by it",
+                reference=reference,
+                location=self._source_location(declaration),
+                reason=SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION,
+            )
+        return True
 
     def _build_constraint_nodes(self) -> None:
         for usage in SysideAdapter.elements_of_type(

@@ -239,7 +239,7 @@ Exponentiation (`^`, `**`) also builds, in an attribute value and in a calc def'
 
 **NOT supported anywhere, a calc def included:**
 - Functions other than `NumericalFunctions::sum` (for example `RealFunctions::sqrt`): refused with `SI_EXPRESSION_SOURCE_UNSUPPORTED` ("only NumericalFunctions::sum is supported").
-- Conditionals (`if … ? … else …`): refused with `SI_EVIDENCE_INCOMPLETE` (`evidence_resolved_target_missing`) as an attribute value, a binding value, a constraint predicate and a calc def's result (cases `conditional-expression__conditional_resolved_branches__*`). The one place `check` accepts one is a calc usage's own result expression (`…__other_expression_site`), and there the generated package fails when run, because the usage's result expression is dropped (agentic-mbse probe at sysml-codegen `6190f996`, not rerun here).
+- Conditionals (`if … ? … else …`): refused with `SI_EVIDENCE_INCOMPLETE` (`evidence_resolved_target_missing`) as an attribute value, a binding value, a constraint predicate and a calc def's result (cases `conditional-expression__conditional_resolved_branches__*`). A calc usage's own result expression (`…__other_expression_site`) is refused as a whole, whatever the expression, with `SI_EXPRESSION_SOURCE_UNSUPPORTED` (`elaboration_calc_usage_result_expression`; § A calc usage with its own result expression).
 
 ---
 
@@ -709,7 +709,7 @@ A constraint whose predicate is well formed but not numerical (a Boolean attribu
 
 ### A calc usage with its own result expression
 
-A calc usage that ends its body with its own bare expression (`calc m : Twice { in v = x; v * 3.0 }`) generates, but the expression is ignored: the output is computed from the calc def's expression. In the case found, the usage's input binding `in v = x` is lost as well, so `v` becomes an unbound library-default entry point with a `null` default. Case `calc-usage-result__bare_result__other_expression_site`; control `calc-usage-result__no_bare_result__other_expression_site`. Whether it should be refused is RG1-3 in `c381fb00:.project/active/subset-profile-conformance/rg1-recommendations.md`. Until then, write the expression in the calc def, and use `default` there if a usage must override it.
+A calc usage that ends its body with its own bare expression (`calc m : Twice { in v = x; v * 3.0 }`) is refused with `SI_EXPRESSION_SOURCE_UNSUPPORTED` (`elaboration_calc_usage_result_expression`), on the usage or on any declaration it redefines. The generator builds only a definition's result, and SysIDE drops such a usage's inputs from the member view the generator reads, so building it lost `in v = x` and computed 2.0 where SysIDE gives 3.0. Put the expression in a calc def and type the usage by it; use `default` there if a usage must override it. This answers RG1-3. Cases `calc-usage-result__own_result_expression`, `calc-usage-result__bare_result__other_expression_site` and the four other `…__other_expression_site` cases; control `calc-usage-result__no_bare_result__other_expression_site`, which still builds.
 
 ### Calc def outputs that become manual stubs
 
