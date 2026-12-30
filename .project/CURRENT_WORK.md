@@ -1,5 +1,7 @@
 # Current Work
 
+> [Proposed corrections and cleanup list for review](reports/2026-12-30-lane6.md) · 2026-12-30. Existing statuses below are unchanged.
+
 **Updated:** 2026-10-26
 
 ## Active Work
