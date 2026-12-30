@@ -3,7 +3,7 @@
 **Date**: 2026-02-20
 **Based on**: `a082db22a120f5fa420312f96881a59b71166cd5:.project/research/20260220-163000_agentic-mbse-boundary-analysis.md`
 **Branch**: cost-pattern-refactor (1821 tests as of review)
-**Status**: Design — awaiting approval
+**Status**: Historical proposal. [ADR 0007](../adr/0007-agentic-mbse-owns-neutral-facts-codegen-owns-rendering.md) records the adopted boundary.
 **Refreshed**: 2026-07-06 against HEAD `a2cdc18` (branch `truth-debt-epic-plan`) — see the
 Refresh Verdict below. Strategy stands; inventory re-verified per section. Gated on TRUTH-DEBT
 Items 1/2/6. Test-count anchor "1821" is stale (≥1636 test *functions* on HEAD before

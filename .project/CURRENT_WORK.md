@@ -1,28 +1,30 @@
 # Current Work
 
-> [Proposed corrections and cleanup list for review](reports/2026-12-30-lane6.md) · 2026-12-30. Existing statuses below are unchanged.
+Updated 30 December 2026 against main `cc6ac4d0`.
 
-**Updated:** 2026-10-26
+## Integration work
 
-## Active Work
+- PR #23 (`6190f996`) shipped the read-only `sysml-codegen check`. It returns the generator’s answer without writing. Two commits remain on `subset-profile-screen`. Review `d7366431` (source map, corpus script and P-0008) with `53d3cb1b` (closure). Taking the latter alone would omit the supporting moves.
+- The [local audit](active/subset-profile-screen/audit.md) certified phases 0–9. The [plan](active/subset-profile-screen/plan.md) requests a Phase 10 audit. The later close cites agentic-mbse’s `20261022_retire-subset-profile` review. Its verdict was Needs Work. Phase 6 records subsequent fixes and zero differences across 123 package and 173 refusal comparisons. There is no separate Phase 10 certification here.
+- `silent-wrong-numbers` at `aaab825d` is separate from main. Its certification is recorded at `cf1db767`. The calc-input refusal and fusion-tea patch timing still need owner decisions.
 
-`named-subset-members` (backlogs `[NAMED-SUBSET-DOUBLE-COUNT]` and `[REDEFINITION-DROPS-COUNT]`, both now resolved; branch `named-subset-members`, stacked on `repeated-rollup-collision`): implemented 2026-10-26, all three phases of the plan in `.project/active/named-subset-members/design.md`; not yet audited. Named subsets fill their collection's count, a redefinition without a count inherits it, and five shapes are refused by name (limits filed as `[NAMED-MEMBER-FOREIGN-COLLECTION]` and `[NAMED-MEMBER-COLLECTION-VALUES]`). Follow-up in agentic-mbse: the guidance that warns against `sum()` over a collection with named members is now false (list in the design's Integration Strategy).
+## Merged rollup fixes
 
-`repeated-rollup-collision` (backlog `[REPEATED-ROLLUP-REGISTRY-COLLISION]`, branch `repeated-rollup-collision`): implemented 2026-10-26, all five phases of the plan in `.project/active/repeated-rollup-collision/design.md`; not yet audited. Copies of one formula or rollup class now share one registered class (one per distinct shape). Remaining limit filed as `[REPEATED-ROLLUP-SHAPE-ALIAS-LIMIT]`; `[SC11-IMPORT-REWRITE]` resolved. Follow-up in agentic-mbse: the wrong-way example `fails="REGISTRY_CLASS_NAME_COLLISION"` in `docs/patterns/adr002-calculations.md` § "Repeated sub-assemblies" now generates.
+- The [shared registry fix](completed/20261230_repeated-rollup-collision/audit.md) landed through #27 and #29. The sibling override repair is tracked separately. REPEATED-ROLLUP-SHAPE-ALIAS-LIMIT remains in the [backlog](backlog/BACKLOG.md).
+- The [named-member fix](completed/20261230_named-subset-members/audit.md) passed recheck at `7fd206f8` and merged in #28. Named members fill the collection count and redefinitions inherit omitted counts. NAMED-MEMBER-FOREIGN-COLLECTION and NAMED-MEMBER-COLLECTION-VALUES remain open. Companion guidance shipped in agentic-mbse #38.
 
-EXEC-SUBSET-CONTRACT Item 2b (`subset-profile-screen`, epic in agentic-mbse), live half: Phases 0-9 implemented and audited, Certify (2026-10-20, `.project/active/subset-profile-screen/audit.md`); Phase 10 done 2026-10-20 (no readiness rule), not yet audited. Branch `subset-profile-screen`. `sysml-codegen check` gives `generate`'s answer without writing (exit 0 builds, 1 refuses) and prints only the generator's answer. The subset screen step was removed by owner decision on 2026-10-21 (agentic-mbse item `retire-subset-profile`, which also retired agentic-mbse's copy of the generator rules), so backlog `[SUBSET-SCREEN-SNAPSHOT-CARRIAGE]` is retired as moot. The unbound String library default stays under RG-2. At close, update the agentic-mbse epic's Item 2b to match the split.
+## Coordinated merge and decisions (RG-3)
 
-The backlog holds separately scoped capabilities, diagnostics, model work, and assurance limits.
+The merge landed. PR #21 included `8396cb23`. [ADR 0018](adr/0018-occurrence-summary-shared-with-agentic.md) added a second reader, then [ADR 0019](adr/0019-no-second-occurrence-reader.md) retired it. The staged amendment to ADR 0012 and the companion ADR 0001 and P-0001 edits are obsolete. The shared profile’s ADR 0016 pin and case-placement draft remain historical. The installer’s own version pin still applies. See the [December review](reports/2026-12-30-lane6.md) for evidence.
 
 ## Shipped State and Historical Authority
 
-EXEC-SUBSET-CONTRACT Item 2a (`subset-profile-conformance`) closed 2026-10-20, certified (final-audit re-check 2026-10-19), then integrated with the merged epic Item 3 (agentic-mbse PR #32). It is not merged yet: branch `subset-conformance` here and in agentic-mbse, for a coordinated merge. It checked the shared subset contract (`subset-profile/v2`) against what the generator actually does. Since 2026-10-21 (`retire-subset-profile`) the contract is gone and what remains here is the generator half: 246 cases with stored generator answers (all 154 formerly packaged in agentic-mbse now in `tests/fixtures/refusal_cases/`), a per-site account of every refusal, and detector-disable mutations. A change to the generator's accept/refuse behaviour fails a test here. Spec, design, plan, audit, evidence and the owner-gate drafts are retained at `c381fb00eb8e51248f68701e00ac997ebf2cd413:.project/active/subset-profile-conformance/`. The agentic-mbse gate receipt names codegen `ceb6796e`; the close touches only `.project/` and `docs/`.
+EXEC-SUBSET-CONTRACT Item 2a (`subset-profile-conformance`) closed 2026-10-20, certified (final-audit re-check 2026-10-19), then integrated with the merged epic Item 3 (agentic-mbse PR #32). It merged in sysml-codegen #22 (`0c4b0281`) and agentic-mbse #33 (`e268357f`). Commit `a3429411` is the later documentation merge #25. It checked the shared subset contract (`subset-profile/v2`) against what the generator actually does. Since 2026-10-21 (`retire-subset-profile`) the contract is gone and what remains here is the generator half: 246 cases with stored generator answers (all 154 formerly packaged in agentic-mbse now in `tests/fixtures/refusal_cases/`), a per-site account of every refusal, and detector-disable mutations. A change to the generator's accept/refuse behaviour fails a test here. Spec, design, plan, audit, evidence and the owner-gate drafts are retained at `c381fb00eb8e51248f68701e00ac997ebf2cd413:.project/active/subset-profile-conformance/`. The agentic-mbse gate receipt names codegen `ceb6796e`; the close touches only `.project/` and `docs/`.
 
-Still with the owner, not decided at close:
+Two decisions remain with the owner.
 
 - **RG-1**: 12 candidate changes to what the generator accepts or refuses (`rg1-recommendations.md` in the retained folder). Backlog rows `[CALC-USAGE-BINDING-LOST-WITH-RESULT-EXPRESSION]`, `[CALC-DEF-KEYWORD-MEMBER-STUB]` and `[ITEM-OWNED-PART-REFUSED]` depend on it.
 - **RG-2**: the String metadata policy (`rg2-string-policy.md` in the retained folder).
-- **RG-3**: the coordinated merge, and filing the staged amendments to ADR 0001, ADR 0012, ADR 0016 and P-0001 and the fact-placement ADR draft (all in the retained folder). Check the owner's `adr-0012-occurrence-summary-amendment` branch first: at `8396cb23` it already adds ADR 0018, which amends ADR 0012 for the shared occurrence summary. Whether that covers the staged ADR 0012 amendment was not checked.
 
 The integration's L6 changes (verdict line naming `subset-profile/v2, subset-coverage/v2`, 70 follow-up sites) were superseded on 2026-10-21, when `retire-subset-profile` removed the subset profile from L6.
 

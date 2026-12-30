@@ -3,7 +3,7 @@
 The module writer, the stencil writer, the module template's own path, the duplicate-path
 preflight and the registry's import lines all name a module's file. They read it here, so
 every class file written is imported by the registry and every registry import names a
-written file (I5 in ``.project/active/repeated-rollup-collision/design.md``).
+written file (I5 in ``.project/completed/20261230_repeated-rollup-collision/design.md``).
 """
 
 from __future__ import annotations

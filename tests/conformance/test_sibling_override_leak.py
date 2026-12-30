@@ -5,7 +5,7 @@ a deeper chain, a new attribute, a constraint) also reached every other copy of 
 redefined part, anywhere in the model, unless that copy had its own value. The cause was
 ``OccurrenceIndex.occurrences_for_declaration`` (``elaboration/occurrence.py``) selecting by
 redefinition family rather than by each occurrence's effective declaration; design D9 of
-``.project/active/repeated-rollup-collision``. Native SysIDE gives the per-copy values these
+``.project/completed/20261230_repeated-rollup-collision``. Native SysIDE gives the per-copy values these
 tests expect (``evidence/leak-investigation/report.md`` there).
 
 Each case generates one fixture through the public route and reads the generated package:

@@ -1,6 +1,6 @@
 """Every pipeline module type is registered once, by a class whose inputs every entry feeds.
 
-Invariant I2 of ``.project/active/repeated-rollup-collision/design.md``, checked statically
+Invariant I2 of ``.project/completed/20261230_repeated-rollup-collision/design.md``, checked statically
 on generated packages, so it needs no ``simkit``:
 
 - each ``module_type`` named in ``pipelines/*.yaml`` appears exactly once in the registry's

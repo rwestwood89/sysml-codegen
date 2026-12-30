@@ -4,7 +4,7 @@ A formula or rollup module's type comes from the definition that owns it, so eve
 (``sub[0].capital_cost``, ``sub[1].capital_cost``) shares it and the registry registers it
 once. Projection settles the one case where copies cannot share: when they render
 different classes, each distinct shape takes the module type of its first copy's
-occurrence path (design D3, D5, D8 in ``.project/active/repeated-rollup-collision``).
+occurrence path (design D3, D5, D8 in ``.project/completed/20261230_repeated-rollup-collision``).
 
 The shape comparison (``class_signature``) and the formula refusal are license-free; the
 graph-level checks elaborate the ``tests/fixtures/repeated_rollup`` models and are licensed.

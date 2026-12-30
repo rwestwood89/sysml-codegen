@@ -2,7 +2,7 @@
 
 A named subset (``part server_1 :> servers;``) is one of the collection's members, so the
 generator builds the declared number of parts and ``sum(servers.power)`` adds the named
-members and the unnamed copies left over, each once (``.project/active/named-subset-members``).
+members and the unnamed copies left over, each once (``.project/completed/20261230_named-subset-members``).
 Before the fix the named member was built as an extra part and left out of the sum.
 
 Expected values are worked from the models: every ``power`` or ``cost`` is 10.0 unless a

@@ -1,7 +1,7 @@
 """Repeated computed sub-assemblies compute per-copy values in real TEAx.
 
 Copies of one formula or rollup class share that class, registered once, with one
-pipeline entry per copy (``.project/active/repeated-rollup-collision``). These cases run
+pipeline entry per copy (``.project/completed/20261230_repeated-rollup-collision``). These cases run
 the generated package through its own registry and check every copy's number, and that
 changing one copy's input moves only that copy and what sums it.
 
