@@ -4,7 +4,9 @@ Updated 31 December 2026.
 
 ## Integration work
 
-- Attached attribute writes are reconciled with their selected graph nodes. Six mutation tests cover overrides and lost payloads. The [coverage decision](research/20261231-calculation-coverage.md) describes the remaining port and package checks.
+- Effective calculation inputs are reconciled with the completed graph, including renamed formals, typed literals, producer occurrence and unbound defaults. The source and package boundaries still share readers. See [coverage limits](research/20261231-calculation-coverage.md).
+
+- Attached attribute writes are reconciled with their selected graph nodes. Six mutation tests cover overrides and lost payloads. The [coverage decision](research/20261231-calculation-coverage.md) documents the checks.
 
 - Dotted literal overrides of an alias now remove the pending alias. Tests cover a zero override, an unchanged sibling occurrence, a graph with both writers and the two equivalent forms in teax. The broader [writer inventory](research/20261231-calculation-coverage.md) remains open.
 
