@@ -834,13 +834,15 @@ class _ExactElaborator:
     def run(self) -> InstanceGraph:
         self._check_membership_lists()
         self._build_value_nodes()
-        self._apply_dotted_redefinitions()
+        dotted = self._apply_dotted_redefinitions()
         self._check_count_writers()
         self._build_calculation_nodes()
         self._build_constraint_nodes()
         self._resolve_aliases()
         self._resolve_computed_expressions()
         self._resolve_bindings()
+        if not self._graph.diagnostics:
+            self._audit_value_writers(dotted)
         self._finish_readiness()
         self._graph.validate()
         if self._strict and self._graph.diagnostics:
@@ -1428,8 +1430,8 @@ class _ExactElaborator:
         self._attrs[key] = node
         self._graph.attrs[node.node_id] = node
 
-    def _apply_dotted_redefinitions(self) -> None:
-        """Apply every dotted override (``:>> inner.x = ...``) to the value nodes it reaches.
+    def _apply_dotted_redefinitions(self) -> dict[NodeId, list[_DottedWriter]]:
+        """Apply dotted overrides and retain the original target sets for reconciliation.
 
         Every dotted writer of a target is collected before any is applied, so document
         order decides nothing (design D2).
@@ -1499,6 +1501,101 @@ class _ExactElaborator:
                             reaching[node.node_id].append(_DottedWriter(feature, scope, path))
         for node_id in sorted(reaching, key=lambda item: item.to_wire()):
             self._apply_dotted_writers(self._graph.attrs[node_id], reaching[node_id])
+        return reaching
+
+    def _audit_value_writers(self, dotted: dict[NodeId, list[_DottedWriter]]) -> None:
+        """Reconcile authored attribute writes against the completed occurrence graph.
+
+        Start at source declarations, not the node or selected-writer dictionaries.
+        In particular, the disappearance of a whole slot must still leave a check.
+        Resolve precedence once over all attached writes, including the targets
+        recorded before the dotted pass changed any node. Only the winner supplies
+        a value. Every other attached write is accounted for by that same winner.
+        """
+        candidates: dict[tuple[ScopeId, FeatureSlotId], list[Any]] = defaultdict(list)
+        for declaration, feature in self._elements.items():
+            if getattr(feature, "feature_value_expression", None) is None:
+                continue
+            try:
+                slot = self._slots.slot_of(declaration)
+            except KeyError:
+                continue
+            base = self._elements.get(slot.root_declaration)
+            if base is None or not SysideAdapter.is_instance(base, "AttributeUsage"):
+                continue
+            for scope in self._attachment(semantic_owner(feature))[0]:
+                candidates[scope, slot].append(feature)
+        for target in dotted:
+            if isinstance(target.declaration, FeatureSlotId):
+                candidates.setdefault((target.scope, target.declaration), [])
+
+        aliases = {pending.node.node_id: pending.site for pending in self._pending_aliases}
+        computed = {pending.consumer.node_id: pending.site for pending in self._pending_expressions}
+        for (scope, slot), features in candidates.items():
+            target = NodeId(NodeKind.ATTRIBUTE, scope, slot)
+            base = self._elements[slot.root_declaration]
+            if getattr(base, "feature_value_expression", None) is None:
+                features.append(base)
+            writers = [
+                slot_writer(feature, is_root=declaration_id_for(feature) == slot.root_declaration)
+                for feature in features
+            ]
+            overrides = [slot_writer(d.feature, is_root=False) for d in dotted.get(target, ())]
+            result = writer_precedence(writers, overrides, self._writer_scope(scope))
+            if len(result.winners) != 1:
+                self._unaccounted_value(scope, base, base, "no unique winner")
+            winner = result.winners[0].element
+            writer = self._value_writers.get((scope, slot))
+            if writer is None or SysideAdapter.element_id(writer) != SysideAdapter.element_id(
+                winner
+            ):
+                self._unaccounted_value(scope, base, winner, "wrong or missing writer")
+            raw = getattr(winner, "feature_value_expression", None)
+            expression = self._without_unit_annotation(raw)
+            literal: float | int | str | None = self._enumeration_literal(expression)
+            attr = self._graph.attrs.get(target)
+            calc_id = NodeId(NodeKind.CALCULATION, scope, slot)
+            calc = self._graph.calcs.get(calc_id)
+            if expression is None or literal is not None or is_literal_node(expression):
+                if literal is None and expression is not None:
+                    literal = extract_literal_value(expression)
+                if (
+                    attr is None
+                    or attr.is_alias
+                    or calc is not None
+                    or type(attr.value) is not type(literal)
+                    or attr.value != literal
+                ):
+                    self._unaccounted_value(scope, base, winner, "literal does not match")
+                continue
+            site = self._site_for_expression(SysideAdapter.element_id(winner), raw)
+            if site.role is ExpressionSiteRole.ALIAS:
+                if (
+                    attr is None
+                    or not attr.is_alias
+                    or attr.alias_target is None
+                    or calc is not None
+                    or aliases.get(target) != site
+                ):
+                    self._unaccounted_value(scope, base, winner, "missing alias or reference")
+            elif (
+                calc is None
+                or not calc.is_computed
+                or attr is not None
+                or computed.get(calc_id) != site
+                or calc.expression_ir is None
+                or calc.expression_ir != extract_expression_ir(expression)
+            ):
+                self._unaccounted_value(scope, base, winner, "computed expression does not match")
+
+    def _unaccounted_value(self, scope: ScopeId, base: Any, writer: Any, detail: str) -> None:
+        path = self._display_path(scope, str(getattr(base, "name", None) or "value"))
+        raise ElaborationInvariantError(
+            ElaborationCode.SI_INTERNAL_DEFECT,
+            f"unaccounted value at {path!r} from {self._writer_description(writer)} ({detail})",
+            reference=path,
+            location=self._source_location(writer),
+        )
 
     def _check_count_writers(self) -> None:
         """Refuse a count read from another writer than its bound attribute's value.
