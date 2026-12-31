@@ -158,3 +158,36 @@ def test_alias_of_a_dotted_expression_target_reads_the_dotted_value(tmp_path: Pa
     pipeline = (tmp_path / "pkg" / "pipelines" / "pipeline.yaml").read_text()
     assert "nest_alias__h__inner__x__x: RootModel[float] h__y.json" in pipeline
     assert "v: float nest_alias__h__inner__x__x.root" in pipeline
+
+
+@pytest.mark.parametrize("literal", ["5.0", "0.0"])
+def test_dotted_literal_replaces_default_alias_for_one_occurrence(
+    tmp_path: Path, literal: str
+) -> None:
+    template = NESTED.replace(
+        "attribute x : Real default 1.0;",
+        "attribute upstream : Real = 9.0; attribute x : Real default upstream;",
+    ).replace("part h : Host", "part control : Host; part h : Host")
+    inputs = _generate_nested(tmp_path, "replace_alias", literal, template)
+    assert inputs.get("replace_alias__h__inner__x") == float(literal), inputs
+    assert inputs.get("replace_alias__control__inner__upstream") == 9.0, inputs
+    assert "replace_alias__control__inner__x" not in inputs
+
+
+def test_literal_cannot_hide_behind_an_alias() -> None:
+    from sysml_codegen.elaboration.graph import GraphValidationError
+    from sysml_codegen.extraction.extractor import SysMLDataExtractor
+    from tests.conftest import FIXTURES_DIR
+    from tests.helpers.raw_elaboration import elaborate
+
+    extractor = SysMLDataExtractor([FIXTURES_DIR / "dotted_override" / "xnest_other"])
+    assert extractor.load_models()
+    graph = elaborate(extractor.model, extractor.extract_calculation_definitions())
+    alias = next(node for node in graph.attrs.values() if node.is_alias)
+    alias.value = 0.0
+    with pytest.raises(GraphValidationError) as error:
+        graph.validate()
+    assert any(
+        diagnostic.consumer == alias.node_id and "literal value and an alias" in diagnostic.detail
+        for diagnostic in error.value.diagnostics
+    )

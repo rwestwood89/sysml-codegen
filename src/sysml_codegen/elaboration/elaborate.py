@@ -1576,7 +1576,9 @@ class _ExactElaborator:
             return
         (applied,) = dotted
         expression = getattr(applied.feature, "feature_value_expression", None)
-        if is_literal_node(expression):
+        # Mutating an alias would leave its old reference queued for resolution.
+        # Rebuild those nodes via the same path as an expression override.
+        if is_literal_node(expression) and not node.is_alias:
             node.value = extract_literal_value(expression)
             node.value_site = ValueSite.OCCURRENCE_OVERRIDE
             self._value_writers[(node.scope, node.slot_id)] = applied.feature

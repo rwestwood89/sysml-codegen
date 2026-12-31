@@ -57,6 +57,8 @@ def _outputs(models: Path, root: Path) -> dict[str, float]:
         ("d_shadow_block", {"dsb__h__inner__x__x": 200.0, "dsb__h__t__r": 400.0}),
         # Controls that built before: literal dotted, deeper chains, a def-level dotted.
         ("nest_lit", {"nest_lit__h__t__r": 10.0}),
+        ("alias_dotted", {"alias_dotted__h__t__r": 10.0}),
+        ("alias_block", {"alias_block__h__t__r": 10.0}),
         ("xnest_deep2", {"M__o__mid__inner__d__r": 10.0}),
         ("xnest_indef", {"M__o__inner__d__r": 10.0}),
         ("nest_block", {"nest_block__h__inner__x__x": 16.0, "nest_block__h__t__r": 32.0}),

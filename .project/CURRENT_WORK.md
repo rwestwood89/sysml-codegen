@@ -4,6 +4,8 @@ Updated 31 December 2026.
 
 ## Integration work
 
+- Dotted literal overrides of an alias now remove the pending alias. Tests cover a zero override, an unchanged sibling occurrence, a graph with both writers and the two equivalent forms in teax. The broader [writer inventory](research/20261231-calculation-coverage.md) remains open.
+
 - Both arrayed sum spellings bind the exact two owners. A scalar ambiguity now names its candidates. A deep qualified calculation output lacking usage evidence still fails. The diagnostic recommends a dotted path, covered with two distinct producers in the execution suite.
 
 - [Calculation coverage](research/20261231-calculation-coverage.md) landed locally in 7c56a251. Different libraries can use the same calculation name. Missing String values fail generation and omitted descriptive Strings produce named warnings.

@@ -397,6 +397,16 @@ class InstanceGraph:
                 failures.append(
                     self._dangling(node_id, attr_node.display_path, "attribute key mismatch")
                 )
+            if attr_node.value is not None and (
+                attr_node.is_alias or attr_node.alias_target is not None
+            ):
+                failures.append(
+                    self._dangling(
+                        node_id,
+                        attr_node.display_path,
+                        "a literal value and an alias cannot both supply the same attribute",
+                    )
+                )
             if attr_node.alias_target is not None:
                 self._validate_edge(
                     attr_node.node_id,
