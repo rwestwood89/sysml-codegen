@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from sysml_codegen.elaboration import (
@@ -106,6 +108,61 @@ def test_package_consumer_uses_the_exact_package_producer() -> None:
         for calculation in graph.calcs.values()
         if calculation is not package_producer
     )
+
+
+def test_cross_part_output_uses_both_occurrence_and_calculation_identity(tmp_path: Path) -> None:
+    """Four producers share a result declaration. Each read names a different one."""
+    (tmp_path / "model.sysml").write_text("""
+        package CrossPart {
+            private import ScalarValues::*;
+            calc def Produce {
+                in attribute source : Real;
+                out attribute produced : Real = source + 1.0;
+            }
+            calc def Consume {
+                in attribute supplied : Real;
+                out attribute result : Real = supplied * 3.0;
+            }
+            part def Pair {
+                calc alpha : Produce { in source = 2.0; }
+                calc beta : Produce { in source = 5.0; }
+            }
+            part east : Pair;
+            part west { part inner_pair : Pair; }
+            part reader {
+                calc left_read : Consume { in supplied = east.beta.produced; }
+                calc right_read : Consume { in supplied = west.inner_pair.alpha.produced; }
+            }
+        }
+    """)
+    graph = elaborate_model_paths([tmp_path])
+    for consumer, producer in (
+        ("left_read", "east__beta"),
+        ("right_read", "west__inner_pair__alpha"),
+    ):
+        target = _sole_input_target(graph, f"CrossPart__reader__{consumer}")
+        expected = graph.calc_by_display_path(f"CrossPart__{producer}")
+        assert target in expected.outputs.values()
+
+
+def test_explicit_calculation_does_not_select_one_of_two_part_occurrences(tmp_path: Path) -> None:
+    (tmp_path / "model.sysml").write_text("""
+        package RepeatedPart {
+            private import ScalarValues::*;
+            calc def Twice { in x : Real; return r : Real = x * 2.0; }
+            part def Pair {
+                calc alpha : Twice { in x = 2.0; }
+                calc beta : Twice { in x = 5.0; }
+            }
+            part pairs : Pair[2];
+            part reader { calc read_result : Twice { in x = pairs.alpha.r; } }
+        }
+    """)
+    with pytest.raises(ElaborationDiagnosticError) as caught:
+        elaborate_model_paths([tmp_path])
+    [diagnostic] = caught.value.diagnostics
+    assert diagnostic.code is ElaborationCode.SI_OCCURRENCE_AMBIGUOUS
+    assert diagnostic.reference == "pairs.alpha.r"
 
 
 def test_consumer_result_ports_are_not_mistaken_for_producer_results() -> None:

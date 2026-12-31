@@ -69,7 +69,12 @@ The resolution mechanism is one semantic-owner walk followed by exact indexes. F
 sources, `ContainmentAddress` records the closed owner and containment steps and `OccurrenceIndex`
 instantiates that address only inside the consumer domain. For calculation results, the
 calculation-output producer index records the usage declaration, exact scope, calculation node,
-and result port. Neither path retries a nearest, descendant, root, or globally sole candidate.
+and result port. For a dotted reference such as `east.beta.produced`, the part prefix
+selects the occurrence of `east`. The parser's declaration ID for the calculation usage
+`beta` selects its result even when another usage in that part shares the same output
+declaration. A scalar read still requires exactly one occurrence and one producer.
+This applies the rule in `.project/adr/0004-derive-occurrences-from-exact-evidence-or-refuse.md`.
+Neither path retries a nearest, descendant, root, or globally sole candidate.
 `tests/conformance/test_occurrence_domain_derivation.py` and
 `tests/conformance/test_occurrence_calc_domain_derivation.py` are the real-model matrices.
 

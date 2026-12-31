@@ -3076,10 +3076,16 @@ class _ExactElaborator:
             and SysideAdapter.is_instance(element, "PartUsage")
         ]
         if part_segments:
+            # In part.calc.result the part prefix selects the occurrence, and the
+            # calculation usage selects one of its producers of the shared result.
+            # Only a complete part prefix followed by that usage proves both.
+            if usage_filter is None and len(reference.segment_ids) == len(part_segments) + 2:
+                usage_id = reference.segment_ids[-2]
+                usage = self._elements.get(usage_id)
+                if usage is not None and SysideAdapter.is_instance(usage, "CalculationUsage"):
+                    usage_filter = usage_id
             try:
-                prefix_address, written_from = self._reference_address(
-                    reference, part_segments[-1]
-                )
+                prefix_address, written_from = self._reference_address(reference, part_segments[-1])
                 part_prefix_scopes = self._occurrences.resolve_address(
                     prefix_address,
                     self._domain_for_address(
