@@ -810,3 +810,13 @@ Rule 7 is preserve-by-default. `archive` here means keep the file and its findin
 | L-271 | `docs/architecture/reference/27-snapshot-generation.md` | retain | plan rules 8 and Gate 4D | — | Measured at rebuild HEAD: byte-identical to the Item 6 base, so Gate 4D's restore step is already satisfied and there is nothing to restore. What remains is the rewrite: one coherent subject per commit, after 4B settles the architecture. |
 | L-272 | `docs/architecture/reference/30-diagnostic-severity.md` | retain | plan rules 8 and Gate 4D | — | Measured at rebuild HEAD: byte-identical to the Item 6 base, so Gate 4D's restore step is already satisfied and there is nothing to restore. What remains is the rewrite: one coherent subject per commit, after 4B settles the architecture. |
 | L-273 | `docs/architecture/verification-matrix.md` | retain | plan rules 8 and Gate 4D | — | Measured at rebuild HEAD: byte-identical to the Item 6 base, so Gate 4D's restore step is already satisfied and there is nothing to restore. What remains is the rewrite: one coherent subject per commit, after 4B settles the architecture. |
+
+## Reproducing the Git checks in a fresh clone
+
+The deletion ledger also compares the historical candidate at `07531e64ed912d6046afce47ef0d958605e6ca08`. A normal checkout can lack this object even with the full main history. Fetch it into a local verification ref. Leave the candidate out of the integration history.
+
+```sh
+git fetch --no-tags fork 07531e64ed912d6046afce47ef0d958605e6ca08:refs/verification/ledger-4a-candidate
+```
+
+Here `fork` points at rwestwood89/sysml-codegen. The December 31 replay passed all 60 ledger checks after this fetch.

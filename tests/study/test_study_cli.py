@@ -85,7 +85,12 @@ def test_a_missing_or_unknown_tool_is_a_usage_error(
 ) -> None:
     done = _cli(*argv, cwd=repo_root)
     assert done.returncode == 2
-    assert message in done.stderr
+    # argparse quotes each choice in newer Python maintenance releases.
+    assert message in done.stderr or (
+        argv == ("bogus",)
+        and message.replace(", ".join(STUDY_TOOLS), ", ".join(map(repr, STUDY_TOOLS)))
+        in done.stderr
+    )
 
 
 def test_a_tool_usage_error_keeps_exit_2(repo_root: Path) -> None:
