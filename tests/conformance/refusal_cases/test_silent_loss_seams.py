@@ -19,11 +19,12 @@ from tests.helpers.refusal_cases.cases import StoredAnswer
 #: The families design § D names, by the ``family`` id their cases use, less the ones since
 #: closed. ``g1-redefinition-drops-bounds`` closed with named-subset-members (2026-10-26): a
 #: redefinition that states no multiplicity now inherits it, with its ordering.
+#: ``g2-usage-override-of-referenced-bound`` closed with silent-wrong-numbers (2026-10-28): a
+#: usage's override of a count's bound attribute is now read. ``calc-usage-bare-result-drop``
+#: closed with silent-wrong-numbers too: a calc usage with its own result expression is refused.
 SPEC_FAMILIES = {
     "es-010-string",
-    "calc-usage-bare-result-drop",
     "es-007-non-numerical",
-    "g2-usage-override-of-referenced-bound",
     "calc-def-output-stub",
 }
 STUB_FAMILY = "calc-def-output-stub"

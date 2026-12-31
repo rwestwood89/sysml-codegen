@@ -1,0 +1,127 @@
+## dc3: 0 hits
+## fusion-tea: 125 hits
+    calc-input-implied-rename aries_integrated_plant::heat_exchangers::evaluate: pbli_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::divertor_available_in
+    calc-input-implied-rename aries_integrated_plant::heat_exchangers::evaluate: divertor_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::pbli_available_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_primary_pump_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::fusion_power_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_other_electric_demand_in -> integrated_heat_electricity::'Integrated Plant Ledger'::producer_mode_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_control_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::nuclear_gain_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_cryo_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::auxiliary_heat_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_dissipated_auxiliary_in -> integrated_heat_electricity::'Integrated Plant Ledger'::he_available_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_pump_loss_in -> integrated_heat_electricity::'Integrated Plant Ledger'::pbli_available_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_net_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::divertor_available_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_auxiliary_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::he_deposition_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_fuel_variable_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::pbli_deposition_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_fuel_base_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::divertor_deposition_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_fuel_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::he_friction_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_heating_loss_in -> integrated_heat_electricity::'Integrated Plant Ledger'::pbli_friction_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_heating_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::divertor_friction_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_motor_loss_in -> integrated_heat_electricity::'Integrated Plant Ledger'::other_heat_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_generator_loss_in -> integrated_heat_electricity::'Integrated Plant Ledger'::source_residual_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_shaft_import_in -> integrated_heat_electricity::'Integrated Plant Ledger'::accepted_heat_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_gross_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::unmet_heat_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_net_shaft_in -> integrated_heat_electricity::'Integrated Plant Ledger'::turbine_work_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: electric_compressor_demand_in -> integrated_heat_electricity::'Integrated Plant Ledger'::compressor_1_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: reference_fusion_in -> integrated_heat_electricity::'Integrated Plant Ledger'::compressor_2_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: reference_gross_in -> integrated_heat_electricity::'Integrated Plant Ledger'::compressor_3_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: reference_net_in -> integrated_heat_electricity::'Integrated Plant Ledger'::intercooler_1_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: reference_turbine_temperature_in -> integrated_heat_electricity::'Integrated Plant Ledger'::intercooler_2_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: reference_heater_temperature_in -> integrated_heat_electricity::'Integrated Plant Ledger'::precooler_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: reference_blanket_deposition_in -> integrated_heat_electricity::'Integrated Plant Ledger'::pump_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: fusion_power_in -> integrated_heat_electricity::'Integrated Plant Ledger'::pump_recovered_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: producer_mode_in -> integrated_heat_electricity::'Integrated Plant Ledger'::turbine_temperature_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: nuclear_gain_in -> integrated_heat_electricity::'Integrated Plant Ledger'::turbine_exhaust_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: auxiliary_heat_in -> integrated_heat_electricity::'Integrated Plant Ledger'::expansion_factor_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: other_heat_in -> integrated_heat_electricity::'Integrated Plant Ledger'::heater_inlet_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: source_residual_in -> integrated_heat_electricity::'Integrated Plant Ledger'::recuperator_cold_out_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: accepted_heat_in -> integrated_heat_electricity::'Integrated Plant Ledger'::closure_residual_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: unmet_heat_in -> integrated_heat_electricity::'Integrated Plant Ledger'::reference_fusion_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: turbine_work_in -> integrated_heat_electricity::'Integrated Plant Ledger'::reference_gross_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: precooler_in -> integrated_heat_electricity::'Integrated Plant Ledger'::reference_net_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: pump_electric_in -> integrated_heat_electricity::'Integrated Plant Ledger'::reference_turbine_temperature_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: pump_recovered_in -> integrated_heat_electricity::'Integrated Plant Ledger'::reference_heater_temperature_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: turbine_temperature_in -> integrated_heat_electricity::'Integrated Plant Ledger'::reference_blanket_deposition_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: turbine_exhaust_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_compressor_demand_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: expansion_factor_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_net_shaft_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: heater_inlet_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_gross_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: recuperator_cold_out_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_shaft_import_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: closure_residual_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_generator_loss_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: he_available_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_motor_loss_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: he_deposition_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_heating_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: he_friction_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_heating_loss_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: pbli_available_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_fuel_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: pbli_deposition_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_fuel_base_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: pbli_friction_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_fuel_variable_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: divertor_available_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_auxiliary_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: divertor_deposition_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_net_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: divertor_friction_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_pump_loss_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: compressor_1_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_dissipated_auxiliary_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: compressor_2_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_cryo_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: compressor_3_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_control_electric_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: intercooler_1_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_other_electric_demand_in
+    calc-input-implied-rename aries_integrated_plant::plant_ledger::evaluate: intercooler_2_in -> integrated_heat_electricity::'Integrated Plant Ledger'::electric_primary_pump_electric_in
+    calc-input-implied-rename aries_constituent_inventory::full::recipe: unquantified_fraction_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::fraction_1_in
+    calc-input-implied-rename aries_constituent_inventory::full::recipe: fraction_1_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::fraction_2_in
+    calc-input-implied-rename aries_constituent_inventory::full::recipe: mass_1_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::fraction_3_in
+    calc-input-implied-rename aries_constituent_inventory::full::recipe: price_1_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::unquantified_fraction_in
+    calc-input-implied-rename aries_constituent_inventory::full::recipe: fraction_2_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::mass_1_in
+    calc-input-implied-rename aries_constituent_inventory::full::recipe: price_2_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::mass_3_in
+    calc-input-implied-rename aries_constituent_inventory::full::recipe: fraction_3_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::price_1_in
+    calc-input-implied-rename aries_constituent_inventory::full::recipe: mass_3_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::price_2_in
+    calc-input-implied-rename aries_constituent_inventory::behind_divertor::recipe: unquantified_fraction_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::fraction_1_in
+    calc-input-implied-rename aries_constituent_inventory::behind_divertor::recipe: fraction_1_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::fraction_2_in
+    calc-input-implied-rename aries_constituent_inventory::behind_divertor::recipe: mass_1_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::fraction_3_in
+    calc-input-implied-rename aries_constituent_inventory::behind_divertor::recipe: price_1_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::unquantified_fraction_in
+    calc-input-implied-rename aries_constituent_inventory::behind_divertor::recipe: fraction_2_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::mass_1_in
+    calc-input-implied-rename aries_constituent_inventory::behind_divertor::recipe: price_2_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::mass_3_in
+    calc-input-implied-rename aries_constituent_inventory::behind_divertor::recipe: fraction_3_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::price_1_in
+    calc-input-implied-rename aries_constituent_inventory::behind_divertor::recipe: mass_3_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::price_2_in
+    calc-input-implied-rename aries_constituent_inventory::tapered::recipe: unquantified_fraction_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::fraction_1_in
+    calc-input-implied-rename aries_constituent_inventory::tapered::recipe: fraction_1_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::fraction_2_in
+    calc-input-implied-rename aries_constituent_inventory::tapered::recipe: mass_1_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::fraction_3_in
+    calc-input-implied-rename aries_constituent_inventory::tapered::recipe: price_1_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::unquantified_fraction_in
+    calc-input-implied-rename aries_constituent_inventory::tapered::recipe: fraction_2_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::mass_1_in
+    calc-input-implied-rename aries_constituent_inventory::tapered::recipe: price_2_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::mass_3_in
+    calc-input-implied-rename aries_constituent_inventory::tapered::recipe: fraction_3_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::price_1_in
+    calc-input-implied-rename aries_constituent_inventory::tapered::recipe: mass_3_in -> sector_constituent_inventory::'Three Constituent Recipe Summary'::price_2_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: coverage_1_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::volume_1_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: coverage_2_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::volume_2_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: coverage_3_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::volume_3_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: volume_1_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::coverage_1_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: mass_1_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::coverage_2_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: price_1_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::coverage_3_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: unquantified_volume_1_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::mass_1_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: volume_2_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::mass_2_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: mass_2_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::mass_3_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: price_2_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::price_1_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: unquantified_volume_2_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::price_2_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: volume_3_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::price_3_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: mass_3_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::unquantified_volume_1_in
+    calc-input-implied-rename aries_constituent_inventory::reference_blanket_subset::totals: price_3_in -> sector_constituent_inventory::'Three Sector Inventory Sum'::unquantified_volume_2_in
+    calc-input-implied-rename combinations_loop_brayton::loop_brayton::heat_exchangers::evaluate: pbli_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::divertor_available_in
+    calc-input-implied-rename combinations_loop_brayton::loop_brayton::heat_exchangers::evaluate: divertor_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::pbli_available_in
+    calc-input-implied-rename combinations_plasma_chain::plasma_chain::heat_exchangers::evaluate: pbli_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::divertor_available_in
+    calc-input-implied-rename combinations_plasma_chain::plasma_chain::heat_exchangers::evaluate: divertor_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::pbli_available_in
+    calc-input-implied-rename component_alternatives::plant::heat_exchangers::evaluate: pbli_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::divertor_available_in
+    calc-input-implied-rename component_alternatives::plant::heat_exchangers::evaluate: divertor_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::pbli_available_in
+    calc-input-implied-rename costed_loop_brayton::plant::heat_exchangers::evaluate: pbli_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::divertor_available_in
+    calc-input-implied-rename costed_loop_brayton::plant::heat_exchangers::evaluate: divertor_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::pbli_available_in
+    calc-input-implied-rename mfe_plant::'MFE Power Plant'::supplementary: delivered_shipping_exclusion_in -> mfe_account_costs::'Supplementary Cost'::startup_net_class_in
+    calc-input-implied-rename mfe_plant::'MFE Power Plant'::supplementary: facility_exclusion_in -> mfe_account_costs::'Supplementary Cost'::decom_net_class_in
+    calc-input-implied-rename mfe_plant::'MFE Power Plant'::supplementary: fuel_installation_exclusion_in -> mfe_account_costs::'Supplementary Cost'::n_mod_in
+    calc-input-implied-rename mfe_plant::'MFE Power Plant'::supplementary: startup_net_class_in -> mfe_account_costs::'Supplementary Cost'::delivered_shipping_exclusion_in
+    calc-input-implied-rename mfe_plant::'MFE Power Plant'::supplementary: decom_net_class_in -> mfe_account_costs::'Supplementary Cost'::facility_exclusion_in
+    calc-input-implied-rename mfe_plant::'MFE Power Plant'::supplementary: n_mod_in -> mfe_account_costs::'Supplementary Cost'::fuel_installation_exclusion_in
+    calc-input-implied-rename whole_plant_conversion::plant::heat_exchangers::evaluate: pbli_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::divertor_available_in
+    calc-input-implied-rename whole_plant_conversion::plant::heat_exchangers::evaluate: divertor_available_in -> integrated_heat_electricity::'Network Heat Driven Closure'::pbli_available_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: target_capture_fraction_in -> mfe_divertor_heat::'Divertor Heat Ledger'::p_alpha_heat_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: p_alpha_heat_in -> mfe_divertor_heat::'Divertor Heat Ledger'::p_coupled_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: p_coupled_in -> mfe_divertor_heat::'Divertor Heat Ledger'::p_aux_required_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: p_aux_required_in -> mfe_divertor_heat::'Divertor Heat Ledger'::p_installed_coupled_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: p_installed_coupled_in -> mfe_divertor_heat::'Divertor Heat Ledger'::p_rad_core_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: p_rad_core_in -> mfe_divertor_heat::'Divertor Heat Ledger'::f_rad_total_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: f_rad_total_in -> mfe_divertor_heat::'Divertor Heat Ledger'::q_target_ref_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: q_target_ref_in -> mfe_divertor_heat::'Divertor Heat Ledger'::p_nonrad_ref_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: p_nonrad_ref_in -> mfe_divertor_heat::'Divertor Heat Ledger'::q_target_limit_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: q_target_limit_in -> mfe_divertor_heat::'Divertor Heat Ledger'::R_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: R_in -> mfe_divertor_heat::'Divertor Heat Ledger'::R_ref_in
+    calc-input-implied-rename mfe_power_core::Divertor::divheat: R_ref_in -> mfe_divertor_heat::'Divertor Heat Ledger'::target_capture_fraction_in

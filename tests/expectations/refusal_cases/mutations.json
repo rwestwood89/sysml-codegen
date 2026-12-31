@@ -59,6 +59,9 @@
       "indexed-reference__indexed_reference__calc_definition_feature_value",
       "indexed-reference__indexed_reference__constraint_predicate"
     ],
+    "sysml_codegen/elaboration/occurrence.py::_modeled_integer_bound::coded-fixed::SI_REDEFINITION_INVALID::2": [
+      "count-writers__two_dotted_writers"
+    ],
     "sysml_codegen/elaboration/occurrence.py::_multiplicity_indices::coded::SI_MULTIPLICITY_UNRESOLVED::1": [
       "part-multiplicity__unresolved_bound__expanded_part_usage",
       "part-multiplicity__unresolved_bound__expanded_part_usage__referenced",
@@ -198,11 +201,52 @@
     "sysml_codegen/cli/prepare.py::_preflight_registry_class_names::unrecognized::residual_class_name_collision_error::1": [
       "output-naming__registry_class_collision"
     ],
-    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_deep_literal_redefinitions::coded::OVERRIDE_TARGET_MISSING::1": [
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_redefinitions::coded::OVERRIDE_TARGET_MISSING::1": [
       "deep-override__reference_part_target"
     ],
-    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_deep_literal_redefinitions::coded::OVERRIDE_TARGET_MISSING::2": [
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_redefinitions::coded::OVERRIDE_TARGET_MISSING::2": [
       "deep-override__computed_target"
+    ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_writers::coded::SI_REDEFINITION_INVALID::1": [
+      "deep-override__block_under_outer_dotted",
+      "deep-override__dotted_under_outer_block",
+      "deep-override__two_dotted_writers__def_and_usage",
+      "deep-override__two_dotted_writers__nested",
+      "deep-override__two_dotted_writers__reordered"
+    ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refuse_membership_list::coded::SI_MULTIPLICITY_UNSUPPORTED::1": [
+      "membership-list__alias_in_def_to_other_parents_members",
+      "membership-list__alias_to_other_parents_members",
+      "membership-list__disagrees_with_subsets",
+      "membership-list__dotted",
+      "membership-list__import_of_other_parents_members",
+      "membership-list__list_only__part_usage",
+      "membership-list__names_other_parents_members",
+      "membership-list__package_level",
+      "membership-list__repeated_referent",
+      "membership-list__shorter_than_count",
+      "membership-list__single_value"
+    ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refuse_own_result_expression::coded::SI_EXPRESSION_SOURCE_UNSUPPORTED::1": [
+      "calc-usage-result__bare_result__other_expression_site",
+      "calc-usage-result__own_result_expression",
+      "conditional-expression__conditional_resolved_branches__other_expression_site",
+      "conditional-expression__conditional_unresolved_branch__other_expression_site",
+      "indexed-reference__indexed_reference__other_expression_site",
+      "invocation-callable__unsupported_callable__other_expression_site"
+    ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::1": [
+      "calc-input-formal__past_last_formal",
+      "calc-usage-binding__undeclared_input"
+    ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::2": [
+      "calc-input-formal__name_not_formal__mixed",
+      "calc-input-formal__repeated_formal"
+    ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::3": [
+      "calc-input-formal__name_not_formal__fewer",
+      "calc-input-formal__name_not_formal__renamed",
+      "calc-input-formal__name_not_formal__reversed"
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._build_calculation_nodes::coded::SI_EDGE_DANGLING::1": [
       "calc-usage-typing__library_calc_def"
@@ -214,7 +258,7 @@
       "constraint-typing__inherited_by_subsetting"
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._effective_formal_for_member::coded::SI_EDGE_DANGLING::1": [
-      "calc-usage-binding__undeclared_input"
+      "constraint-binding__undeclared_input"
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._feature_python_type::coded::SI_EDGE_DANGLING::2": [
       "feature-type__subsetting_without_typing"

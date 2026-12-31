@@ -1,0 +1,34 @@
+{
+  "artifact_root": "/tmp/claude-1000/swn-lane-72042ecf/artifacts",
+  "python": {
+    "executable": "/tmp/claude-1000/swn-lane-72042ecf/venv/bin/python",
+    "version": "3.12.3"
+  },
+  "roots": {
+    "agentic_install": {
+      "artifact_path": "/tmp/claude-1000/swn-lane-72042ecf/artifacts/agentic_mbse-0.1.3-py3-none-any.whl",
+      "commit": "b719f14dd33b08732e34dc2881a9de8d969031e7",
+      "path": "/tmp/claude-1000/swn-lane-72042ecf/venv/lib/python3.12/site-packages",
+      "wheel_sha256": "c4b846533f0b69ce26b017f76f1ee829445615085108dd7f5a977c88fafbf81e"
+    },
+    "codegen_source": {
+      "archive_sha256": "fa48d85fcb257e012417d140efbcbdd82d4196279bb4991a5c83f08bfefdcdd4",
+      "artifact_path": "/tmp/claude-1000/swn-lane-72042ecf/artifacts/codegen-72042ecf.tar",
+      "commit": "72042ecff5530080b242a3fe5e772da3bf6af137",
+      "path": "/tmp/claude-1000/swn-lane-72042ecf/codegen/src"
+    },
+    "teax_simkit": {
+      "archive_sha256": "c566cf44569c95577125fcbdaf6089a3875856e622e2f1a0d10515c1603d8cbf",
+      "artifact_path": "/tmp/claude-1000/swn-lane-72042ecf/artifacts/teax-8d877460.tar",
+      "commit": "8d877460ac4f6f264561d916e40c1708adb13397",
+      "path": "/tmp/claude-1000/swn-lane-72042ecf/teax-clone/packages/teax-simkit"
+    },
+    "teax_source": {
+      "archive_sha256": "c566cf44569c95577125fcbdaf6089a3875856e622e2f1a0d10515c1603d8cbf",
+      "artifact_path": "/tmp/claude-1000/swn-lane-72042ecf/artifacts/teax-8d877460.tar",
+      "commit": "8d877460ac4f6f264561d916e40c1708adb13397",
+      "path": "/tmp/claude-1000/swn-lane-72042ecf/teax-clone"
+    }
+  },
+  "schema_version": "stop-parser-execution-provenance/v1"
+}

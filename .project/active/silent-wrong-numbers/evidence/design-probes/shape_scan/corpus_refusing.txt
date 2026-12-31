@@ -1,0 +1,308 @@
+## anonymous_return: 0 hits
+## constraint_binding_unit_annotation: 0 hits
+## constraint_blocked_chain_multi: 0 hits
+## constraint_blocked_owner: 0 hits
+## constraint_blocked_profile: 0 hits
+## constraint_coverage_eligible_inapplicable: 0 hits
+## constraint_domain_calc_def_owner: 0 hits
+## constraint_domain_inapplicable_late_marker: 0 hits
+## constraint_domain_inapplicable_malformed: 0 hits
+## constraint_domain_inapplicable_plain_form: 0 hits
+## constraint_domain_inapplicable_unattachable: 0 hits
+## constraint_inline: 0 hits
+## constraint_malformed_mixed: 0 hits
+## constraint_name_collision_probe: 0 hits
+## constraint_non_numerical: 0 hits
+## constraint_occurrence_demand/anonymous: 0 hits
+## constraint_occurrence_demand/constraint_only: 1 hits
+    dotted owner=DemandConstraintOnly::plant chain=source.value literal=True value=LiteralRational
+## constraint_occurrence_demand/cycle: 0 hits
+## constraint_occurrence_demand/cycle_indirect: 0 hits
+## constraint_occurrence_demand/order: 3 hits
+    dotted owner=DemandOrder::plant chain=source.a_collision literal=True value=LiteralRational
+    dotted owner=DemandOrder::plant chain=source.b_nonliteral literal=True value=LiteralRational
+    dotted owner=DemandOrder::plant chain=source.c_clean literal=True value=LiteralRational
+## constraint_occurrence_demand/overrides: 0 hits
+## constraint_occurrence_demand/shared: 1 hits
+    dotted owner=DemandShared::plant chain=source.value literal=True value=LiteralRational
+## def_qual_one_occ_above: 0 hits
+## def_qual_sibling_scope: 0 hits
+## def_qual_two_occ_above: 0 hits
+## elab_constraint_formal_identity: 0 hits
+## elab_fail_closed_probe: 0 hits
+## elab_finite_expression_multiplicity: 0 hits
+## elab_identity_collision_probe: 0 hits
+## elab_namespace_distinguishability_probe: 0 hits
+## elab_payload_identity: 0 hits
+## elab_unresolved_multiplicity: 0 hits
+## feature_typing_integrity: 0 hits
+## indexed_bare_chain_operator: 0 hits
+## indexed_bare_chain_plural: 0 hits
+## indexed_bare_chain_singular: 0 hits
+## indexed_expression_source: 0 hits
+## instance_index_probe: 0 hits
+## item4_require: 0 hits
+## multiplicity_writer_authority: 0 hits
+## non_finite_literal: 0 hits
+## occurrence_calc_domain_derivation: 0 hits
+## occurrence_domain_derivation: 0 hits
+## occurrence_multiplicity_incomparable: 2 hits
+    bound-redef AttributeUsage OccurrenceMultiplicityIncomparable::Left::count redefines OccurrenceMultiplicityIncomparable::Root::count owner=PartDefinition
+    bound-redef AttributeUsage OccurrenceMultiplicityIncomparable::Right::count redefines OccurrenceMultiplicityIncomparable::Root::count owner=PartDefinition
+## predicate_unit_annotation_incompatible: 0 hits
+## repeated_rollup/divnamed: 0 hits
+## repeated_rollup/specialized: 0 hits
+## sibling_formal_cycle: 0 hits
+## source_identity_absent_referent: LOAD FAILED ModelError
+## source_identity_binding_forms: LOAD FAILED ModelError
+## source_identity_indexed_source: 0 hits
+## source_identity_occurrence_ambiguity: 0 hits
+## occurrence_seed/es001_refused_calc_def_assert: 0 hits
+## occurrence_seed/es001_refused_calc_usage_assert: 0 hits
+## occurrence_seed/es003_refused_ordered_nonunique: 0 hits
+## occurrence_seed/es004_refused_range_parts: 0 hits
+## occurrence_seed/es004_refused_unbounded_parts: 0 hits
+## occurrence_seed/es005_refused_product: 0 hits
+## occurrence_seed/es005_refused_size: 0 hits
+## occurrence_seed/es006_refused_conditional: 0 hits
+## occurrence_seed/es007_refused_boolean_mixed: 0 hits
+## occurrence_seed/es010_refused_string_calc_input: 0 hits
+## occurrence_seed/f1_abort_incomparable_typings: 0 hits
+## occurrence_seed/f1_abort_recursive_containment: 0 hits
+## occurrence_seed/f1_abort_specialization_cycle: 0 hits
+## occurrence_seed/f1_calc_redefined_everywhere: 0 hits
+## occurrence_seed/f1_effective_declaration_slot: 0 hits
+## occurrence_seed/f1_inherited_multiplicity_redef: 0 hits
+## occurrence_seed/f1_inherited_ordered_redef: 0 hits
+## occurrence_seed/f1_invalid_redefinition_family: LOAD FAILED ModelError
+## occurrence_seed/f1_multiplicity_only_on_redef: 0 hits
+## occurrence_seed/f1_referenced_bounds: 2 hits
+    bound-redef AttributeUsage f1d::BigSite::n redefines f1d::Site::n owner=PartDefinition
+    bound-redef AttributeUsage f1d::tuned::n redefines f1d::Site::n owner=PartUsage
+## occurrence_seed/f1_zero_and_bad_multiplicities: 0 hits
+## occurrence_seed/unmapped_expression_calc_arg: 0 hits
+## two_same_leaf_producers: LOAD FAILED ModelError
+## u2_usage_qual_two_owner_occ: 0 hits
+## u3_usage_qual_multi_occ: 0 hits
+## u3b_usage_qual_single_occ: 0 hits
+## usage_owner_bare_alias_arrayed: 0 hits
+## usage_owner_calc_usage_leaf: 0 hits
+## zero_output_calc: 0 hits
+## agg_localterm_probe: 0 hits
+## alias_agg_probe: 1 hits
+    dotted owner=AliasAggProbeDesign::plant::assembly chain=widget.base_cost literal=True value=LiteralRational
+## catf_mfe_model: 0 hits
+## chain_override_probe: 0 hits
+## chain_spike_model: 0 hits
+## crosspart_rollup_twolevel: 0 hits
+## deep_cross_scope_probe: 0 hits
+## expression_binding_probe: 0 hits
+## gate_a: 0 hits
+## gate_a_package_owner: 0 hits
+## ife_plant: 0 hits
+## invocation_binding_probe: 0 hits
+## issue22_model: 1 hits
+    dotted owner=Issue22Design::plant::assembly chain=widget.base_cost literal=True value=LiteralRational
+## plant_value_shapes: 0 hits
+## plant_values: 1 hits
+    dotted owner=PlantValuesDesign::plant chain=chamber.cost_per_unit literal=True value=LiteralRational
+## return_styles: 0 hits
+## self_named_binding_trap: 0 hits
+## self_named_rescue: 0 hits
+## shared_producer: 0 hits
+## sibling_channel_ambiguity: 0 hits
+## solar_battery_model: 13 hits
+    dotted owner=SolarBatteryDesign::solar_battery_plant::solar_array chain=pv_module.wattage literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::solar_array chain=pv_module.efficiency literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::solar_array chain=inverter.power_rating literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::solar_array chain=array_bos.string_count literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::solar_array chain=array_bos.panel_count literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::battery_system chain=battery_pack.capacity_kwh literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::battery_system chain=battery_pack.chemistry_factor literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::battery_system chain=hybrid_inverter.power_rating literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::battery_system chain=battery_bos.pack_count literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::site_infra chain=racking.panel_count literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::site_infra chain=racking.tilt_angle literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::site_infra chain=electrical_panel.circuit_count literal=True value=LiteralRational
+    dotted owner=SolarBatteryDesign::solar_battery_plant::site_infra chain=permitting.system_capacity_kw literal=True value=LiteralRational
+## spec_chain_channel: 0 hits
+## spec_chain_twolevel: 0 hits
+## refusal_cases/anonymous-declaration__calc_definition: 0 hits
+## refusal_cases/anonymous-declaration__calc_usage: 0 hits
+## refusal_cases/anonymous-declaration__named_part_in_anonymous_action: 0 hits
+## refusal_cases/anonymous-declaration__package: 0 hits
+## refusal_cases/anonymous-declaration__part_usage: 0 hits
+## refusal_cases/anonymous-declaration__requirement_definition: 0 hits
+## refusal_cases/bare-reference__imported_nested_feature: 0 hits
+## refusal_cases/binding-source__expression_source__owner_instantiated: 0 hits
+## refusal_cases/binding-source__expression_source__owner_instantiated__arithmetic: 0 hits
+## refusal_cases/binding-source__expression_source__owner_instantiated__constraint_input: 0 hits
+## refusal_cases/binding-source__expression_source__owner_instantiated__indexed_owner: 0 hits
+## refusal_cases/binding-source__expression_source__owner_instantiated__nested: 0 hits
+## refusal_cases/binding-source__expression_source__owner_instantiated__part_usage_owner: 0 hits
+## refusal_cases/binding-source__expression_source__owner_instantiated__selected_and_overridden: 0 hits
+## refusal_cases/binding-source__expression_source__owner_instantiated__subtype: 0 hits
+## refusal_cases/binding-source__expression_source__owner_package: 0 hits
+## refusal_cases/binding-source__self_reference_source__owner_instantiated: 0 hits
+## refusal_cases/binding-source__self_reference_source__owner_instantiated__indexed_owner: 0 hits
+## refusal_cases/binding-source__self_reference_source__owner_instantiated__part_usage_owner: 0 hits
+## refusal_cases/binding-source__self_reference_source__owner_instantiated__subtype: 0 hits
+## refusal_cases/binding-source__self_reference_source__owner_package: 0 hits
+## refusal_cases/blocked-predicate-unmapped-code__anonymous_assert_by_reference: 0 hits
+## refusal_cases/blocked-predicate-unmapped-code__constraint_check_typed: 0 hits
+## refusal_cases/blocked-predicate-unmapped-code__quantity_operands_mixed_units: 0 hits
+## refusal_cases/blocked-predicate-unmapped-code__quantity_operands_same_units: 0 hits
+## refusal_cases/blocked-predicate-unmapped-code__untyped_assert: 0 hits
+## refusal_cases/calc-def-identity__anonymous_parameter: 0 hits
+## refusal_cases/calc-def-identity__duplicate_name: 0 hits
+## refusal_cases/calc-def-output__part_usage: 0 hits
+## refusal_cases/calc-def-parameter__quantity_typed: 0 hits
+## refusal_cases/calc-def-parameter__untyped: 0 hits
+## refusal_cases/calc-def-reference__package_attribute: 0 hits
+## refusal_cases/calc-def-return__anonymous: 0 hits
+## refusal_cases/calc-output-reference__definition_member: 0 hits
+## refusal_cases/calc-owned-assertion__asserted_constraint__calc_definition_owner: 0 hits
+## refusal_cases/calc-owned-assertion__asserted_constraint__calc_usage_owner: 0 hits
+## refusal_cases/calc-owned-assertion__asserted_constraint__unmapped_owner_kind: 0 hits
+## refusal_cases/calc-owned-assertion__asserted_constraint__unmapped_owner_kind__item_usage: 0 hits
+## refusal_cases/calc-owned-assertion__non_asserted_constraint__calc_usage_owner: 0 hits
+## refusal_cases/calc-owned-assertion__non_asserted_constraint__unmapped_owner_kind: 0 hits
+## refusal_cases/calc-owned-assertion__non_asserted_constraint__unmapped_owner_kind__attribute_definition: 0 hits
+## refusal_cases/calc-owned-assertion__non_asserted_constraint__unmapped_owner_kind__constraint_definition: 0 hits
+## refusal_cases/calc-usage-binding__undeclared_input: 0 hits
+## refusal_cases/calc-usage-typing__library_calc_def: 0 hits
+## refusal_cases/calc-usage-typing__subsetting_only: 0 hits
+## refusal_cases/calc-usage-typing__untyped: 0 hits
+## refusal_cases/candidate-ambiguous-typing__incomparable_typings__part_usage: 0 hits
+## refusal_cases/candidate-anonymous-constraint__inline_assert__owner_instantiated: 0 hits
+## refusal_cases/candidate-anonymous-constraint__inline_constraint__owner_instantiated: 0 hits
+## refusal_cases/candidate-calc-result-expression__bare_result__calc_result_expression__arithmetic: 0 hits
+## refusal_cases/candidate-calc-result-expression__bare_result__calc_result_expression__declared_return: 0 hits
+## refusal_cases/candidate-calc-result-expression__bare_result__calc_result_expression__max: 0 hits
+## refusal_cases/candidate-calc-result-expression__bare_result__calc_result_expression__unused: 0 hits
+## refusal_cases/candidate-chain-head__conditional_head: 0 hits
+## refusal_cases/candidate-es-002__attribute_reads_calc_input__attribute_value: 0 hits
+## refusal_cases/candidate-es-002__attribute_usage_feature__attribute_value: 0 hits
+## refusal_cases/candidate-es-002__calc_binds_calc_input__binding_value: 0 hits
+## refusal_cases/candidate-es-002__calc_definition_intermediate__attribute_value: 0 hits
+## refusal_cases/candidate-es-002__calc_input_through_part__attribute_value: 0 hits
+## refusal_cases/candidate-es-002__constraint_binds_calc_input__binding_value: 0 hits
+## refusal_cases/candidate-es-002__item_usage_feature__attribute_value: 0 hits
+## refusal_cases/candidate-es-002__part_inside_item_usage__attribute_value: 0 hits
+## refusal_cases/candidate-es-009__composition_by_subsetting__part_usage: 0 hits
+## refusal_cases/candidate-es-009__composition_by_subsetting__root_part_usage: 0 hits
+## refusal_cases/candidate-es-009__nested_untyped_subsetting__part_usage: 0 hits
+## refusal_cases/candidate-es-009__reference_through_ref_part__attribute_value: 0 hits
+## refusal_cases/candidate-es-009__typed_subsetting__part_usage: 0 hits
+## refusal_cases/candidate-es-010-refusal__string_to_calc_input__binding_value: 0 hits
+## refusal_cases/candidate-es-010-refusal__string_to_calc_input__binding_value__attribute_declaration: 0 hits
+## refusal_cases/candidate-es-010-refusal__string_usage_literal__binding_value: 0 hits
+## refusal_cases/candidate-es-011__return_result_arithmetic__attribute_value: 0 hits
+## refusal_cases/candidate-expression-depth__attribute_value: 0 hits
+## refusal_cases/candidate-expression-depth__constraint_predicate: 0 hits
+## refusal_cases/conditional-expression__conditional_resolved_branches__attribute_value: 0 hits
+## refusal_cases/conditional-expression__conditional_resolved_branches__binding_value: 0 hits
+## refusal_cases/conditional-expression__conditional_resolved_branches__calc_definition_feature_value: 0 hits
+## refusal_cases/conditional-expression__conditional_resolved_branches__calc_result_expression: 0 hits
+## refusal_cases/conditional-expression__conditional_resolved_branches__constraint_predicate: 0 hits
+## refusal_cases/conditional-expression__conditional_unresolved_branch__attribute_value: 0 hits
+## refusal_cases/conditional-expression__conditional_unresolved_branch__attribute_value__inherited: 0 hits
+## refusal_cases/conditional-expression__conditional_unresolved_branch__attribute_value__redefined: 0 hits
+## refusal_cases/conditional-expression__conditional_unresolved_branch__attribute_value__template: 0 hits
+## refusal_cases/conditional-expression__conditional_unresolved_branch__binding_value: 0 hits
+## refusal_cases/conditional-expression__conditional_unresolved_branch__calc_definition_feature_value: 0 hits
+## refusal_cases/conditional-expression__conditional_unresolved_branch__calc_result_expression: 0 hits
+## refusal_cases/conditional-expression__conditional_unresolved_branch__constraint_predicate: 0 hits
+## refusal_cases/conditional-expression__conditional_unresolved_branch__constraint_predicate__predicate_root: 0 hits
+## refusal_cases/constraint-naming__generated_binding_overlap: 0 hits
+## refusal_cases/constraint-naming__predicate_function_collision: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__arithmetic_operand_mismatch: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__arithmetic_root: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__assert_by_reference: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__boolean_ordering: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__comparison_in_value_position: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__conjunction_in_value_position: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__connective_in_value_position: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__definition_without_predicate: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__feature_chain_root: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__implies_with_comparisons: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__part_usage_owner: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__real_equality: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__real_literal_root: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__real_reference_root: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__subtype: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__under_two: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_instantiated__unit_annotation_root: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_other: 0 hits
+## refusal_cases/constraint-predicate__blocked_predicate__owner_package: 0 hits
+## refusal_cases/constraint-predicate__non_numerical_predicate__owner_other: 0 hits
+## refusal_cases/constraint-typing__inherited_by_subsetting: 0 hits
+## refusal_cases/constraint-typing__untyped_with_bound_input: 0 hits
+## refusal_cases/deep-override__computed_target: 1 hits
+    dotted owner=fx::site chain=w.d literal=True value=LiteralRational
+## refusal_cases/deep-override__reference_part_target: 1 hits
+    dotted owner=fx::site chain=w.r literal=True value=LiteralRational
+## refusal_cases/deep-qualified-wiring__qualified_reference: 0 hits
+## refusal_cases/feature-type__quantity_value: 0 hits
+## refusal_cases/feature-type__subsetting_without_typing: 0 hits
+## refusal_cases/feature-type__untyped_attribute: 0 hits
+## refusal_cases/g1__redefinition_drops_ordered_bounds: 0 hits
+## refusal_cases/indexed-reference__indexed_reference__attribute_value: 0 hits
+## refusal_cases/indexed-reference__indexed_reference__attribute_value__template: 0 hits
+## refusal_cases/indexed-reference__indexed_reference__binding_value: 0 hits
+## refusal_cases/indexed-reference__indexed_reference__calc_definition_feature_value: 0 hits
+## refusal_cases/indexed-reference__indexed_reference__calc_result_expression: 0 hits
+## refusal_cases/indexed-reference__indexed_reference__constraint_predicate: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__attribute_value: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__attribute_value__max: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__attribute_value__redefined: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__attribute_value__size: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__attribute_value__template: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__binding_value: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__calc_definition_feature_value: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__calc_result_expression: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__constraint_predicate: 0 hits
+## refusal_cases/invocation-callable__unsupported_callable__constraint_predicate__predicate_root: 0 hits
+## refusal_cases/literal-binding__null: 0 hits
+## refusal_cases/literal-binding__unbounded: 0 hits
+## refusal_cases/multiple-redefinition__unrelated_roots: 0 hits
+## refusal_cases/named-member__collection_owns_features__part_usage: 0 hits
+## refusal_cases/named-member__collection_owns_features__part_usage__specializing_def: 0 hits
+## refusal_cases/named-member__exceeds_count__part_usage: 0 hits
+## refusal_cases/named-member__not_sibling__part_usage: 0 hits
+## refusal_cases/named-member__stated_count__part_usage: 0 hits
+## refusal_cases/named-member__subset_of_named_member__part_usage: 0 hits
+## refusal_cases/output-naming__channel_name_collision: 0 hits
+## refusal_cases/output-naming__entry_point_metadata_conflict: 0 hits
+## refusal_cases/output-naming__entry_point_name_collision: 0 hits
+## refusal_cases/output-naming__expression_parameter_collision: 0 hits
+## refusal_cases/output-naming__module_name_collision: 0 hits
+## refusal_cases/output-naming__module_path_collision: 0 hits
+## refusal_cases/output-naming__output_alias_collision: 0 hits
+## refusal_cases/output-naming__package_scoped_group_in_model_file: 0 hits
+## refusal_cases/output-naming__param_field_collision: 0 hits
+## refusal_cases/output-naming__parameter_name_collision: 0 hits
+## refusal_cases/output-naming__registry_class_collision: 0 hits
+## refusal_cases/output-naming__schema_path_collision: 0 hits
+## refusal_cases/part-multiplicity__inherited_ambiguous__expanded_part_usage: 0 hits
+## refusal_cases/part-multiplicity__ordered__expanded_part_usage: 0 hits
+## refusal_cases/part-multiplicity__ordered__expanded_part_usage__under_two: 0 hits
+## refusal_cases/part-multiplicity__range__expanded_part_usage: 0 hits
+## refusal_cases/part-multiplicity__range__expanded_part_usage__depth_two: 0 hits
+## refusal_cases/part-multiplicity__range__expanded_part_usage__root: 0 hits
+## refusal_cases/part-multiplicity__range__expanded_part_usage__subtype: 0 hits
+## refusal_cases/part-multiplicity__range__expanded_part_usage__under_two: 0 hits
+## refusal_cases/part-multiplicity__unresolved_bound__expanded_part_usage: 0 hits
+## refusal_cases/part-multiplicity__unresolved_bound__expanded_part_usage__lower: 0 hits
+## refusal_cases/part-multiplicity__unresolved_bound__expanded_part_usage__referenced: 0 hits
+## refusal_cases/part-multiplicity__unresolved_bound__expanded_part_usage__under_two: 0 hits
+## refusal_cases/part-typing__two_definitions: 0 hits
+## refusal_cases/push-down-sum-shape__sequence_argument: 0 hits
+## refusal_cases/push-down-sum-shape__zero_arguments: 0 hits
+## refusal_cases/redefinition-writers__usage_chain_without_exact_writer__part_usage: 0 hits
+## refusal_cases/reference-anchor__definition_not_in_lineage: 0 hits
+## refusal_cases/reference-anchor__definition_twice_in_lineage: 0 hits
+## refusal_cases/reference-leaf__library_constant: 0 hits
+## refusal_cases/reference-leaf__library_constant_alias: 0 hits
+## refusal_cases/scalar-reference__multi_occurrence_part: 0 hits

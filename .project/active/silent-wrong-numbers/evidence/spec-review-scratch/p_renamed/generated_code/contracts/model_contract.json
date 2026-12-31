@@ -1,0 +1,29 @@
+{
+  "catalog_schema_version": "3.0.0",
+  "constraint_catalog": null,
+  "evaluation_semantics": "kleene-three-valued",
+  "outputs": [
+    {
+      "channel_name": "PR__plant__diff__r",
+      "field_name": "root",
+      "python_type": "float"
+    }
+  ],
+  "parameters": [
+    {
+      "default_value": 10.0,
+      "entry_type": "design_attribute",
+      "param_group": "pr_params",
+      "python_type": "float",
+      "qualified_name": "PR__plant__big"
+    },
+    {
+      "default_value": 3.0,
+      "entry_type": "design_attribute",
+      "param_group": "pr_params",
+      "python_type": "float",
+      "qualified_name": "PR__plant__small"
+    }
+  ],
+  "semantic_fingerprint": "71f1809a74407bc2efbbf5ca7decbf8bf6e9e2737ee600a60230eab16b6a741f"
+}

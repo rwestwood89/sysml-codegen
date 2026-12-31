@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, NoReturn
 
+from agentic_mbse.errors import SemanticEvidenceError
 from agentic_mbse.sysml.expression import evaluate_true_static_expression
 from agentic_mbse.sysml.syside_adapter import SysideAdapter
 
@@ -31,16 +32,30 @@ from sysml_codegen.extraction.binding_evidence import (
     WRITTEN_UNKNOWN,
     written_reference_text,
 )
+from sysml_codegen.extraction.binding_source import (
+    exact_path_from_relationship,
+    is_dotted_value_redefinition,
+    relationship_has_path,
+)
 
 __all__ = [
     "ExactOccurrence",
     "FeatureSlotIndex",
     "MultiplicityExpansionError",
     "OccurrenceIndex",
+    "OccurrenceWriterScope",
+    "PackageWriterScope",
     "RecursiveContainmentError",
+    "SlotWriter",
+    "WriterOwnerKind",
+    "WriterPrecedence",
+    "WriterScope",
     "build_feature_slot_index",
     "build_occurrence_index",
     "semantic_owner",
+    "slot_writer",
+    "valued_declaration",
+    "writer_precedence",
 ]
 
 
@@ -475,8 +490,10 @@ class OccurrenceIndex:
         definition_sites: dict[
             DeclarationId, tuple[str | None, tuple[str, int] | None]
         ] | None = None,
+        count_writers: Mapping[tuple[ScopeId, FeatureSlotId], Any] | None = None,
     ) -> None:
         self._occurrences = occurrences
+        self._count_writers = dict(count_writers or {})
         self._slots = slots
         self._definition_closures = definition_closures
         self._definition_sites = dict(definition_sites or {})
@@ -518,6 +535,11 @@ class OccurrenceIndex:
             for key, value in own_children.items()
         }
 
+    def count_writers(self) -> Mapping[tuple[ScopeId, FeatureSlotId], Any]:
+        """The writer each count read from a referenced bound came from, by the scope its
+        value node is built in and the bound's slot."""
+        return self._count_writers
+
     def occurrence_ids(self) -> tuple[OccurrenceId, ...]:
         return tuple(sorted(self._occurrences, key=lambda item: item.to_wire()))
 
@@ -542,15 +564,25 @@ class OccurrenceIndex:
             occurrence
             for occurrence in self.occurrences()
             if occurrence.occurrence_id.steps[-1].containment_slot == slot
-            and (
-                occurrence.effective_usage_id == declaration
-                or self._slots.redefines(occurrence.effective_usage_id, declaration)
-            )
+            and owner_attaches("part_usage", declaration, self.writer_scope(occurrence))
         )
 
     def occurrences_for_type(self, definition: DeclarationId) -> tuple[ExactOccurrence, ...]:
+        """Occurrences typed by ``definition`` or a specialization of it."""
         return tuple(
-            occurrence for occurrence in self.occurrences() if definition in occurrence.type_closure
+            occurrence
+            for occurrence in self.occurrences()
+            if owner_attaches("part_definition", definition, self.writer_scope(occurrence))
+        )
+
+    def writer_scope(self, occurrence: ExactOccurrence) -> OccurrenceWriterScope:
+        """What the owner-attachment rule and writer precedence read about ``occurrence``."""
+        usage_id = occurrence.effective_usage_id
+        return OccurrenceWriterScope(
+            effective_usage_id=usage_id,
+            type_closure=occurrence.type_closure,
+            usage_redefines=lambda declaration: self._slots.redefines(usage_id, declaration),
+            most_specific_definition=self.most_specific_definition,
         )
 
     def ancestors(self, occurrence_id: OccurrenceId) -> tuple[ExactOccurrence, ...]:
@@ -569,6 +601,12 @@ class OccurrenceIndex:
         self, occurrence_id: OccurrenceId, slot: FeatureSlotId
     ) -> tuple[ExactOccurrence, ...]:
         return self._children_by_parent_and_slot.get((occurrence_id, slot), ())
+
+    def roots_for_slot(
+        self, package_id: DeclarationId, slot: FeatureSlotId
+    ) -> tuple[ExactOccurrence, ...]:
+        """The package's root occurrences filed under ``slot``, named members included."""
+        return self._roots_by_package_and_slot.get((package_id, slot), ())
 
     def consumer_domain(self, scope: ScopeId) -> ConsumerDomain:
         anchors: dict[
@@ -690,6 +728,154 @@ class OccurrenceIndex:
         )
 
 
+WriterOwnerKind = Literal["part_definition", "part_usage", "package", "other"]
+
+
+@dataclass(frozen=True)
+class SlotWriter:
+    """One feature that writes a slot's value, with the owner facts precedence reads.
+
+    ``element`` is carried through untouched so the caller gets back what it passed in.
+    ``owner_id`` is ``None`` only for an owner of kind ``other``, which attaches nowhere.
+    ``is_root`` says the writer is the slot's root declaration rather than a
+    redefinition of it.
+    """
+
+    element: Any
+    owner_kind: WriterOwnerKind
+    owner_id: DeclarationId | None
+    is_root: bool
+
+
+@dataclass(frozen=True)
+class OccurrenceWriterScope:
+    """What writer precedence reads about one occurrence."""
+
+    effective_usage_id: DeclarationId
+    type_closure: frozenset[DeclarationId]
+    #: Whether the occurrence's effective usage redefines the given usage declaration.
+    usage_redefines: Callable[[DeclarationId], bool]
+    #: The sole definition among the given ones that specializes all the others; raises
+    #: ``InvalidRedefinitionFamilyError`` when there is none.
+    most_specific_definition: Callable[[set[DeclarationId]], DeclarationId]
+
+
+@dataclass(frozen=True)
+class PackageWriterScope:
+    """What writer precedence reads about one package scope."""
+
+    package_id: DeclarationId
+
+
+type WriterScope = OccurrenceWriterScope | PackageWriterScope
+
+
+@dataclass(frozen=True)
+class WriterPrecedence:
+    """The writers that win a slot in one scope, or the writers that cannot be ordered.
+
+    ``winners`` is the tied set at the deciding level, in the order given; it is empty
+    when no writer reaches the scope, and has more than one member when the deciding
+    level ties. ``conflict`` is set, and ``winners`` empty, when dotted writers cannot be
+    ordered against each other or against a usage-level redefinition.
+    """
+
+    winners: tuple[SlotWriter, ...]
+    conflict: tuple[SlotWriter, ...] | None
+
+
+def slot_writer(writer: Any, *, is_root: bool) -> SlotWriter:
+    """The owner facts of one writer, its owner classified as a part definition, a part
+    usage or a package, in that order (the order owner attachment uses)."""
+    owner = semantic_owner(writer)
+    kinds: tuple[tuple[WriterOwnerKind, str], ...] = (
+        ("part_definition", "PartDefinition"),
+        ("part_usage", "PartUsage"),
+        ("package", "Package"),
+    )
+    for kind, metatype in kinds:
+        if owner is not None and SysideAdapter.is_instance(owner, metatype):
+            return SlotWriter(writer, kind, declaration_id_for(owner), is_root)
+    return SlotWriter(writer, "other", None, is_root)
+
+
+def writer_precedence(
+    writers: Sequence[SlotWriter],
+    dotted: Sequence[SlotWriter],
+    scope: WriterScope,
+) -> WriterPrecedence:
+    """Pick the writers of one slot that win in one scope.
+
+    ``writers`` are every non-dotted writer of the slot; the ones whose owner does not
+    attach to ``scope`` are dropped here. Among the rest, the order is: a writer owned
+    by the occurrence's own usage, then one owned by a usage it redefines, then one
+    owned by the most specific definition. ``dotted`` are the dotted overrides already
+    known to reach this target; one beats every other writer, except that two of them,
+    or one over a usage-level redefinition, is a conflict.
+    """
+    reaching = [writer for writer in writers if _writer_reaches(writer, scope)]
+    winners = _ranked_winners(reaching, scope)
+    if not dotted:
+        return WriterPrecedence(winners, None)
+    usage_level = tuple(
+        writer for writer in winners if writer.owner_kind == "part_usage" and not writer.is_root
+    )
+    if len(dotted) > 1 or usage_level:
+        return WriterPrecedence((), tuple(dotted) + usage_level)
+    return WriterPrecedence(tuple(dotted), None)
+
+
+def _writer_reaches(writer: SlotWriter, scope: WriterScope) -> bool:
+    """Whether the writer's owner attaches to the scope (the owner-attachment rule)."""
+    return owner_attaches(writer.owner_kind, writer.owner_id, scope)
+
+
+def owner_attaches(owner_kind: str, owner_id: DeclarationId | None, scope: WriterScope) -> bool:
+    """The owner-attachment rule: whether an owner's members belong to ``scope``.
+
+    One rule for both directions it is asked in: writer precedence asks it of one scope
+    and many writers (``_writer_reaches``), and the occurrence index asks it of one owner
+    and every occurrence (``occurrences_for_type``, ``occurrences_for_declaration``, which
+    the elaborator's ``_attachment`` reads). A
+    package owner attaches to its own package scope; a part definition to every
+    occurrence typed by it or a specialization; a part usage to the occurrences of that
+    usage or of a usage that redefines it.
+    """
+    if isinstance(scope, PackageWriterScope):
+        return owner_kind == "package" and owner_id == scope.package_id
+    if owner_id is None:
+        return False
+    if owner_kind == "part_definition":
+        return owner_id in scope.type_closure
+    if owner_kind == "part_usage":
+        return owner_id == scope.effective_usage_id or scope.usage_redefines(owner_id)
+    return False
+
+
+def _ranked_winners(
+    reaching: list[SlotWriter], scope: WriterScope
+) -> tuple[SlotWriter, ...]:
+    if isinstance(scope, PackageWriterScope):
+        return tuple(reaching)
+    usage_writers = [writer for writer in reaching if writer.owner_kind == "part_usage"]
+    exact_usage_writers = [
+        writer for writer in usage_writers if writer.owner_id == scope.effective_usage_id
+    ]
+    if exact_usage_writers:
+        return tuple(exact_usage_writers)
+    if usage_writers:
+        return tuple(usage_writers)
+    definition_writers = [
+        writer for writer in reaching if writer.owner_kind == "part_definition"
+    ]
+    if not definition_writers:
+        return ()
+    owner = scope.most_specific_definition(
+        {writer.owner_id for writer in definition_writers if writer.owner_id is not None}
+    )
+    return tuple(writer for writer in definition_writers if writer.owner_id == owner)
+
+
 def _definition_supertypes(
     definitions: dict[DeclarationId, Any],
 ) -> dict[DeclarationId, frozenset[DeclarationId]]:
@@ -750,14 +936,128 @@ def _effective_type(
     return min(most_specific, default=None)
 
 
+@dataclass(frozen=True)
+class _DottedCountWriter:
+    """A dotted override (``:>> pack.cell_count = 3``) as the count reader matches it."""
+
+    writer: SlotWriter
+    #: The slots of the chain's part segments, outermost first.
+    part_slots: tuple[FeatureSlotId, ...]
+    leaf_slot: FeatureSlotId
+
+
+@dataclass
+class _CountReader:
+    """What the count reader needs while the occurrence index is being built.
+
+    ``used`` records, per scope and bound slot, the writer a referenced count was read
+    from, so the elaborator can check it against the bound attribute's value node.
+    """
+
+    slots: FeatureSlotIndex
+    closures: dict[DeclarationId, frozenset[DeclarationId]]
+    definition_sites: dict[DeclarationId, tuple[str | None, tuple[str, int] | None]]
+    writers_by_slot: dict[FeatureSlotId, list[SlotWriter]]
+    dotted: tuple[_DottedCountWriter, ...]
+    occurrences: dict[OccurrenceId, ExactOccurrence]
+    used: dict[tuple[ScopeId, FeatureSlotId], Any]
+
+    def scope_of(self, occurrence: ExactOccurrence) -> OccurrenceWriterScope:
+        usage_id = occurrence.effective_usage_id
+        return OccurrenceWriterScope(
+            effective_usage_id=usage_id,
+            type_closure=occurrence.type_closure,
+            usage_redefines=lambda declaration: self.slots.redefines(usage_id, declaration),
+            most_specific_definition=lambda candidates: _most_specific_definition(
+                candidates, self.closures, self.definition_sites
+            ),
+        )
+
+    def dotted_reaching(
+        self, slot: FeatureSlotId, parent: ExactOccurrence | None
+    ) -> list[SlotWriter]:
+        """The dotted writers whose chain ends at ``slot`` in ``parent``.
+
+        The chain's part segments are matched, by slot, against ``parent`` and its
+        ancestors, innermost last; an occurrence matches a segment by its own step slot or
+        by the collection it is a named member of. The occurrence before the first segment
+        must be one the writer's owner attaches to, or, for a package-owned writer, the
+        first segment must be a root of that package.
+        """
+        if parent is None:
+            return []
+        lineage: list[ExactOccurrence] = [parent]
+        while lineage[0].parent_id is not None:
+            lineage.insert(0, self.occurrences[lineage[0].parent_id])
+        found: list[SlotWriter] = []
+        for dotted in self.dotted:
+            if dotted.leaf_slot != slot or len(dotted.part_slots) > len(lineage):
+                continue
+            matched = lineage[len(lineage) - len(dotted.part_slots) :]
+            if not all(
+                segment
+                in (occurrence.occurrence_id.steps[-1].containment_slot, occurrence.member_of_slot)
+                for segment, occurrence in zip(dotted.part_slots, matched, strict=True)
+            ):
+                continue
+            first = matched[0]
+            if first.parent_id is None:
+                attaches = (
+                    dotted.writer.owner_kind == "package"
+                    and dotted.writer.owner_id == first.root_package_id
+                )
+            else:
+                attaches = _writer_reaches(
+                    dotted.writer, self.scope_of(self.occurrences[first.parent_id])
+                )
+            if attaches:
+                found.append(dotted.writer)
+        return found
+
+
+def _dotted_count_writers(
+    model: Any, slots: FeatureSlotIndex, part_usage_ids: set[DeclarationId]
+) -> tuple[_DottedCountWriter, ...]:
+    """Every dotted override the count reader can match, read through the path factory the
+    deep pass uses. A path the factory cannot build is left to the deep pass, which
+    refuses it, so the count reader neither raises it early nor matches it."""
+    found: list[_DottedCountWriter] = []
+    for feature in SysideAdapter.elements_of_type(model, "Feature", include_subtypes=True):
+        if not is_dotted_value_redefinition(feature):
+            continue
+        for relationship in getattr(feature, "owned_redefinitions", ()) or ():
+            redefined = getattr(relationship, "redefined_feature", None)
+            if redefined is None or not relationship_has_path(redefined):
+                continue
+            try:
+                path = exact_path_from_relationship(redefined)
+                leaf_slot = slots.slot_of(DeclarationId(path.leaf.element_id))
+                part_slots: list[FeatureSlotId] = []
+                for element_id in path.segment_element_ids[:-1]:
+                    declaration = DeclarationId(element_id)
+                    if declaration not in part_usage_ids:
+                        continue
+                    part_slot = slots.slot_of(declaration)
+                    # Repeated slots collapse, as the deep pass's owner address does.
+                    if not part_slots or part_slots[-1] != part_slot:
+                        part_slots.append(part_slot)
+            except (SemanticEvidenceError, KeyError):
+                continue
+            if part_slots:
+                found.append(
+                    _DottedCountWriter(
+                        slot_writer(feature, is_root=False), tuple(part_slots), leaf_slot
+                    )
+                )
+    return tuple(found)
+
+
 def _modeled_integer_bound(
     bound: Any,
     *,
     multiplicity_owner: Any,
     parent: ExactOccurrence | None,
-    slots: FeatureSlotIndex,
-    attributes_by_slot: dict[FeatureSlotId, list[Any]],
-    closures: dict[DeclarationId, frozenset[DeclarationId]],
+    reader: _CountReader,
 ) -> int | None:
     direct = _constant_integer_value(bound)
     if direct is not None:
@@ -768,71 +1068,78 @@ def _modeled_integer_bound(
     if referent is None or getattr(referent, "qualified_name", None) is None:
         return None
     try:
-        slot = slots.slot_of(declaration_id_for(referent))
+        slot = reader.slots.slot_of(declaration_id_for(referent))
     except KeyError:
         return None
 
-    candidates = attributes_by_slot.get(slot, [])
+    # The count is read from the writer that wins the bound's slot in the scope the bound
+    # attribute's value node is built in, by the precedence the value builder and the
+    # deep pass use (design D3).
     owner = semantic_owner(multiplicity_owner)
-    if SysideAdapter.is_instance(owner, "PartUsage"):
-        usage_writers = [
-            candidate
-            for candidate in candidates
-            if SysideAdapter.is_instance(semantic_owner(candidate), "PartUsage")
-            and declaration_id_for(semantic_owner(candidate)) == declaration_id_for(owner)
-        ]
-        candidates = usage_writers
-    elif SysideAdapter.is_instance(owner, "PartDefinition") and parent is not None:
-        definition_writers = [
-            candidate
-            for candidate in candidates
-            if SysideAdapter.is_instance(semantic_owner(candidate), "PartDefinition")
-            and declaration_id_for(semantic_owner(candidate)) in parent.type_closure
-        ]
-        if definition_writers:
-            try:
-                selected_owner = _most_specific_definition(
-                    {
-                        declaration_id_for(semantic_owner(candidate))
-                        for candidate in definition_writers
-                    },
-                    closures,
-                    {
-                        declaration_id_for(semantic_owner(candidate)): authored_site(
-                            semantic_owner(candidate)
-                        )
-                        for candidate in definition_writers
-                    },
-                )
-            except InvalidRedefinitionFamilyError as error:
-                reference, location = _multiplicity_diagnostic_context(
-                    multiplicity_owner, bound
-                )
-                raise InvalidRedefinitionFamilyError(
-                    error.detail,
-                    reference=reference,
-                    location=location,
-                ) from error
-            candidates = [
-                candidate
-                for candidate in definition_writers
-                if declaration_id_for(semantic_owner(candidate)) == selected_owner
-            ]
-        else:
-            candidates = []
-    elif SysideAdapter.is_instance(owner, "Package"):
-        owner_id = declaration_id_for(owner)
-        candidates = [
-            candidate
-            for candidate in candidates
-            if SysideAdapter.is_instance(semantic_owner(candidate), "Package")
-            and declaration_id_for(semantic_owner(candidate)) == owner_id
-        ]
+    scope: WriterScope
+    record_scope: ScopeId
+    if parent is not None and (
+        SysideAdapter.is_instance(owner, "PartUsage")
+        or SysideAdapter.is_instance(owner, "PartDefinition")
+    ):
+        scope = reader.scope_of(parent)
+        record_scope = parent.occurrence_id
+    elif parent is None and SysideAdapter.is_instance(owner, "Package"):
+        scope = PackageWriterScope(declaration_id_for(owner))
+        record_scope = PackageScopeId(declaration_id_for(owner))
     else:
-        candidates = []
-    if len(candidates) != 1:
         return None
-    return _constant_integer_value(getattr(candidates[0], "feature_value_expression", None))
+    try:
+        precedence = writer_precedence(
+            reader.writers_by_slot.get(slot, []),
+            reader.dotted_reaching(slot, parent),
+            scope,
+        )
+    except InvalidRedefinitionFamilyError as error:
+        reference, location = _multiplicity_diagnostic_context(multiplicity_owner, bound)
+        raise InvalidRedefinitionFamilyError(
+            error.detail,
+            reference=reference,
+            location=location,
+        ) from error
+    if precedence.conflict is not None:
+        reference, _bound_location = _multiplicity_diagnostic_context(multiplicity_owner, bound)
+        # Located at the first override, as the deep pass locates its own conflict.
+        location = min(
+            (
+                site
+                for item in precedence.conflict
+                if (site := SysideAdapter.get_source_location(item.element)) is not None
+            ),
+            default=_bound_location,
+        )
+        named = ", ".join(sorted(_count_writer_description(item) for item in precedence.conflict))
+        raise InvalidRedefinitionFamilyError(
+            f"the count {reference!r} has more than one override writer ({named}); the "
+            "generator does not order a dotted override against another override of the "
+            "same value. Write the count once: keep one override, as a dotted override or "
+            "as a nested block, and remove the others",
+            reason=SiteReason.OCCURRENCE_COUNT_WRITERS_INCOMPARABLE,
+            reference=reference,
+            location=location,
+        )
+    if len(precedence.winners) != 1:
+        return None
+    (winner,) = precedence.winners
+    value = _constant_integer_value(getattr(winner.element, "feature_value_expression", None))
+    if value is not None:
+        reader.used[(record_scope, slot)] = winner.element
+    return value
+
+
+def _count_writer_description(writer: SlotWriter) -> str:
+    qualified_name = getattr(writer.element, "qualified_name", None)
+    if qualified_name is not None:
+        return str(qualified_name)
+    owner = str(getattr(semantic_owner(writer.element), "qualified_name", None) or "<unnamed>")
+    location = SysideAdapter.get_source_location(writer.element)
+    line = f" at line {location[1]}" if location is not None else ""
+    return f"the dotted override in {owner}{line}"
 
 
 def _constant_integer_value(expression: Any) -> int | None:
@@ -878,6 +1185,18 @@ def _redefined_declarations(usage: Any) -> tuple[Any, ...]:
         _chain_endpoint(relationship.redefined_feature)[0]
         for relationship in getattr(usage, "owned_redefinitions", ()) or ()
     )
+
+
+def valued_declaration(usage: Any) -> Any | None:
+    """The declaration whose value ``usage`` carries: its own, else the nearest one it
+    redefines (``part :>> servers;`` inherits the list written on ``servers``)."""
+    if getattr(usage, "feature_value_expression", None) is not None:
+        return usage
+    for redefined in _redefined_declarations(usage):
+        found = valued_declaration(redefined)
+        if found is not None:
+            return found
+    return None
 
 
 def _stated_multiplicity(usage: Any) -> tuple[Any, Any] | None:
@@ -930,9 +1249,7 @@ def _multiplicity_indices(
     usage: Any,
     *,
     parent: ExactOccurrence | None,
-    slots: FeatureSlotIndex,
-    attributes_by_slot: dict[FeatureSlotId, list[Any]],
-    closures: dict[DeclarationId, frozenset[DeclarationId]],
+    reader: _CountReader,
 ) -> tuple[int | None, ...]:
     """The indices of every copy ``usage``'s multiplicity builds; ``(None,)`` for one part."""
     stated = _stated_multiplicity(usage)
@@ -965,9 +1282,7 @@ def _multiplicity_indices(
             upper,
             multiplicity_owner=multiplicity_owner,
             parent=parent,
-            slots=slots,
-            attributes_by_slot=attributes_by_slot,
-            closures=closures,
+            reader=reader,
         )
         if upper is not None
         else None
@@ -999,9 +1314,7 @@ def _multiplicity_indices(
             lower,
             multiplicity_owner=multiplicity_owner,
             parent=parent,
-            slots=slots,
-            attributes_by_slot=attributes_by_slot,
-            closures=closures,
+            reader=reader,
         )
         if lower_count is None:
             reference, location = _multiplicity_diagnostic_context(usage, lower)
@@ -1209,11 +1522,16 @@ def build_occurrence_index(model: Any, slots: FeatureSlotIndex) -> OccurrenceInd
     closures = _definition_supertypes(definitions)
     usages = list(SysideAdapter.elements_of_type(model, "PartUsage"))
     usages_by_id = {declaration_id_for(usage): usage for usage in usages}
-    attributes_by_slot: dict[FeatureSlotId, list[Any]] = defaultdict(list)
-    for attribute in SysideAdapter.elements_of_type(model, "AttributeUsage"):
-        if getattr(attribute, "qualified_name", None) is None:
+    # Every writer of a slot: its root declaration and each qualified feature in it with
+    # a value, keyword or not (``:>> n = 3`` is no ``AttributeUsage``).
+    writers_by_slot: dict[FeatureSlotId, list[SlotWriter]] = defaultdict(list)
+    for feature in SysideAdapter.elements_of_type(model, "Feature", include_subtypes=True):
+        if getattr(feature, "qualified_name", None) is None:
             continue
-        attributes_by_slot[slots.slot_of(declaration_id_for(attribute))].append(attribute)
+        feature_slot = slots.slot_of(declaration_id_for(feature))
+        is_root = declaration_id_for(feature) == feature_slot.root_declaration
+        if is_root or getattr(feature, "feature_value_expression", None) is not None:
+            writers_by_slot[feature_slot].append(slot_writer(feature, is_root=is_root))
 
     roots: list[Any] = []
     for usage in usages:
@@ -1225,6 +1543,16 @@ def build_occurrence_index(model: Any, slots: FeatureSlotIndex) -> OccurrenceInd
             roots.append(usage)
 
     occurrences: dict[OccurrenceId, ExactOccurrence] = {}
+    definition_sites = {key: authored_site(value) for key, value in definitions.items()}
+    reader = _CountReader(
+        slots=slots,
+        closures=closures,
+        definition_sites=definition_sites,
+        writers_by_slot=writers_by_slot,
+        dotted=_dotted_count_writers(model, slots, set(usages_by_id)),
+        occurrences=occurrences,
+        used={},
+    )
 
     def native_child_declarations(usage: Any) -> tuple[Any, ...]:
         """Return SysIDE's effective local PartUsage declarations for ``usage``."""
@@ -1290,13 +1618,7 @@ def build_occurrence_index(model: Any, slots: FeatureSlotIndex) -> OccurrenceInd
         slot = slots.slot_of(usage_id)
         raw_name = str(getattr(usage, "name", None) or "anonymous")
         member_of_slot = siblings.collection_of.get(slot)
-        indices = _multiplicity_indices(
-            usage,
-            parent=parent,
-            slots=slots,
-            attributes_by_slot=attributes_by_slot,
-            closures=closures,
-        )
+        indices = _multiplicity_indices(usage, parent=parent, reader=reader)
         if member_of_slot is not None:
             indices = _named_member_indices(usage, indices)
         else:
@@ -1373,9 +1695,4 @@ def build_occurrence_index(model: Any, slots: FeatureSlotIndex) -> OccurrenceInd
     for root in sorted(roots, key=lambda item: declaration_id_for(item).to_wire()):
         add_usage(root, None, (), root_members[declaration_id_for(root)])
 
-    return OccurrenceIndex(
-        occurrences,
-        slots,
-        closures,
-        {key: authored_site(value) for key, value in definitions.items()},
-    )
+    return OccurrenceIndex(occurrences, slots, closures, definition_sites, reader.used)

@@ -594,6 +594,126 @@
     }
    }
   ],
+  "case:calc-input-formal__name_not_formal__fewer": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PF__plant__diff: reference='PF::Plant::diff': calc usage PF::Plant::diff input 'b' is written without `:>>`, so SysIDE binds small to PF::Sub::a, the parameter at its position, not to a parameter named 'b'. To bind PF::Sub::a, write the definition's names in its order: `in a = small;`. To bind by name, write `in :>> b = small;` [root-0/model.sysml:6] (reason: elaboration_calc_input_name_not_formal)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-input-formal__name_not_formal__mixed": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PM__plant__diff: reference='PM::Plant::diff': calc usage PM::Plant::diff binds parameter PM::Sub::b 2 times (inputs 'b', 'a'), so its value is not one input. No input binds PM::Sub::a. Bind each parameter once, by name: `in :>> a = big;` [root-0/model.sysml:7] (reason: elaboration_calc_input_formal_repeated)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_FORMAL_REPEATED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-input-formal__name_not_formal__renamed": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PR__plant__diff: reference='PR::Plant::diff': calc usage PR::Plant::diff input 'x' is written without `:>>`, so SysIDE binds big to PR::Sub::a, the parameter at its position, not to a parameter named 'x'. To bind PR::Sub::a, write the definition's names in its order: `in a = big;`. PR::Sub has no parameter named 'x' [root-0/model.sysml:7] (reason: elaboration_calc_input_name_not_formal); SI_BINDING_AMBIGUOUS: PR__plant__diff: reference='PR::Plant::diff': calc usage PR::Plant::diff input 'y' is written without `:>>`, so SysIDE binds small to PR::Sub::b, the parameter at its position, not to a parameter named 'y'. To bind PR::Sub::b, write the definition's names in its order: `in b = small;`. PR::Sub has no parameter named 'y' [root-0/model.sysml:7] (reason: elaboration_calc_input_name_not_formal)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      },
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-input-formal__name_not_formal__reversed": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PositionalReversed__plant__diff: reference='PositionalReversed::Plant::diff': calc usage PositionalReversed::Plant::diff input 'b' is written without `:>>`, so SysIDE binds small to PositionalReversed::Sub::a, the parameter at its position, not to a parameter named 'b'. To bind PositionalReversed::Sub::a, write the definition's names in its order: `in a = small;`. To bind by name, write `in :>> b = small;` [root-0/model.sysml:18] (reason: elaboration_calc_input_name_not_formal); SI_BINDING_AMBIGUOUS: PositionalReversed__plant__diff: reference='PositionalReversed::Plant::diff': calc usage PositionalReversed::Plant::diff input 'a' is written without `:>>`, so SysIDE binds big to PositionalReversed::Sub::b, the parameter at its position, not to a parameter named 'a'. To bind PositionalReversed::Sub::b, write the definition's names in its order: `in b = big;`. To bind by name, write `in :>> a = big;` [root-0/model.sysml:19] (reason: elaboration_calc_input_name_not_formal)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 18
+      },
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 19
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-input-formal__past_last_formal": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PL__plant__diff: reference='PL::Plant::diff': calc usage PL::Plant::diff input 'c' has no parameter at its position: PL::Sub has 2 input parameters, and an input written without `:>>` binds the parameter at its position. Bind an existing parameter by name, `in :>> <parameter> = ...;`, or remove the input [root-0/model.sysml:7] (reason: elaboration_calc_input_past_last_formal)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_PAST_LAST_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-input-formal__repeated_formal": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: PM2__plant__diff: reference='PM2::Plant::diff': calc usage PM2::Plant::diff binds parameter PM2::Sub::a 2 times (inputs 'a', 'a'), so its value is not one input. No input binds PM2::Sub::b. Bind each parameter once, by name: `in :>> b = ...;` [root-0/model.sysml:7] (reason: elaboration_calc_input_formal_repeated)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_FORMAL_REPEATED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:calc-output-reference__definition_member": [
    {
     "level": "ERROR",
@@ -760,14 +880,50 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EDGE_DANGLING: <model>: input slot FeatureSlotId(root_declaration=DeclarationId(value=UUID('98b7332b-ac4c-572d-88c0-bb2f906fb76f'))) has no effective formal on selected definition 7d05aaaf-c486-5f42-9cfb-9cfab2de8ec1 (reason: elaboration_bound_input_formal_missing)",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: fx__site__c: reference='fx::Site::c': calc usage fx::Site::c input 'z' has no parameter at its position: fx::Twice has 1 input parameters, and an input written without `:>>` binds the parameter at its position. Bind an existing parameter by name, `in :>> <parameter> = ...;`, or remove the input [root-0/model.sysml:4] (reason: elaboration_calc_input_past_last_formal)",
     "refusal": {
      "items": [
       {
-       "code": "ElaborationCode.SI_EDGE_DANGLING",
-       "reason": "SiteReason.ELABORATION_BOUND_INPUT_FORMAL_MISSING",
-       "source_file": null,
-       "source_line": null
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CALC_INPUT_PAST_LAST_FORMAL",
+       "source_file": "root-0/model.sysml",
+       "source_line": 4
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-usage-result__bare_result__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:4] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 4
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:calc-usage-result__own_result_expression": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:4] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 4
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"
@@ -1425,6 +1581,24 @@
     }
    }
   ],
+  "case:conditional-expression__conditional_resolved_branches__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:6] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:conditional-expression__conditional_unresolved_branch__attribute_value": [
    {
     "level": "ERROR",
@@ -1581,6 +1755,42 @@
        "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
        "source_file": "root-0/model.sysml",
        "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:conditional-expression__conditional_unresolved_branch__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:6] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:constraint-binding__undeclared_input": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EDGE_DANGLING: <model>: input slot FeatureSlotId(root_declaration=DeclarationId(value=UUID('0cc13b56-bba7-52a0-b611-4fcf71785237'))) has no effective formal on selected definition 87bd5ebe-0f48-52ad-b5ce-810a4a861e37 (reason: elaboration_bound_input_formal_missing)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EDGE_DANGLING",
+       "reason": "SiteReason.ELABORATION_BOUND_INPUT_FORMAL_MISSING",
+       "source_file": null,
+       "source_line": null
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"
@@ -2059,6 +2269,42 @@
     }
    }
   ],
+  "case:count-writers__two_dotted_writers": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: <model>: reference='cell_count': the count 'cell_count' has more than one override writer (the dotted override in cw2::Garage::car at line 11, the dotted override in cw2::g at line 12); the generator does not order a dotted override against another override of the same value. Write the count once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:11] (reason: occurrence_count_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.OCCURRENCE_COUNT_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 11
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:deep-override__block_under_outer_dotted": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dob__g__car__inner__x: reference='dob::Host::x': value 'dob__g__car__inner__x' has more than one override writer (dob::Garage::car::inner::x, the dotted override in dob::g at line 7); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:7] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:deep-override__computed_target": [
    {
     "level": "ERROR",
@@ -2077,6 +2323,24 @@
     }
    }
   ],
+  "case:deep-override__dotted_under_outer_block": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dib__g__car__inner__x: reference='dib::Host::x': value 'dib__g__car__inner__x' has more than one override writer (dib::g::car::inner::x, the dotted override in dib::Garage::car at line 6); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:6] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:deep-override__reference_part_target": [
    {
     "level": "ERROR",
@@ -2089,6 +2353,66 @@
        "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_TARGET_MISSING",
        "source_file": "root-0/model.sysml",
        "source_line": 9
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:deep-override__two_dotted_writers__def_and_usage": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dw1__o__inner__x: reference='dw1::Host::x': value 'dw1__o__inner__x' has more than one override writer (the dotted override in dw1::Outer2 at line 6, the dotted override in dw1::o at line 7); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:6] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:deep-override__two_dotted_writers__nested": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dw2__g__car__inner__x: reference='dw2::Host::x': value 'dw2__g__car__inner__x' has more than one override writer (the dotted override in dw2::Garage::car at line 6, the dotted override in dw2::g at line 7); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:6] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:deep-override__two_dotted_writers__reordered": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_REDEFINITION_INVALID: dw3__o__inner__x: reference='dw3::Host::x': value 'dw3__o__inner__x' has more than one override writer (the dotted override in dw3::Outer2 at line 10, the dotted override in dw3::o at line 5); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:5] (reason: elaboration_deep_override_writers_incomparable); SI_REDEFINITION_INVALID: dw3__g__car__inner__x: reference='dw3::Host::x': value 'dw3__g__car__inner__x' has more than one override writer (the dotted override in dw3::Garage::car at line 8, the dotted override in dw3::g at line 4); the generator does not order a dotted override against another override of the same value. Write the value once: keep one override, as a dotted override or as a nested block, and remove the others [root-0/model.sysml:4] (reason: elaboration_deep_override_writers_incomparable)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 5
+      },
+      {
+       "code": "ElaborationCode.SI_REDEFINITION_INVALID",
+       "reason": "SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE",
+       "source_file": "root-0/model.sysml",
+       "source_line": 4
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"
@@ -2293,6 +2617,24 @@
     }
    }
   ],
+  "case:indexed-reference__indexed_reference__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:8] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 8
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:invocation-callable__unsupported_callable__attribute_value": [
    {
     "level": "ERROR",
@@ -2473,6 +2815,24 @@
     }
    }
   ],
+  "case:invocation-callable__unsupported_callable__other_expression_site": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__site__m: reference='fx::Site::m': calc usage fx::Site::m has its own result expression beside the result of its definition fx::Twice; the generator does not build a calc usage with its own result expression. Put the expression in a calc def and type the usage by it [root-0/model.sysml:6] (reason: elaboration_calc_usage_result_expression)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:literal-binding__null": [
    {
     "level": "ERROR",
@@ -2503,6 +2863,204 @@
        "reason": "SiteReason.ELABORATION_LITERAL_BINDING_EMPTY",
        "source_file": null,
        "source_line": null
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__alias_in_def_to_other_parents_members": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: b3::Rack1::servers: reference='b3::Rack1::servers': b3::Rack1::servers lists the parts 'servers' holds as its value `(ra, rb)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:18] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 18
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__alias_to_other_parents_members": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: b3::rack1::servers: reference='b3::rack1::servers': b3::rack1::servers lists the parts 'servers' holds as its value `(ra, rb)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:18] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 18
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__disagrees_with_subsets": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(server_1, spare)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part server_1 : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__dotted": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: md::hall::rack::servers: reference='md::hall::rack::servers': md::hall::rack::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:8] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 8
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__import_of_other_parents_members": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: b3::rack1::servers: reference='b3::rack1::servers': b3::rack1::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:18] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 18
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__list_only__part_usage": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__names_other_parents_members": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: a10::rack1::servers: reference='a10::rack1::servers': a10::rack1::servers lists the parts 'servers' holds as its value `(rack2.a, rack2.b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:13] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 13
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__package_level": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: mp::servers: reference='mp::servers': mp::servers lists the parts 'servers' holds as its value `(a, b)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part a : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:5] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 5
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__repeated_referent": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(server_1, server_1, server_2)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part server_1 : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__shorter_than_count": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::rack::servers: reference='s::rack::servers': s::rack::servers lists the parts 'servers' holds as its value `(server_1)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part server_1 : Server :> servers { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:membership-list__single_value": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: s::car::engine: reference='s::car::engine': s::car::engine lists the parts 'engine' holds as its value `(e1)`; the generator does not read a membership list, so it would build default parts in their place. Declare each member beside the collection as a part that subsets it, `part e1 : Engine :> engine { ... }`. A list is accepted only on the collection's own declaration, naming exactly those parts once each by their bare names, with no copy left over [root-0/model.sysml:7] (reason: elaboration_membership_list_unread)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"

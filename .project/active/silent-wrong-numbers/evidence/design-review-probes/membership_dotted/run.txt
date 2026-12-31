@@ -1,0 +1,9 @@
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "md__hall__rack__total__total",
+      "produced": true,
+      "relative_path": "md__hall__rack__total__total.json",
+      "type_name": "RootModel[float]"
+    
+md__hall__rack__total__total.json 20.0

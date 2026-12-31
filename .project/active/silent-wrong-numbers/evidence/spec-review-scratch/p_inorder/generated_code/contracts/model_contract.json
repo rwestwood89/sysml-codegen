@@ -1,0 +1,29 @@
+{
+  "catalog_schema_version": "3.0.0",
+  "constraint_catalog": null,
+  "evaluation_semantics": "kleene-three-valued",
+  "outputs": [
+    {
+      "channel_name": "PI__plant__diff__r",
+      "field_name": "root",
+      "python_type": "float"
+    }
+  ],
+  "parameters": [
+    {
+      "default_value": 10.0,
+      "entry_type": "design_attribute",
+      "param_group": "pi_params",
+      "python_type": "float",
+      "qualified_name": "PI__plant__big"
+    },
+    {
+      "default_value": 3.0,
+      "entry_type": "design_attribute",
+      "param_group": "pi_params",
+      "python_type": "float",
+      "qualified_name": "PI__plant__small"
+    }
+  ],
+  "semantic_fingerprint": "a9aef30d4546c5a354aed6a298c19d38b14cd86c38c0a6f05898066ab8af9db4"
+}

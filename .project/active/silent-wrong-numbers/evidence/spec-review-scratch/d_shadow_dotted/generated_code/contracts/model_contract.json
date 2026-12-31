@@ -1,0 +1,22 @@
+{
+  "catalog_schema_version": "3.0.0",
+  "constraint_catalog": null,
+  "evaluation_semantics": "kleene-three-valued",
+  "outputs": [
+    {
+      "channel_name": "dsd__h__t__r",
+      "field_name": "root",
+      "python_type": "float"
+    }
+  ],
+  "parameters": [
+    {
+      "default_value": 1.0,
+      "entry_type": "design_attribute",
+      "param_group": "dsd_params",
+      "python_type": "float",
+      "qualified_name": "dsd__h__inner__x"
+    }
+  ],
+  "semantic_fingerprint": "b045b40e36d7af04424eb829e6e2dc97780833b22c322afcc8ceb521250ca6a8"
+}

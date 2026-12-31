@@ -1,0 +1,12 @@
+sysml_codegen from /home/reid/src/sysml-codegen/src/sysml_codegen/__init__.py
+== combinations check_exit=0 generate_exit=0 
+== component_alternatives check_exit=0 generate_exit=0 
+== costed_loop_brayton check_exit=0 generate_exit=0 
+== generic_mfe check_exit=0 generate_exit=0 
+== whole_plant_conversion check_exit=0 generate_exit=0 
+== generic_ife check_exit=0 generate_exit=0 
+== magnet_materials check_exit=0 generate_exit=0 
+== stellarator_09+generic_mfe check_exit=0 generate_exit=0 
+== hif_ife+generic_ife check_exit=0 generate_exit=0 
+== aries_cs_transfer check_exit=1 generate_exit=skipped ERROR: Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: distinct aliases render as 'fuel_system'/'exhaust_atoms_s': reference='aries_plasma_fuel__fuel_system__exhaust_atoms_s' [root-0/design/aries_
+== aries_cs_integrated+aries_cs_transfer check_exit=1 generate_exit=skipped ERROR: Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: distinct aliases render as 'compressor_2'/'temperature_out': reference='aries_nominal_brayton__compressor_2__temperature_out' [root-0/design/

@@ -1,0 +1,23 @@
+{
+  "id": "deep-override__two_dotted_writers__def_and_usage",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      6,
+      7
+    ],
+    "description": "two dotted overrides of one value, `:>> inner.x = 5.0` in the specializing part def `Outer2` and `:>> inner.x = 6.0` in its usage `o`"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_REDEFINITION_INVALID"
+    ],
+    "reasons": [
+      "elaboration_deep_override_writers_incomparable"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_writers::coded::SI_REDEFINITION_INVALID::1"
+    ]
+  }
+}

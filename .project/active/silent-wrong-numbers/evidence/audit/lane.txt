@@ -1,0 +1,15 @@
+HEAD 7604c1c5, licensed default lane: uv run --extra dev pytest tests/ -q -p no:cacheprovider -rfEs
+==== 9 failed, 9503 passed, 11 skipped, 178 deselected in 228.53s (0:03:48) ====
+
+Failing IDs (identical to evidence/baseline/failing.txt):
+tests/study/test_study_cli.py::test_a_missing_or_unknown_tool_is_a_usage_error[argv1-invalid choice: 'bogus' (choose from indicators, preflight, verify, integrate)]
+tests/unit/test_check_ledger_4a.py::test_a_carried_row_that_does_not_exist_at_head_fails
+tests/unit/test_check_ledger_4a.py::test_an_executed_carried_delete_is_not_reported_as_a_missing_carried_row
+tests/unit/test_check_ledger_4a.py::test_an_orphan_row_fails
+tests/unit/test_check_ledger_4a.py::test_an_uncovered_path_fails
+tests/unit/test_check_ledger_4a.py::test_a_row_with_no_reason_fails
+tests/unit/test_check_ledger_4a.py::test_the_candidate_set_is_read_from_the_diff_so_deletions_are_visible
+tests/unit/test_check_ledger_4a.py::test_the_committed_ledger_covers_the_git_derived_set_exactly
+tests/unit/test_check_ledger_4a.py::test_the_paths_check_now_fails_on_either_axis
+
+Skips: the same 11 as evidence/baseline/skipped.txt (9 parity goldens absent, 2 refused-by-design snapshots).

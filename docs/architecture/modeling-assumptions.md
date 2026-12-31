@@ -239,7 +239,7 @@ Exponentiation (`^`, `**`) also builds, in an attribute value and in a calc def'
 
 **NOT supported anywhere, a calc def included:**
 - Functions other than `NumericalFunctions::sum` (for example `RealFunctions::sqrt`): refused with `SI_EXPRESSION_SOURCE_UNSUPPORTED` ("only NumericalFunctions::sum is supported").
-- Conditionals (`if … ? … else …`): refused with `SI_EVIDENCE_INCOMPLETE` (`evidence_resolved_target_missing`) as an attribute value, a binding value, a constraint predicate and a calc def's result (cases `conditional-expression__conditional_resolved_branches__*`). The one place `check` accepts one is a calc usage's own result expression (`…__other_expression_site`), and there the generated package fails when run, because the usage's result expression is dropped (agentic-mbse probe at sysml-codegen `6190f996`, not rerun here).
+- Conditionals (`if … ? … else …`): refused with `SI_EVIDENCE_INCOMPLETE` (`evidence_resolved_target_missing`) as an attribute value, a binding value, a constraint predicate and a calc def's result (cases `conditional-expression__conditional_resolved_branches__*`). A calc usage's own result expression (`…__other_expression_site`) is refused as a whole, whatever the expression, with `SI_EXPRESSION_SOURCE_UNSUPPORTED` (`elaboration_calc_usage_result_expression`; § A calc usage with its own result expression).
 
 ---
 
@@ -365,20 +365,9 @@ the def or on a part usage (the two-level shape, REQ-VBR-11) — it is how a con
 declared on a base def reaches a value or channel supplied by the subtype (e.g. the
 `gamma → lcoe` wiring).
 
-**Every redefinition form carries a value, except dotted expressions.** `:>> attr = v`,
-`attribute :>> attr = v`, `redefines attr = v`, `attribute redefines attr = v` and
-`:>> attr default v` give the same generated value, in a part usage and in a specializing
-part def, through two levels, with a literal or an expression on the right: the value
-builder takes any Feature with a value expression as a writer
-(`elaboration/elaborate.py:902-1011`). A dotted override (`:>> inner.attr = …`) has no
-qualified name, so only the deep-literal pass reads it, and that pass skips anything but a
-literal node (`elaborate.py:1211-1214`): an expression, or `-5.0`, is dropped without a
-diagnostic and the package uses the base value. The block form
-(`part :>> inner { :>> attr = …; }`) keeps any right-hand side. A base written `= v` or
-`:= v` cannot be overridden (SysIDE refuses the redefinition). Part counts follow § 10.
-Probed at `a3429411`, 2026-10-24 (agentic-mbse
-`.project/execution/evidence/redef-forms-20261024/`); backlog
-`[DOTTED-OVERRIDE-EXPRESSION-DROPPED]`.
+**Every redefinition form carries a value.** `:>> attr = v`, `attribute :>> attr = v`, `redefines attr = v`, `attribute redefines attr = v` and `:>> attr default v` give the same generated value, in a part usage and in a specializing part def, through two levels, with a literal or an expression on the right: the value builder takes any Feature with a value expression as a writer (`elaboration/elaborate.py`, `_build_value_nodes`). A dotted override (`:>> inner.attr = …`) carries a literal or an expression too. It has no qualified name, so the deep pass applies it after the value nodes are built (`_apply_dotted_redefinitions`); an expression is built by the same value-node builder as the block form, and its right-hand side resolves from the dotted feature's owner, as KerML reads it. So in `part h : Host { :>> inner.x = q * 2.0; }` the `q` is `h`'s, even when `Inner` has its own `q`; the block form `part :>> inner { :>> x = q * 2.0; }` resolves `q` from inside `inner` and can give a different number (fixtures `tests/fixtures/dotted_override/d_shadow_dotted`, `d_shadow_block`). A dotted override of a computed attribute is refused (`elaboration_deep_override_target_computed`). A base written `= v` or `:= v` cannot be overridden (SysIDE refuses the redefinition). Part counts follow § 10.
+
+**One override writer per value reached by a dotted override.** A value that a dotted override reaches may have no other override: two dotted overrides of one value (`:>> inner.x = 5.0` in `part def Outer2` and `:>> inner.x = 6.0` in its usage), or a dotted override and a nested block override of the same value (in either nesting order), are refused with `SI_REDEFINITION_INVALID` (`elaboration_deep_override_writers_incomparable`). The generator does not order override writers by nesting level, and before this refusal the file's document order decided the number. The form that works: write the value once, as one dotted override or one nested block. A dotted override over a definition default or a specializing definition's value is not a conflict; it wins. Cases `deep-override__two_dotted_writers__*`, `deep-override__dotted_under_outer_block`, `deep-override__block_under_outer_dotted` (the last is refused although it built the right number).
 
 ### Cross-Part Supplied Values (Item 2, REQ-SVM-01..04)
 
@@ -395,8 +384,7 @@ one. Four value-provision shapes are supported (see
 
 Precedence is **usage override > specialized-def `:>>` > base def**. Entry points key by
 the **source attribute's QN**, so two differently-named consumers of one source collapse
-onto one parameter. In shape (c) only a literal applies: a dotted override with any other
-right-hand side is dropped and the entry point keeps the base value (see above). Shapes (b)
+onto one parameter. In shape (c) the dotted override may carry a literal or an expression (see above). Shapes (b)
 and (d) apply an expression too; (a) with an expression has not been probed. (The V11 uncovered-parameter diagnostic once
 documented here was dead by construction and was deleted — REPO-CLEANUP Move C.)
 
@@ -437,6 +425,7 @@ A part that subsets a collection names one of its members. In `part def Rack { p
 | A named member with its own count other than 1 (`part drive_wheels : Wheel[2] :> wheels;`, KerML's own example); a subset of a named member (`a1 :> a` where `a :> servers`); a part subsetting two collections | `occurrence_named_member_form` (`SI_MULTIPLICITY_UNSUPPORTED`) | `named-member__stated_count__part_usage`, `named-member__subset_of_named_member__part_usage` |
 | A named member whose collection is not declared beside it, in the same part, definition or package, or is reached through a feature chain. This includes reusing a package-level part by subsetting it (`part def Site { part facility :> ac_facility; }`); type the part by a definition instead (`part facility : Fac;`) | `occurrence_named_member_not_sibling` (`SI_MULTIPLICITY_UNSUPPORTED`) | `named-member__not_sibling__part_usage`, the four `candidate-es-009__*subsetting*` cases |
 | A collection with named members whose own declaration, or a declaration it redefines, owns a feature that is not a part: a value (`servers : Server[2] { :>> power = 12.0; }`), a new attribute, a port or a constraint, including in a specializing definition. The generator does not carry those features to the named members; write them on each member | `occurrence_named_member_collection_owns_features` (`SI_MULTIPLICITY_UNSUPPORTED`) | `named-member__collection_owns_features__part_usage`, `…__specializing_def` |
+| A membership list written as a part's value: on a part (`part :>> servers = (a, b);`, `part :>> engine = e1;`), at package level (`part servers : Server[2] = (a, b);`) or as a dotted override (`:>> rack.servers = (a, b);`). The generator does not read the list; declare each member as a part that subsets the collection, `part a : Server :> servers { ... }`. The one list accepted is on the collection's own declaration (own or inherited) and names exactly the parts that subset it there, by bare name, once each, with no copy left over (a chain such as `(rack2.a, rack2.b)` is refused even when its parts' slots match: it can name another part's members; so is a bare name that resolves to another part's member, through an alias such as `alias ra for rack2::a;` or an import such as `private import rack2::*;`) (`part :>> servers = (server_1, server_2);` beside `server_1 :> servers` and `server_2 :> servers`, control `membership_list/list_with_subsets`, 35 in TEAx); a dotted list is never accepted | `elaboration_membership_list_unread` (`SI_MULTIPLICITY_UNSUPPORTED`) | the seven `membership-list__*` cases |
 | A redefinition that states no multiplicity and redefines parts with different ones | `occurrence_multiplicity_inherited_ambiguous` (`SI_MULTIPLICITY_UNRESOLVED`) | `part-multiplicity__inherited_ambiguous__expanded_part_usage` |
 
 Named members of a `[*]` collection stay refused (`occurrence_multiplicity_upper_unresolved`): the generator does not treat the named parts as the only members. Build cases: `named-member__redefined_member__part_usage`, `…__specializing_def`, `named-member__stated_count_one__part_usage`; real-TEAx sums in `tests/execution/test_named_subset_members_teax.py`.
@@ -720,7 +709,7 @@ A constraint whose predicate is well formed but not numerical (a Boolean attribu
 
 ### A calc usage with its own result expression
 
-A calc usage that ends its body with its own bare expression (`calc m : Twice { in v = x; v * 3.0 }`) generates, but the expression is ignored: the output is computed from the calc def's expression. In the case found, the usage's input binding `in v = x` is lost as well, so `v` becomes an unbound library-default entry point with a `null` default. Case `calc-usage-result__bare_result__other_expression_site`; control `calc-usage-result__no_bare_result__other_expression_site`. Whether it should be refused is RG1-3 in `c381fb00:.project/active/subset-profile-conformance/rg1-recommendations.md`. Until then, write the expression in the calc def, and use `default` there if a usage must override it.
+A calc usage that ends its body with its own bare expression (`calc m : Twice { in v = x; v * 3.0 }`) is refused with `SI_EXPRESSION_SOURCE_UNSUPPORTED` (`elaboration_calc_usage_result_expression`), on the usage or on any declaration it redefines. The generator builds only a definition's result, and SysIDE drops such a usage's inputs from the member view the generator reads, so building it lost `in v = x` and computed 2.0 where SysIDE gives 3.0. Put the expression in a calc def and type the usage by it; use `default` there if a usage must override it. This answers RG1-3. Cases `calc-usage-result__own_result_expression`, `calc-usage-result__bare_result__other_expression_site` and the four other `…__other_expression_site` cases; control `calc-usage-result__no_bare_result__other_expression_site`, which still builds.
 
 ### Calc def outputs that become manual stubs
 
@@ -747,15 +736,13 @@ A part usage typed by two definitions where neither specializes the other, and b
 ### Multiplicity through redefinition
 
 - A redefinition takes the count and ordering it redefines: `part :>> servers;` over `servers : Server[2]` is two servers, and over `Server[2] ordered` it is refused as ordered, like any ordered collection. Cases `part-multiplicity__redefinition_drops_bounds__expanded_part_usage`, `g1__redefinition_drops_ordered_bounds`; control `part-multiplicity__exact_redefinition__expanded_part_usage`. A redefinition of two parts with different counts that states none is refused (§ 6, Named Members of a Collection). This answers RG1-1.
-- When a multiplicity bound reads a `default` attribute, which override is used depends on where it is and on the `attribute` keyword (probed 2026-10-23, base `attribute n : Integer default 2` or `default := 2`):
-  - In a specializing definition, written with the keyword (`attribute :>> n default 3;` or `attribute :>> n = 3;`): used, three occurrences are built. Case `g2__definition_override_of_referenced_bound`.
-  - In a specializing definition, written without the keyword (`:>> n default 3;` or `:>> n = 3;`): ignored, the default count is built, with no warning.
-  - In a part usage, with or without the keyword: ignored. Case `g2__usage_override_of_referenced_bound`.
-  - `default 3` and `= 3` behave the same in every position. Override the count in a specializing definition with `attribute :>>`. Whether the ignored forms should refuse is RG1-2.
+- When a multiplicity bound reads a `default` attribute, the count comes from the same writer as the attribute's value, chosen by the same rule (silent-wrong-numbers, design D3): a part usage's override (`part pack : Pack { :>> cell_count = 3; }`), then a specializing definition's, then the default. The `attribute` keyword makes no difference, and `default 3` and `= 3` behave the same. Cases `g2__usage_override_of_referenced_bound` (3 occurrences) and `g2__definition_override_of_referenced_bound`; real-TEAx values for every form, two usages of one definition with different counts included, in `tests/execution/test_default_count_teax.py`.
+- A dotted override of the count (`part car : Car { :>> pack.cell_count = 3; }`) is read too, and reaches a collection's named members the way it does for a value: `:>> packs.cell_count = 3` beside `part a : Pack :> packs` builds 3 cells in every pack, `a` included. A count reached by two dotted overrides, or by a dotted override and a usage-level redefinition, is refused (`SI_REDEFINITION_INVALID`), as for a value. Case `count-writers__two_dotted_writers`.
+- A bound attribute declared outside the collection's owning part, for example in an outer part, has no writer there and is still refused with `SI_MULTIPLICITY_UNRESOLVED`.
 
 ### Formal redefinition order
 
-How a skipped formal is diagnosed when a calc usage redefines formals out of order is backlog item `POSITIONAL-FORMAL-REDEFINITION` (`.project/backlog/BACKLOG.md`). Its hazard entry, supplied by EXEC-SUBSET-CONTRACT Item 4, is agentic-mbse `docs/patterns/semantic-hazards.md`, positional input binding (anchor `positional-input-binding`).
+A calc usage's input binds the formal SysIDE resolves for it, and its generated input takes that formal's name (silent-wrong-numbers D5): `in y redefines b = small;` feeds `b`, and an input written without `:>>` binds the parameter at its position, as SysIDE reads it. Two inputs on one formal (`in a = big; in :>> a = small;`) and an input without `:>>` past the definition's last parameter are refused with `SI_BINDING_AMBIGUOUS` (`elaboration_calc_input_formal_repeated`, `elaboration_calc_input_past_last_formal`), every such input in one run; bind each parameter once, by name, `in :>> <parameter> = ...;`. The repeated-parameter message also names each parameter no input binds and the form for it (`in :>> a = big;` when an input named `a` landed elsewhere). Cases `calc-input-formal__repeated_formal`, `calc-input-formal__past_last_formal`; real-TEAx values in `tests/execution/test_calc_input_formal_teax.py`. An input written without `:>>` whose name differs from the parameter at its position (`in b = small; in a = big;` over `Sub { in a; in b; }`) reads two ways, by position (SysIDE binds `small` to `Sub::a`) or by name, and is refused with `SI_BINDING_AMBIGUOUS` (`elaboration_calc_input_name_not_formal`); write the definition's names in its order (`in a = small;`) to bind by position, or `in :>> b = small;` to bind by name. Cases `calc-input-formal__name_not_formal__reversed`, `…__renamed`, `…__fewer`; `…__mixed` is refused as a repeated formal. The hazard entry is agentic-mbse `docs/patterns/semantic-hazards.md`, positional input binding (anchor `positional-input-binding`).
 
 ---
 

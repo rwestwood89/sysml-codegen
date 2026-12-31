@@ -1,0 +1,3 @@
+INFO: Checking /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/spec-review-scratch/p_renamed
+INFO: Built computation graph with 1 modules
+INFO: Generator: builds (1 modules)

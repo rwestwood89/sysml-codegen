@@ -1,0 +1,11 @@
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "PositionalByName__plant__diff__r",
+      "produced": true,
+      "relative_path": "plant__result.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "b
+plant__result.json 7.0

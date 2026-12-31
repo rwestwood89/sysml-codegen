@@ -1,0 +1,4 @@
+inputs:
+{"M__o__mid__inner__x":5.0}
+outputs:
+{"M__o__mid__inner__d__r": 10.0}

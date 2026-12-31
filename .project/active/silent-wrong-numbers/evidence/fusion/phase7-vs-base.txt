@@ -1,0 +1,48 @@
+1,3c1,3
+< == combinations check_exit=0 generate_exit=0 
+< == component_alternatives check_exit=0 generate_exit=0 
+< == costed_loop_brayton check_exit=0 generate_exit=0 
+---
+> == combinations check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: combinations_plasma_chain__plasma_chain__heat_exchangers__evaluate: reference='combinations_plasma_chain::plasma_chain::heat_exchangers::evaluate': calc usage co
+> == component_alternatives check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: component_alternatives__plant__heat_exchangers__evaluate: reference='component_alternatives::plant::heat_exchangers::evaluate': calc usage component_alternatives
+> == costed_loop_brayton check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: costed_loop_brayton__plant__heat_exchangers__evaluate: reference='costed_loop_brayton::plant::heat_exchangers::evaluate': calc usage costed_loop_brayton::plant::
+5c5
+< == whole_plant_conversion check_exit=0 generate_exit=0 
+---
+> == whole_plant_conversion check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: whole_plant_conversion__plant__heat_exchangers__evaluate: reference='whole_plant_conversion::plant::heat_exchangers::evaluate': calc usage whole_plant_conversion
+8c8
+< == stellarator_09+generic_mfe check_exit=0 generate_exit=0 
+---
+> == stellarator_09+generic_mfe check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: stellarator_09__stellaris__divertor__divheat: reference='mfe_power_core::Divertor::divheat': calc usage mfe_power_core::Divertor::divheat input 'target_capture_f
+10,11c10,11
+< == aries_cs_transfer check_exit=1 generate_exit=skipped ERROR: Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: distinct aliases render as 'fuel_system'/'exhaust_atoms_s': reference='aries_plasma_fuel__fuel_system__exhaust_atoms_s' [root-0/design/aries_
+< == aries_cs_integrated+aries_cs_transfer check_exit=1 generate_exit=skipped ERROR: Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: distinct aliases render as 'compressor_2'/'temperature_out': reference='aries_nominal_brayton__compressor_2__temperature_out' [root-0/design/
+---
+> == aries_cs_transfer check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: aries_constituent_inventory__reference_blanket_subset__totals: reference='aries_constituent_inventory::reference_blanket_subset::totals': calc usage aries_consti
+> == aries_cs_integrated+aries_cs_transfer check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: aries_constituent_inventory__reference_blanket_subset__totals: reference='aries_constituent_inventory::reference_blanket_subset::totals': calc usage aries_consti
+aries_cs_integrated_and_aries_cs_transfer check DIFFERS
+aries_cs_transfer check DIFFERS
+diff: /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/fusion/phase7/combinations/generated: No such file or directory
+combinations generated DIFFERS
+combinations check DIFFERS
+diff: /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/fusion/phase7/component_alternatives/generated: No such file or directory
+component_alternatives generated DIFFERS
+component_alternatives check DIFFERS
+diff: /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/fusion/phase7/costed_loop_brayton/generated: No such file or directory
+costed_loop_brayton generated DIFFERS
+costed_loop_brayton check DIFFERS
+generic_ife generated same
+generic_ife check same
+generic_mfe generated same
+generic_mfe check same
+hif_ife_and_generic_ife generated same
+hif_ife_and_generic_ife check same
+magnet_materials generated same
+magnet_materials check same
+diff: /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/fusion/phase7/stellarator_09_and_generic_mfe/generated: No such file or directory
+stellarator_09_and_generic_mfe generated DIFFERS
+stellarator_09_and_generic_mfe check DIFFERS
+diff: /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/fusion/phase7/whole_plant_conversion/generated: No such file or directory
+whole_plant_conversion generated DIFFERS
+whole_plant_conversion check DIFFERS
+no new-reason hit

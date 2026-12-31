@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
+# No deletes (2026-10-28): an agent script once ran `rm -rf /run` through an empty variable.
 # Build and run the TEAx execution lane for one codegen commit.
 # Recipe: the retired verification/run_independent_green.py (git show 7fb488fb^:verification/run_independent_green.py).
 set -euo pipefail
 CG=/home/reid/src/subset-conformance/sysml-codegen
 SHA=$(git -C "$CG" rev-parse "$1"); L=$2
 TX=8d877460ac4f6f264561d916e40c1708adb13397
-rm -rf "$L"; mkdir -p "$L/artifacts" "$L/codegen" "$L/agentic-src"
+if [ -e "$L" ]; then echo "refusing: $L exists; pass a new folder"; exit 1; fi; mkdir -p "$L/artifacts" "$L/codegen" "$L/agentic-src"
 git -C "$CG" archive --format=tar "$SHA" > "$L/artifacts/codegen-${SHA:0:8}.tar"
 tar -xf "$L/artifacts/codegen-${SHA:0:8}.tar" -C "$L/codegen"
 git -C /home/reid/src/teax archive --format=tar "$TX" > "$L/artifacts/teax-8d877460.tar"

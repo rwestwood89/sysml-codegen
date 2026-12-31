@@ -1,0 +1,11 @@
+car__energy.json 6.4
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "cdc__car__pack__total__total",
+      "produced": true,
+      "relative_path": "car__energy.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "base_ou

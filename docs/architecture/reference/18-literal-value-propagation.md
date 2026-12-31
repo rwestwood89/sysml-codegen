@@ -41,7 +41,9 @@ straight off the node.
 
 Deep-path redefinitions (`:>> a.b.c = 0.0`, which parse as anonymous features with no
 qualified name of their own) are applied in a separate sweep,
-`_apply_deep_literal_redefinitions`, before the graph is handed on. That is the one place the
+`_apply_dotted_redefinitions`, before the graph is handed on. A literal is written onto the
+target node; any other value replaces the target node with the one the value-node builder
+makes for it, resolved from the dotted feature's owner. That is the one place the
 elaborator looks a value up rather than being handed it, and it is scoped to features the
 occurrence walk cannot reach by name.
 

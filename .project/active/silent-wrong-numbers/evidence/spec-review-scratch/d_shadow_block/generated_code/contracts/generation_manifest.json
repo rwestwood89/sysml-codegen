@@ -1,0 +1,28 @@
+{
+  "codegen_produced": [
+    "IMPLEMENTATION_BACKLOG.md",
+    "__init__.py",
+    "contracts/generation_manifest.json",
+    "contracts/model_contract.json",
+    "contracts/verify.py",
+    "inputs/__init__.py",
+    "inputs/dsb_params.json",
+    "modules/__init__.py",
+    "modules/dsb/__init__.py",
+    "modules/dsb/h/__init__.py",
+    "modules/dsb/h/inner/__init__.py",
+    "modules/dsb/h/inner/x.py",
+    "modules/dsb/twice.py",
+    "pipelines/__init__.py",
+    "pipelines/pipeline.yaml",
+    "primitives.py",
+    "schemas/__init__.py",
+    "schemas/dsb_params.py",
+    "tests/__init__.py",
+    "tests/test_implementations_runnable.py"
+  ],
+  "handwritten_globs": [
+    "handwritten/**"
+  ],
+  "runtime_globs": []
+}

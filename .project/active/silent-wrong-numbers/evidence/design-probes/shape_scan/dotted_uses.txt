@@ -1,0 +1,6 @@
+dotted dsd::h inner.x element_id_version 4
+   use ExactReferenceUse bare plural False leaf dsd::Host::q
+dotted nest_expr::h inner.x element_id_version 4
+   use ExactReferenceUse bare plural False leaf nest_expr::Host::q
+dotted M::o inner.x element_id_version 4
+   use ExactReferenceUse chain plural False leaf M::src::k

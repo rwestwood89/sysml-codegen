@@ -1,0 +1,29 @@
+{
+  "catalog_schema_version": "3.0.0",
+  "constraint_catalog": null,
+  "evaluation_semantics": "kleene-three-valued",
+  "outputs": [
+    {
+      "channel_name": "cdc__car__pack__total__total",
+      "field_name": "root",
+      "python_type": "float"
+    }
+  ],
+  "parameters": [
+    {
+      "default_value": 3.2,
+      "entry_type": "design_attribute",
+      "param_group": "cdc_params",
+      "python_type": "float",
+      "qualified_name": "cdc__car__pack__cells[0]__capacity"
+    },
+    {
+      "default_value": 3.2,
+      "entry_type": "design_attribute",
+      "param_group": "cdc_params",
+      "python_type": "float",
+      "qualified_name": "cdc__car__pack__cells[1]__capacity"
+    }
+  ],
+  "semantic_fingerprint": "b7a64c3e7bbc21f67206c3b0b5f69d87549241f142dc73353fb9fa38e45ebd96"
+}

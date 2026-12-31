@@ -42,8 +42,10 @@ import hashlib
 import importlib
 import json
 import math
+import operator
 import random
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -75,6 +77,16 @@ OPERATORS = {
     "==": lambda a, b: a == b,
     "!=": lambda a, b: a != b,
 }
+
+_BINARY: dict[str, Callable[[float, float], float]] = {
+    "+": operator.add,
+    "-": operator.sub,
+    "*": operator.mul,
+    "/": operator.truediv,
+    "**": operator.pow,
+    "^": operator.pow,
+}
+_UNARY: dict[str, Callable[[float], float]] = {"+": operator.pos, "-": operator.neg}
 
 
 class VerifyError(common.ToolError):
@@ -171,37 +183,65 @@ def resolve_operand(constraint_id: str, operand: dict, bindings: dict,
     raise VerifyError(f"{constraint_id}: operand {name!r} has an unknown binding kind {kind!r}")
 
 
-def evaluate_operand(constraint_id: str, operand: dict, bindings: dict,
-                     case_inputs, package_inputs, channels) -> tuple[float, int]:
-    """Evaluate literals, bound features and binary products; count feature occurrences.
+def evaluate_operand(
+    constraint_id: str, operand: dict, bindings: dict, case_inputs, package_inputs, channels
+) -> tuple[float, int]:
+    """Recompute arithmetic from bound inputs and oracle channels, counting each feature."""
 
-    Other arithmetic remains unsupported and refuses explicitly. Values come from
-    declared inputs and independent oracle channels, never generated predicates.
-    """
+    def evaluate(child: dict) -> tuple[float, int]:
+        return evaluate_operand(
+            constraint_id, child, bindings, case_inputs, package_inputs, channels
+        )
+
     kind = operand["kind"]
-    if kind == "literal":
-        return float(operand["literal"]["value"]), 0
-    if kind == "feature_ref":
-        return resolve_operand(
-            constraint_id, operand, bindings, case_inputs, package_inputs, channels
-        ), 1
-    if kind == "operator":
-        operator = operand.get("operator")
-        if operator != "*":
-            raise VerifyError(f"{constraint_id}: unsupported arithmetic operator {operator!r}")
+    if kind == "unit":
+        # Unit compatibility was checked before generation. The numeric value is unchanged.
+        return evaluate(operand["value"])
+    if kind in ("literal", "feature_ref"):
+        try:
+            if kind == "literal":
+                value, count = float(operand["literal"]["value"]), 0
+            else:
+                value = resolve_operand(
+                    constraint_id, operand, bindings, case_inputs, package_inputs, channels
+                )
+                count = 1
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise VerifyError(f"{constraint_id}: invalid numeric {kind}: {exc}") from exc
+    elif kind == "operator":
+        symbol = operand.get("operator")
+        if symbol not in _BINARY:
+            raise VerifyError(f"{constraint_id}: unsupported arithmetic operator {symbol!r}")
         children = operand.get("operands", [])
+        if len(children) == 1 and symbol in _UNARY:
+            value, count = evaluate(children[0])
+            return _UNARY[symbol](value), count
         if len(children) != 2:
+            expected = "one or two" if symbol in _UNARY else "two"
             raise VerifyError(
-                f"{constraint_id}: expected two multiplication operands, found {len(children)}"
+                f"{constraint_id}: expected {expected} operands for {symbol!r}, found {len(children)}"
             )
-        left, left_count = evaluate_operand(
-            constraint_id, children[0], bindings, case_inputs, package_inputs, channels
-        )
-        right, right_count = evaluate_operand(
-            constraint_id, children[1], bindings, case_inputs, package_inputs, channels
-        )
-        return left * right, left_count + right_count
-    raise VerifyError(f"{constraint_id}: operand kind {kind!r} cannot be re-derived")
+        left, left_count = evaluate(children[0])
+        right, right_count = evaluate(children[1])
+        if symbol in ("^", "**") and left < 0 and not right.is_integer():
+            raise VerifyError(
+                f"{constraint_id}: negative base {left} with fractional power {right}"
+            )
+        try:
+            value = _BINARY[symbol](left, right)
+        except ZeroDivisionError as exc:
+            raise VerifyError(
+                f"{constraint_id}: division by zero in {left} {symbol} {right}"
+            ) from exc
+        except OverflowError as exc:
+            raise VerifyError(f"{constraint_id}: overflow in {left} {symbol} {right}") from exc
+        count = left_count + right_count
+    else:
+        raise VerifyError(f"{constraint_id}: operand kind {kind!r} cannot be re-derived")
+    # Check intermediate values too. A later power of zero could mask a nonfinite base.
+    if not math.isfinite(value):
+        raise VerifyError(f"{constraint_id}: nonfinite predicate operand cannot be re-derived")
+    return value, count
 
 
 def derive_verdict(constraint_id: str, entry: dict, bindings: dict,
@@ -238,8 +278,6 @@ def derive_verdict(constraint_id: str, entry: dict, bindings: dict,
         value, count = evaluate_operand(
             constraint_id, operand, bindings, case_inputs, package_inputs, channels
         )
-        if not math.isfinite(value):
-            raise VerifyError(f"{constraint_id}: nonfinite predicate operand cannot be re-derived")
         values.append(value)
         resolved += count
     result = OPERATORS[ir["operator"]](values[0], values[1])

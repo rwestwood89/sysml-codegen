@@ -1,12 +1,13 @@
 # Current Work
 
-Updated 30 December 2026 against main `cc6ac4d0`.
+Updated 31 December 2026.
 
 ## Integration work
 
 - PR #23 (`6190f996`) shipped the read-only `sysml-codegen check`. It returns the generator’s answer without writing. Two commits remain on `subset-profile-screen`. Review `d7366431` (source map, corpus script and P-0008) with `53d3cb1b` (closure). Taking the latter alone would omit the supporting moves.
 - The [local audit](active/subset-profile-screen/audit.md) certified phases 0–9. The [plan](active/subset-profile-screen/plan.md) requests a Phase 10 audit. The later close cites agentic-mbse’s `20261022_retire-subset-profile` review. Its verdict was Needs Work. Phase 6 records subsequent fixes and zero differences across 123 package and 173 refusal comparisons. There is no separate Phase 10 certification here.
-- `silent-wrong-numbers` at `aaab825d` is separate from main. Its certification is recorded at `cf1db767`. The calc-input refusal and fusion-tea patch timing still need owner decisions.
+- Adopted the [certified fixes](active/silent-wrong-numbers/audit.md) from aaab825d after the fusion-tea named bindings landed locally at 3c90c5f53. Kept the calc-input refusal. See [design decisions](active/silent-wrong-numbers/design.md#integration-decisions).
+- Integration through fc38065b also repairs study comparison arithmetic, exact repeated producer references in the hourly package and literal plus signs in resource paths. The default suite passed 9,631 tests with 11 skips. All 178 separate execution tests passed with teax 92568c0 and agentic-mbse 69b31552. [Git fixture setup](ledger/ledger-4a.md#reproducing-the-git-checks-in-a-fresh-clone) restores the historical ledger candidate.
 
 ## Merged rollup fixes
 

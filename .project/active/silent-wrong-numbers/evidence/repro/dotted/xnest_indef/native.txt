@@ -1,0 +1,6 @@
+errors: False 
+M::Host::d::a@M::o => 1.0 
+M::Host::x@M::o => 1.0 
+-- redefining features, value in owner (scripts/redefs.py):
+M::Host::d :>> ['M::Dbl::a'] value_in_owner=1.0 
+M::Outer2 :>> ["['inner', 'x']"] value_in_owner=5.0 

@@ -1,0 +1,9 @@
+Whole corpus on HEAD 7604c1c5 (src from this checkout), diff -rq against evidence/corpus/base-a.
+Roots: 523 (216 generated, 307 refused, 0 crashed); per-root status identical to evidence/corpus/final.status.txt.
+diff list: corpus-head-vs-base.txt (107 lines), identical to evidence/corpus/final-vs-base.txt once folder names are normalised.
+
+dc3 8bfdc28 regenerated on HEAD (--package-name dc3_baseline, dc3's .env): generate exit 0; diff -rq against the archived committed exploration/ac_dc_baseline/dc3_baseline: empty.
+
+ruff: 95 findings, identical to evidence/baseline/ruff.txt (line numbers ignored). mypy src/: no issues in 90 files.
+
+Item TEAx tests on HEAD (dc3 venv, --noconftest): test_dotted_override_teax, test_default_count_teax, test_calc_input_formal_teax, test_named_subset_members_teax: 39 passed.

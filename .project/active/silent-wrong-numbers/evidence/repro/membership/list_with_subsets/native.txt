@@ -1,0 +1,3 @@
+errors: False 
+s::Rack::total@s::rack => 35.0 
+s::Rack::servers@s::rack => ['s::rack::server_1', 's::rack::server_2'] 

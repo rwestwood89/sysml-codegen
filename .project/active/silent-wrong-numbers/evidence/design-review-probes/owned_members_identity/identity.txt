@@ -1,0 +1,30 @@
+ov::Site::m
+   owned_members [('OperatorExpression', None, 'b37d7c36'), ('OperatorExpression', None, 'b37d7c36')]
+   owned_features [('OperatorExpression', None, 'b37d7c36'), ('OperatorExpression', None, 'b37d7c36')]
+   owned_elements [('OperatorExpression', None, 'b37d7c36'), ('OperatorExpression', None, 'b37d7c36')]
+   inputs [('ReferenceUsage', 'v', 'aff6626e')]
+   result_expression b37d7c36
+ov::Twice
+   owned_members [('ReferenceUsage', 'v', '25b40082'), ('ReferenceUsage', 'r', '95a64dfc')]
+   owned_features [('ReferenceUsage', 'v', '25b40082'), ('ReferenceUsage', 'r', '95a64dfc')]
+   owned_elements [('ReferenceUsage', 'v', '25b40082'), ('ReferenceUsage', 'r', '95a64dfc')]
+   inputs [('ReferenceUsage', 'v', '25b40082')]
+   result_expression None
+ov::Bare
+   owned_members [('OperatorExpression', None, 'c3748baf'), ('OperatorExpression', None, 'c3748baf')]
+   owned_features [('OperatorExpression', None, 'c3748baf'), ('OperatorExpression', None, 'c3748baf')]
+   owned_elements [('OperatorExpression', None, 'c3748baf'), ('OperatorExpression', None, 'c3748baf')]
+   inputs [('ReferenceUsage', 'a', 'b017242c')]
+   result_expression c3748baf
+ov::Site::k
+   owned_members [('ReferenceUsage', 'x', 'ff5b44f7')]
+   owned_features [('ReferenceUsage', 'x', 'ff5b44f7')]
+   owned_elements [('ReferenceUsage', 'x', 'ff5b44f7')]
+   inputs [('ReferenceUsage', 'x', 'ff5b44f7')]
+   result_expression None
+ov::Site::k2
+   owned_members [('OperatorExpression', None, 'a4261aa4'), ('OperatorExpression', None, 'a4261aa4')]
+   owned_features [('OperatorExpression', None, 'a4261aa4'), ('OperatorExpression', None, 'a4261aa4')]
+   owned_elements [('OperatorExpression', None, 'a4261aa4'), ('OperatorExpression', None, 'a4261aa4')]
+   inputs [('ReferenceUsage', 'y', 'cc1227c5')]
+   result_expression a4261aa4

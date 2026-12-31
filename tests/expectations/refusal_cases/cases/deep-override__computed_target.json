@@ -17,7 +17,7 @@
       "elaboration_deep_override_target_computed"
     ],
     "witnesses": [
-      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_deep_literal_redefinitions::coded::OVERRIDE_TARGET_MISSING::2"
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_redefinitions::coded::OVERRIDE_TARGET_MISSING::2"
     ]
   }
 }

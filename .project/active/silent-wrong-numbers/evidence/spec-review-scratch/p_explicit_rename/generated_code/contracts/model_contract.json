@@ -1,0 +1,29 @@
+{
+  "catalog_schema_version": "3.0.0",
+  "constraint_catalog": null,
+  "evaluation_semantics": "kleene-three-valued",
+  "outputs": [
+    {
+      "channel_name": "PER__plant__diff__r",
+      "field_name": "root",
+      "python_type": "float"
+    }
+  ],
+  "parameters": [
+    {
+      "default_value": 10.0,
+      "entry_type": "design_attribute",
+      "param_group": "per_params",
+      "python_type": "float",
+      "qualified_name": "PER__plant__big"
+    },
+    {
+      "default_value": 3.0,
+      "entry_type": "design_attribute",
+      "param_group": "per_params",
+      "python_type": "float",
+      "qualified_name": "PER__plant__small"
+    }
+  ],
+  "semantic_fingerprint": "85d72db300485d36b6a142295468ea53d79a30bfe83f741abeda50e011c8ca0e"
+}
