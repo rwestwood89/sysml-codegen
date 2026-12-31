@@ -3538,8 +3538,7 @@ class _ExactElaborator:
                     if (
                         node.input_names.get(port) != name
                         or metadata is None
-                        or metadata.qualified_name
-                        != str(getattr(source, "qualified_name", None) or "")
+                        or metadata.python_type != extracted.python_type
                     ):
                         self._unaccounted_input(source, scope, "wrong or missing input port")
                         continue
