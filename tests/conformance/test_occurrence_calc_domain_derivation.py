@@ -240,9 +240,11 @@ def test_unrelated_globally_sole_output_refuses_instead_of_crossing_domains() ->
     [diagnostic] = graph.diagnostics
     assert diagnostic.code is ElaborationCode.SI_OCCURRENCE_MISSING
     assert diagnostic.consumer_display.endswith("__analyzer__ref_analysis")
-    assert diagnostic.detail == (
+    assert diagnostic.detail.startswith(
         f"exact output {output_declaration.to_wire()} has no producer in the consumer domain"
     )
+    assert "dotted path" in diagnostic.detail
+    assert "part_name.calc_name.output_name" in diagnostic.detail
 
     with pytest.raises(ElaborationDiagnosticError) as caught:
         elaborate_model_paths([fixture])

@@ -33,7 +33,7 @@ Current elaboration follows parser redefinition identity. The August 21 filing's
 
 - **[SCALAR-FUNCTION-VOCABULARY] Implemented 2026-12-31** in the scalar-functions pair with agentic-mbse 258fa41f. See [supported expressions](../../docs/architecture/modeling-assumptions.md#supported-operators). Exact standard RealFunctions declarations only. The historical fusion-tea revert rows do not describe equivalent current behavior. DT Fusion Power requires bypass and profile integration. Lifecycle Calendar superseded Levelized Replacement Cost. Keep those models unchanged.
 
-- **[DEEP-QUALIFIED-OUTPUT-WIRING] Wire a deep qualified reference to its concrete calculation output — P2 `[AGENT]`.** The authored shape is `measurement_system::station::array::sensor::core::metric_value` in `tests/fixtures/deep_cross_scope_probe/design.sysml`. The current contract is `SI_OCCURRENCE_MISSING` because no producer exists in the consumer domain, with no captured snapshot. Transition A2 owns that refusal. Implement exact producer wiring as a separate capability; do not restore the removed globally-sole substitution.
+- **[DEEP-QUALIFIED-OUTPUT-WIRING] Wire a deep qualified reference to its concrete calculation output — P2 `[AGENT]`.** The authored shape is `measurement_system::station::array::sensor::core::metric_value` in `tests/fixtures/deep_cross_scope_probe/design.sysml`. The current contract is `SI_OCCURRENCE_MISSING` because no producer exists in the consumer domain, with no captured snapshot. Transition A2 owns that refusal. Implement exact producer wiring as a separate capability; do not restore the removed globally-sole substitution. On 2026-12-31 the SysIDE 0.8.4 live probe found a FeatureReferenceExpression and its Membership with only the output declaration as referent. The six syntax names give no resolved usage identities. The refusal now explains how to write a dotted path. The two-producer execution test in `tests/execution/test_deep_producer_teax.py` returns 13 and 28 with the dotted spelling. Keep this open for parser evidence of each qualified member.
 
 ### [CALC-USAGE-BINDING-LOST-WITH-RESULT-EXPRESSION] A calc usage with its own result expression also loses its input binding — resolved by `silent-wrong-numbers` (2026-10-28)
 
@@ -251,13 +251,9 @@ The identical number reproduces on untouched `catf_mfe_d5` — it was always tru
 
 ---
 
-### [ANCHORING-ARRAYED-DIAGNOSTIC] Arrayed-owner aggregation: reconcile the two spellings — P3, unowned (filed at owner direction, 2026-08-16)
+### [ANCHORING-ARRAYED-DIAGNOSTIC] Resolved 2026-12-31
 
-For an arrayed owner `comp_a : Component[2]`, `sum(comp_a::length)` refuses with `SI_OCCURRENCE_AMBIGUOUS` while `sum(comp_a.length)` resolves to one input per occurrence. Direct one-segment references are deliberately scalar (design D4 of `qualified-reference-occurrence-anchoring`): a direct reference names one owner, so fanning it out would invent a cardinality the model never authored. **[OWNER 2026-08-16]** accepted that policy for the delivering item and filed this instead of reversing it.
-
-Nothing that worked was lost — pre-repair, `sum(comp_a::length)` silently summed the *sibling's* value, so this is the same fix rather than a new break. What remains is author-facing: the diagnostic names neither the candidate occurrences nor the index syntax that would resolve it.
-
-**Scope the diagnostic message first** — that may be the whole fix. Reversing D4 would reopen a ratified design decision and its review, and risks the cardinality drift that item's risk register was written to prevent. Bound recorded at [0002](../product/0002-exact-owner-anchoring.md).
+The August example changed before this repair. Both `sum(comp_a::length)` and `sum(comp_a.length)` bind both members even when used from inside `comp_b`. The regression in `test_usage_owned_reference_anchoring.py` compares exact node identities and counts. Keep the scalar refusal. It now lists up to eight concrete candidates and explains how to model a sum. An index is not suggested because that use remains unsupported.
 
 ### [CATF-DIVERTOR-GATE] Divertor addition + HeatLoadBalance gating, CATF derivative — P3, unowned (filed at owner direction, 2026-08-13)
 

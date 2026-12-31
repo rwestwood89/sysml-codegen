@@ -3371,12 +3371,23 @@ class _ExactElaborator:
                 )
                 edge = self._follow_alias(edges[0], set())
             except _ReferenceResolutionError as error:
+                detail = error.detail
+                if (
+                    error.reason is SiteReason.ELABORATION_CALCULATION_OUTPUT_UNPRODUCED
+                    and use.form == "qualified"
+                    and len(use.path.segments) == 1
+                ):
+                    detail += (
+                        ". The qualified reference identifies the output declaration only. "
+                        "Use a dotted path from a visible part through the calculation usage "
+                        "to its output, for example part_name.calc_name.output_name."
+                    )
                 self._diagnose(
                     error.code,
                     pending.consumer.node_id,
                     pending.consumer.display_path,
                     pending.consumer.input_names[pending.port],
-                    error.detail,
+                    detail,
                     reference=use.authored_text,
                     location=pending.location,
                     reason=error.reason,

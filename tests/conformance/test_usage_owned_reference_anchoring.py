@@ -67,7 +67,7 @@ ENCLOSING_SIBLING = f"{COMBINED_PREFIX}__comp_b__length"
 
 
 @functools.cache
-def elaborated(fixture: str) -> InstanceGraph:
+def elaborated(fixture: str | Path) -> InstanceGraph:
     """The lenient graph of one fixture root, elaborated once per session.
 
     Lenient, because several controls exist to carry a diagnostic rather than raise;
@@ -494,6 +494,34 @@ def test_arrayed_exact_owner_refuses_rather_than_answering() -> None:
 
     assert diagnostic_codes(graph) == Counter({ElaborationCode.SI_OCCURRENCE_AMBIGUOUS: 1})
     assert consumer.inputs == {}
+    detail = graph.diagnostics[0].detail
+    assert "comp_a[0]" in detail and "comp_a[1]" in detail
+    assert "sum(parts.value)" in detail
+
+
+@pytest.mark.parametrize("separator", ["::", "."])
+def test_sum_over_arrayed_owner_reads_both_occurrences_and_no_sibling(tmp_path, separator):
+    (tmp_path / "plant.sysml").write_text(
+        """package P {
+        private import ScalarValues::*;
+        private import NumericalFunctions::sum;
+        part def Child { attribute length : Real; }
+        part def Parent {
+            part comp_a : Child[2] { :>> length = 3.0; }
+            part comp_b : Child {
+                :>> length = 7.0;
+                attribute agg : Real = sum(comp_a{separator}length);
+            }
+        }
+        part plant : Parent;
+        }""".replace("{separator}", separator)
+    )
+    graph = elaborated(tmp_path)
+    assert not graph.diagnostics
+    consumer = calc(graph, "P__plant__comp_b__agg")
+    assert Counter(consumer.inputs.values()) == Counter(
+        NodeRef(attr(graph, f"P__plant__comp_a[{i}]__length").node_id) for i in range(2)
+    )
 
 
 # ---------------------------------------------------------------------------

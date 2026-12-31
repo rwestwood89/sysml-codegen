@@ -705,9 +705,15 @@ class OccurrenceIndex:
                 else:
                     shared_prefix = False
             if not plural and len(selected) != 1:
+                paths = sorted(item.display_path for item in selected)
+                candidates_text = ", ".join(paths[:8])
+                if len(paths) > 8:
+                    candidates_text += f", ... and {len(paths) - 8} more"
                 raise OccurrenceResolutionError(
                     ElaborationCode.SI_OCCURRENCE_AMBIGUOUS,
-                    f"exact containment step {slot!r} has {len(selected)} concrete occurrences",
+                    f"exact containment step {slot!r} has {len(selected)} concrete occurrences "
+                    f"({candidates_text}). A scalar needs one named owner. To add all members, "
+                    "use a collection expression such as sum(parts.value).",
                     reason=SiteReason.OCCURRENCE_CONTAINMENT_STEP_AMBIGUOUS,
                 )
             states = tuple(item.occurrence_id for item in selected)
