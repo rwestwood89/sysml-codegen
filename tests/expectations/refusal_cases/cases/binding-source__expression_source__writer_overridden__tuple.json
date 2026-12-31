@@ -3,15 +3,24 @@
   "construct": {
     "file": "model.sysml",
     "lines": [
-      5,
-      5
+      3,
+      4
     ],
-    "description": "Base::t binds xs to (a, b) and Derived redefines t in d1"
+    "description": "A declared value collection cannot use a scalar field. Original case covers Base::t binds xs to (a, b) and Derived redefines t in d1"
   },
   "generator": {
-    "outcome": "generated",
-    "codes": [],
-    "reasons": [],
+    "outcome": "refused",
+    "codes": [
+      "SI_MULTIPLICITY_UNSUPPORTED",
+      "SI_MULTIPLICITY_UNSUPPORTED"
+    ],
+    "reasons": [
+      "value_multiplicity_unsupported",
+      "value_multiplicity_unsupported"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_value_cardinality::coded::SI_MULTIPLICITY_UNSUPPORTED::1"
+    ],
     "stubs": [
       {
         "output": "fx::Total2::r",

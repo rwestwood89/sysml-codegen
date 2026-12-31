@@ -401,6 +401,17 @@
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_connectors::coded::SI_BINDING_CONNECTOR_UNSUPPORTED::1": [
       "binding-connector__defaulted_input"
+    ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_value_cardinality::coded::SI_MULTIPLICITY_UNSUPPORTED::1": [
+      "binding-source__expression_source__owner_other",
+      "binding-source__expression_source__owner_other__calc_definition_owner",
+      "binding-source__expression_source__owner_uninstantiated",
+      "binding-source__expression_source__writer_overridden",
+      "binding-source__expression_source__writer_overridden__tuple",
+      "binding-source__scalar_actual__owner_instantiated",
+      "binding-source__self_reference_source__owner_uninstantiated",
+      "part-multiplicity__attribute_multiplicity__attribute_usage",
+      "value-multiplicity__hourly_input"
     ]
   },
   "unwitnessed": {

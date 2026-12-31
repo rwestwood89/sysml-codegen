@@ -288,6 +288,42 @@
     }
    }
   ],
+  "case:binding-source__expression_source__owner_other": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: fx::Total::xs: reference='fx::Total::xs': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:3] (reason: value_multiplicity_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:binding-source__expression_source__owner_other__calc_definition_owner": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: fx::Total::xs: reference='fx::Total::xs': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:3] (reason: value_multiplicity_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:binding-source__expression_source__owner_package": [
    {
     "level": "ERROR",
@@ -303,6 +339,84 @@
       }
      ],
      "kind": "RefusalKind.READINESS"
+    }
+   }
+  ],
+  "case:binding-source__expression_source__owner_uninstantiated": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: fx::Total::xs: reference='fx::Total::xs': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:3] (reason: value_multiplicity_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:binding-source__expression_source__writer_overridden": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: fx::Total::xs: reference='fx::Total::xs': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:3] (reason: value_multiplicity_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:binding-source__expression_source__writer_overridden__tuple": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: fx::Total::xs: reference='fx::Total::xs': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:3] (reason: value_multiplicity_unsupported); SI_MULTIPLICITY_UNSUPPORTED: fx::Total2::xs: reference='fx::Total2::xs': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:4] (reason: value_multiplicity_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      },
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 4
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:binding-source__scalar_actual__owner_instantiated": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: fx::Total::xs: reference='fx::Total::xs': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:3] (reason: value_multiplicity_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
     }
    }
   ],
@@ -393,6 +507,24 @@
       }
      ],
      "kind": "RefusalKind.READINESS"
+    }
+   }
+  ],
+  "case:binding-source__self_reference_source__owner_uninstantiated": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: fx::Total::xs: reference='fx::Total::xs': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:3] (reason: value_multiplicity_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
     }
    }
   ],
@@ -3512,6 +3644,24 @@
     }
    }
   ],
+  "case:part-multiplicity__attribute_multiplicity__attribute_usage": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: fx::Rack::loads: reference='fx::Rack::loads': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:5] (reason: value_multiplicity_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 5
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:part-multiplicity__inherited_ambiguous__expanded_part_usage": [
    {
     "level": "ERROR",
@@ -3891,6 +4041,24 @@
        "reason": "SiteReason.OCCURRENCE_CONTAINMENT_STEP_AMBIGUOUS",
        "source_file": "root-0/model.sysml",
        "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
+  "case:value-multiplicity__hourly_input": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_MULTIPLICITY_UNSUPPORTED: Hourly::Double::power: reference='Hourly::Double::power': A scalar value field needs exactly one element. This multiplicity cannot be preserved by the scalar interface. Use a series implementation with explicit indexing or a separate scalar for each value. [root-0/model.sysml:3] (reason: value_multiplicity_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED",
+       "reason": "SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"

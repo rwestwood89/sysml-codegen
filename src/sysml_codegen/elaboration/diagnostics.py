@@ -69,6 +69,7 @@ class SiteReason(StrEnum):
     CONSTRAINT_PROFILE_BLOCKED = "constraint_profile_blocked"
     BINDING_SOURCE_FORM_UNSUPPORTED = "binding_source_form_unsupported"
     BINDING_CONNECTOR_UNSUPPORTED = "binding_connector_unsupported"
+    VALUE_MULTIPLICITY_UNSUPPORTED = "value_multiplicity_unsupported"
     EXTRACTION_TYPING_TARGET_UNSUPPORTED = "extraction_typing_target_unsupported"
     ELABORATION_NO_EXECUTABLE_CONTENT = "elaboration_no_executable_content"
     GENERATION_CONSTRAINT_NAME_UNSAFE = "generation_constraint_name_unsafe"

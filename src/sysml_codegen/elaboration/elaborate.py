@@ -620,6 +620,44 @@ class _EffectiveInputFormalSelector:
 
 
 class _ExactElaborator:
+    def _screen_value_cardinality(self) -> None:
+        """A scalar value field must require exactly one element.
+
+        Check the declaration itself, including unbound formals in generated
+        library modules. A usage with no local bound may inherit the formal's
+        bound. Part multiplicity remains the occurrence builder's job.
+        """
+        for kind in ("AttributeUsage", "ReferenceUsage", "CalculationUsage"):
+            for feature in SysideAdapter.elements_of_type(self._model, kind):
+                stated = getattr(feature, "multiplicity", None)
+                if stated is None:
+                    continue
+                upper = getattr(stated, "upper_bound", None)
+                lower = getattr(stated, "lower_bound", None)
+
+                def one(bound: Any) -> bool:
+                    return (
+                        bound is not None
+                        and SysideAdapter.is_instance(bound, "LiteralInteger")
+                        and bound.value == 1
+                    )
+
+                if one(upper) and (lower is None or one(lower)):
+                    continue
+                reference, location = authored_site(feature)
+                self._diagnose(
+                    ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED,
+                    None,
+                    reference or "<value>",
+                    None,
+                    "A scalar value field needs exactly one element. This multiplicity "
+                    "cannot be preserved by the scalar interface. Use a series implementation "
+                    "with explicit indexing or a separate scalar for each value.",
+                    reference=reference,
+                    location=location,
+                    reason=SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED,
+                )
+
     def _screen_connectors(self) -> None:
         """An explicit equality does not select a source or authorize a default."""
         # In SysIDE 0.8.4 a SysML binding usage is invisible in a KerML
@@ -897,6 +935,8 @@ class _ExactElaborator:
             if not self._readiness:
                 self._audit_calculation_inputs()
         self._finish_readiness()
+        if not self._graph.diagnostics:
+            self._screen_value_cardinality()
         self._graph.validate()
         if self._strict and self._graph.diagnostics:
             raise GraphValidationError(list(self._graph.diagnostics))

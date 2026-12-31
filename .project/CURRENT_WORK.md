@@ -4,6 +4,8 @@ Updated 31 December 2026.
 
 ## Integration work
 
+- The [cardinality check](research/20261231-calculation-coverage.md) blocks non-singleton scalar fields before generation and snapshot capture. Literal singleton inputs still work and part expansion is unchanged. Use a manual time loop with a sealed data source for hourly studies until a series interface exists.
+
 - [Connector coverage](research/20261231-calculation-coverage.md) blocks an active explicit binding before generation or capture can silently keep a different default. Source checks report omitted actions, states and their nested calculations. The companion agentic-mbse adapter exposes the corresponding SysIDE element types.
 
 - Effective calculation inputs are reconciled with the completed graph, including renamed formals, typed literals, producer occurrence and unbound defaults. The source and package boundaries still share readers. See [coverage limits](research/20261231-calculation-coverage.md).
