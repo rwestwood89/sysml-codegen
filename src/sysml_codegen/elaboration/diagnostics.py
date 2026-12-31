@@ -34,6 +34,7 @@ class ElaborationCode(StrEnum):
     EXTRACTION_DIAGNOSTIC_BLOCKING = "EXTRACTION_DIAGNOSTIC_BLOCKING"
     #: A calc input whose parameter is not one clear formal (silent-wrong-numbers D6).
     SI_BINDING_AMBIGUOUS = "SI_BINDING_AMBIGUOUS"
+    SI_BINDING_CONNECTOR_UNSUPPORTED = "SI_BINDING_CONNECTOR_UNSUPPORTED"
     #: Not a statement about the model. This one names a defect in the
     #: generator itself, so a user can tell "your model" from "our bug".
     SI_INTERNAL_DEFECT = "SI_INTERNAL_DEFECT"
@@ -67,6 +68,7 @@ class SiteReason(StrEnum):
     ELABORATION_ASSERTED_CONSTRAINT_UNATTACHED = "elaboration_asserted_constraint_unattached"
     CONSTRAINT_PROFILE_BLOCKED = "constraint_profile_blocked"
     BINDING_SOURCE_FORM_UNSUPPORTED = "binding_source_form_unsupported"
+    BINDING_CONNECTOR_UNSUPPORTED = "binding_connector_unsupported"
     EXTRACTION_TYPING_TARGET_UNSUPPORTED = "extraction_typing_target_unsupported"
     ELABORATION_NO_EXECUTABLE_CONTENT = "elaboration_no_executable_content"
     GENERATION_CONSTRAINT_NAME_UNSAFE = "generation_constraint_name_unsafe"

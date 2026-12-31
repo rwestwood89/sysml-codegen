@@ -126,6 +126,24 @@
     }
    }
   ],
+  "case:binding-connector__defaulted_input": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_CONNECTOR_UNSUPPORTED: Connection::plant: reference='Connection::plant': The generator cannot solve a binding connector. For a one-way calculation input, write an explicit named input inside the calculation usage. [root-0/model.sysml:7] (reason: binding_connector_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_CONNECTOR_UNSUPPORTED",
+       "reason": "SiteReason.BINDING_CONNECTOR_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:binding-source__expression_source__owner_instantiated": [
    {
     "level": "ERROR",

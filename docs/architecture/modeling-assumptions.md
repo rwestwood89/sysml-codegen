@@ -787,3 +787,9 @@ generated inputs (V11, the boundary abort once named here, retired — REPO-CLEA
 - [Architecture Overview](overview.md) -- Top-level pipeline summary and reading guide
 - [Reference Documentation](reference/) -- Detailed design documentation for each pipeline component
 - [Verification Matrix](verification-matrix.md) -- REQ-to-test traceability
+
+### Explicit bindings, actions and states
+
+Use a named input such as `in :>> demand = load;` inside a calculation usage for a one-way dependency. An explicit SysML `bind` states an equality. Live generation, checking and snapshot capture reject active binding connectors with `SI_BINDING_CONNECTOR_UNSUPPORTED`. A connector owned by a part with no occurrences is reported as inactive. Recapture an earlier snapshot from its source for this check.
+
+Actions and states are outside the scalar execution model. Source loads warn with `behavior_omitted` for action and state declarations and calculations nested inside them. A generated calculation outside those behaviors can still execute. The warning means its execution does not follow an action schedule or state machine.

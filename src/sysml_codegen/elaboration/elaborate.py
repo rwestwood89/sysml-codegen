@@ -164,7 +164,6 @@ def _announce_stubs(calculation: str, compilation: ExactCalcDefCompilationResult
         )
 
 
-
 class ElaborationError(Exception):
     """A strict elaboration stopped on every collected blocking binding form."""
 
@@ -600,8 +599,7 @@ class _EffectiveInputFormalSelector:
                 reference, location = authored_site(candidate)
                 raise ElaborationInvariantError(
                     ElaborationCode.SI_REDEFINITION_INVALID,
-                    "native input view repeats declaration "
-                    f"{reference or candidate_id.to_wire()}",
+                    f"native input view repeats declaration {reference or candidate_id.to_wire()}",
                     reference=reference,
                     location=location,
                 )
@@ -622,6 +620,57 @@ class _EffectiveInputFormalSelector:
 
 
 class _ExactElaborator:
+    def _screen_connectors(self) -> None:
+        """An explicit equality does not select a source or authorize a default."""
+        # In SysIDE 0.8.4 a SysML binding usage is invisible in a KerML
+        # BindingConnector query even with include_subtypes=True. Both may
+        # be anonymous, so the qualified declaration index is insufficient.
+        seen = set()
+        for kind in ("BindingConnectorAsUsage", "BindingConnector"):
+            for binding in SysideAdapter.elements_of_type(self._model, kind, include_subtypes=True):
+                identity = SysideAdapter.element_id(binding)
+                if identity in seen:
+                    continue
+                seen.add(identity)
+                owner = semantic_owner(binding)
+                reference, location = authored_site(binding)
+                context, _ = authored_site(owner)
+                if self._attachment(owner)[1] == "owner_has_no_occurrences":
+                    logger.warning("inactive_binding_connector %s at %s", context, location)
+                    continue
+                self._diagnose(
+                    ElaborationCode.SI_BINDING_CONNECTOR_UNSUPPORTED,
+                    None,
+                    context or "<binding connector>",
+                    None,
+                    "The generator cannot solve a binding connector. For a one-way calculation "
+                    "input, write an explicit named input inside the calculation usage.",
+                    reference=reference or context,
+                    location=location,
+                    reason=SiteReason.BINDING_CONNECTOR_UNSUPPORTED,
+                )
+
+    def _warn_omitted_behavior(self) -> None:
+        """Name the behaviors the scalar graph does not execute, including nested calcs."""
+        behavior = set()
+        for kind in ("ActionDefinition", "ActionUsage", "StateDefinition", "StateUsage"):
+            for element in SysideAdapter.elements_of_type(self._model, kind):
+                behavior.add(SysideAdapter.element_id(element))
+                name, place = authored_site(element)
+                logger.warning("behavior_omitted %s %s at %s", kind, name or "<anonymous>", place)
+        if not behavior:
+            return
+        for calc in SysideAdapter.elements_of_type(self._model, "CalculationUsage"):
+            parent = getattr(calc, "owner", None)
+            while parent is not None:
+                if SysideAdapter.element_id(parent) in behavior:
+                    name, place = authored_site(calc)
+                    logger.warning(
+                        "behavior_omitted nested calculation %s at %s", name or "<anonymous>", place
+                    )
+                    break
+                parent = getattr(parent, "owner", None)
+
     def __init__(
         self,
         model: Any,
@@ -832,6 +881,8 @@ class _ExactElaborator:
         return result
 
     def run(self) -> InstanceGraph:
+        self._screen_connectors()
+        self._warn_omitted_behavior()
         self._check_membership_lists()
         self._build_value_nodes()
         dotted = self._apply_dotted_redefinitions()
@@ -1230,8 +1281,7 @@ class _ExactElaborator:
             reference, location = _group_site(candidates)
             raise ElaborationInvariantError(
                 ElaborationCode.SI_REDEFINITION_INVALID,
-                f"exact scope {scope!r} has incomparable value writers "
-                f"{_group_names(candidates)}",
+                f"exact scope {scope!r} has incomparable value writers {_group_names(candidates)}",
                 reference=reference,
                 location=location,
                 reason=SiteReason.ELABORATION_VALUE_WRITERS_INCOMPARABLE,
@@ -1654,9 +1704,7 @@ class _ExactElaborator:
             self._writer_scope(node.scope),
         )
         if precedence.conflict is not None:
-            self._refused_dotted.update(
-                SysideAdapter.element_id(item.feature) for item in dotted
-            )
+            self._refused_dotted.update(SysideAdapter.element_id(item.feature) for item in dotted)
             sites = sorted(self._writer_description(item.element) for item in precedence.conflict)
             self._diagnose(
                 ElaborationCode.SI_REDEFINITION_INVALID,
@@ -2542,9 +2590,7 @@ class _ExactElaborator:
             )
         consumer.unbound_formals = tuple(unbound)
 
-    def _refused_calc_inputs(
-        self, usage: Any, definition: Any, consumer: CalcNode
-    ) -> set[UUID]:
+    def _refused_calc_inputs(self, usage: Any, definition: Any, consumer: CalcNode) -> set[UUID]:
         """Refuse the calc inputs whose formal is not one clear parameter (design D5, D6).
 
         Read before any member's identity: two inputs on one formal, or an unprefixed input
@@ -2586,9 +2632,7 @@ class _ExactElaborator:
                 refused.add(SysideAdapter.element_id(member))
                 continue
             for formal in formals:
-                by_formal[self._slots.slot_of(declaration_id_for(formal))].append(
-                    (member, formal)
-                )
+                by_formal[self._slots.slot_of(declaration_id_for(formal))].append((member, formal))
         # The parameters no input binds, in definition order: what a repeated formal left out.
         unbound = [
             self._feature(formal_id)
