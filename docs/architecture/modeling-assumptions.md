@@ -237,8 +237,14 @@ Static evaluation and FORMULA compilation support:
 
 Exponentiation (`^`, `**`) also builds, in an attribute value and in a calc def's result (probed 2026-10-23). In dc3, five `^` expressions (`annual_energy_balance.sysml:46-58`) give the native value in the generated package (dc3 audit, 2026-10-24); `**` values were not checked.
 
-**NOT supported anywhere, a calc def included:**
-- Functions other than `NumericalFunctions::sum` (for example `RealFunctions::sqrt`): refused with `SI_EXPRESSION_SOURCE_UNSUPPORTED` ("only NumericalFunctions::sum is supported").
+**Scalar functions in generated calculations.** Use the standard `RealFunctions::sqrt(x)`, `RealFunctions::floor(x)`, `RealFunctions::min(x, y)` and `RealFunctions::max(x, y)` in computed attributes or value-bearing calc definition members. Live loading requires the companion agentic-mbse scalar declarations (258fa41f). The reference walk checks declaration identity and arity. The renderer checks the qualified IR name and number of arguments. Only `NumericalFunctions::sum` marks a collection.
+
+The generated functions require finite real inputs. A negative square root raises a domain error. Floor rounds toward negative infinity and returns an integer before the pipeline's numeric conversion. The two bounds compare both values. Nested calls retain their dependencies. Existing constraint and calculation binding restrictions still apply. Give a formula its own attribute and bind that attribute by name.
+
+On SysIDE 0.8.4 the native compiler rejected a computed attribute using `RealFunctions::max` as unavailable for model-level evaluation. Keep paired native baselines on their tested formulas when native evaluation is required.
+
+**Unsupported expressions**
+- Other ordinary functions, including `ScalarFunctions::max`, return `SI_EXPRESSION_SOURCE_UNSUPPORTED`.
 - Conditionals (`if … ? … else …`): refused with `SI_EVIDENCE_INCOMPLETE` (`evidence_resolved_target_missing`) as an attribute value, a binding value, a constraint predicate and a calc def's result (cases `conditional-expression__conditional_resolved_branches__*`). A calc usage's own result expression (`…__other_expression_site`) is refused as a whole, whatever the expression, with `SI_EXPRESSION_SOURCE_UNSUPPORTED` (`elaboration_calc_usage_result_expression`; § A calc usage with its own result expression).
 
 ---

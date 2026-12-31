@@ -184,6 +184,10 @@ def generate_implementation(
         context["output_expressions"] = auto_impl.output_expressions
         context["output_count"] = auto_impl.output_count
         context["single_output_expression"] = auto_impl.single_output_expression
+        context["uses_real_functions"] = any(
+            "_sysml_real(" in step.expression
+            for step in [*auto_impl.execution_steps, *auto_impl.output_expressions]
+        )
         template = template_env.get_template("auto_implementation.py.jinja2")
     else:
         template = template_env.get_template("implementation_stencil.py.jinja2")

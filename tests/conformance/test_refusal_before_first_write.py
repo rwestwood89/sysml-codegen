@@ -4,12 +4,14 @@ Since Phase 4 every model refusal is decided by ``prepare``, before the destinat
 inspected, cleared, created or written (design D3, D4). Every 2a case the generator refuses
 is run through ``run_codegen`` under each destination flag set, into a populated and into an
 empty destination. The tree must be byte-identical afterwards, with no file added or
-removed, and the run must log exactly one refusal record, equal to the one the base commit
-logged for that case (``tests/expectations/refusal_cases/refusal_records.json``).
+removed, and the run must log exactly one refusal record, equal to the stored record
+for that case (``tests/expectations/refusal_cases/refusal_records.json``).
 
 ``check --output`` gets the same matrix, without the flags it does not take (design D6): the
 same tree check, the same single record, and the same ``Refused`` (step, refusal and message)
 that ``generate`` hands to the logger for that case.
+
+The scalar-function update changes only the call list in the nine unsupported-call messages.
 
 The one stated change (design D4) has its own test below: a model refused by its last check,
 run against a destination holding a symlink, now reports the model's refusal where the base
