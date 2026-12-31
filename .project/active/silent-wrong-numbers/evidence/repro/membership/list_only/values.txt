@@ -1,0 +1,4 @@
+inputs:
+{"s__rack__servers[0]__power":10.0,"s__rack__servers[1]__power":10.0}
+outputs:
+{"s__rack__total__total": 20.0}

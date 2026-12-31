@@ -9,7 +9,7 @@ import pytest
 from agentic_mbse.sysml.syside_adapter import SysideAdapter
 
 from sysml_codegen.elaboration import ElaborationCode, ElaborationDiagnosticError
-from sysml_codegen.elaboration.diagnostics import ElaborationInvariantError
+from sysml_codegen.elaboration.diagnostics import ElaborationInvariantError, SiteReason
 from sysml_codegen.elaboration.identity import DeclarationId, OccurrenceId
 from sysml_codegen.elaboration.occurrence import (
     FeatureSlotIndex,
@@ -433,3 +433,36 @@ def test_a_subsetting_added_by_one_redefinition_makes_a_member_only_there() -> N
     assert rack_b == {"ns__rack_b__servers[0]", "ns__rack_b__servers[1]", "ns__rack_b__spare"}
     assert _occurrence_named(occurrences, "ns__rack_a__spare").member_of_slot is not None
     assert _occurrence_named(occurrences, "ns__rack_b__spare").member_of_slot is None
+
+
+def _default_count_usage() -> SysMLDataExtractor:
+    extractor = SysMLDataExtractor([FIXTURES_DIR / "default_count" / "default_count_usage"])
+    assert extractor.load_models()
+    return extractor
+
+
+def test_count_check_refuses_when_recorded_writer_differs(monkeypatch) -> None:
+    """The count check (silent-wrong-numbers D3) refuses a count whose recorded writer is
+    not its bound attribute's value writer, and is silent when they agree."""
+    extractor = _default_count_usage()
+    recorded = build_occurrence_index(
+        extractor.model, build_feature_slot_index(extractor.model)
+    ).count_writers()
+    # The usage's ``:>> cell_count = 3`` is the one writer the count reads.
+    assert [str(getattr(writer, "qualified_name", "")) for writer in recorded.values()] == [
+        "Packs::pack::cell_count"
+    ]
+    elaborate(extractor.model, extractor.extract_calculation_definitions())
+
+    base = _by_qn(extractor.model, "AttributeUsage", "Packs::Pack::cell_count")
+    original = OccurrenceIndex.count_writers
+
+    def perturbed(self: OccurrenceIndex) -> dict[Any, Any]:
+        return {key: base for key in original(self)}
+
+    monkeypatch.setattr(OccurrenceIndex, "count_writers", perturbed)
+    with pytest.raises(ElaborationDiagnosticError) as excinfo:
+        elaborate(extractor.model, extractor.extract_calculation_definitions())
+    assert [
+        (diagnostic.code, diagnostic.reason) for diagnostic in excinfo.value.diagnostics
+    ] == [(ElaborationCode.SI_INTERNAL_DEFECT, SiteReason.ELABORATION_COUNT_WRITER_DISAGREES)]

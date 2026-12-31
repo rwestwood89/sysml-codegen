@@ -1,0 +1,4 @@
+inputs:
+{"PositionalByName__plant__big":10.0,"PositionalByName__plant__small":3.0}
+outputs:
+{"plant__result": 7.0}

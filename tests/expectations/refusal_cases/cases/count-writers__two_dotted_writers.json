@@ -1,0 +1,23 @@
+{
+  "id": "count-writers__two_dotted_writers",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      11,
+      12
+    ],
+    "description": "a count reached by two nested dotted overrides, `:>> pack.cell_count = 3` in `Garage::car` and `:>> car.pack.cell_count = 4` in `g`"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_REDEFINITION_INVALID"
+    ],
+    "reasons": [
+      "occurrence_count_writers_incomparable"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/occurrence.py::_modeled_integer_bound::coded-fixed::SI_REDEFINITION_INVALID::2"
+    ]
+  }
+}

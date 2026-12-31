@@ -1,0 +1,32 @@
+# Generated Pipeline Configuration for generated_code
+#
+# Auto-generated from SysML calc def dependency analysis
+# DO NOT EDIT - Regenerate using code generator
+
+metadata:
+  run_description: "Generated pipeline for generated_code"
+  output_folder: "generated_code_results"
+
+modules:
+  # Entry point - load inputs from JSON
+  entry_fusion:
+    module_type: EntryPoint
+    inputs:
+      positional_reversed_params: PositionalReversedParams ../inputs/positional_reversed_params.json
+
+
+  # positionalreversed.SubModule
+  positionalreversed__plant__diff:
+    module_type: positionalreversed.SubModule
+    inputs:
+      a: float positional_reversed_params.PositionalReversed__plant__big
+      b: float positional_reversed_params.PositionalReversed__plant__small
+    outputs:
+      root: RootModel[float] PositionalReversed__plant__diff__r
+
+
+  # Exit point - capture all results
+  exit_point:
+    module_type: ExitPoint
+    outputs:
+      PositionalReversed__plant__diff__r: RootModel[float] plant__result.json

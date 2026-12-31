@@ -1,0 +1,23 @@
+{
+  "id": "calc-usage-result__own_result_expression",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      4,
+      4
+    ],
+    "description": "calc usage m owns its own result expression v * 3.0 beside its definition's return r = 2.0 * v (silent-wrong-numbers D7); SysIDE gives 3.0, the generator built 2.0 and lost in v = x"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_EXPRESSION_SOURCE_UNSUPPORTED"
+    ],
+    "reasons": [
+      "elaboration_calc_usage_result_expression"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refuse_own_result_expression::coded::SI_EXPRESSION_SOURCE_UNSUPPORTED::1"
+    ]
+  }
+}

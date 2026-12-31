@@ -1,0 +1,2 @@
+INFO: Checking .project/active/silent-wrong-numbers/evidence/design-probes/owned_members_views/../owned_members_assert
+ERROR: Model failed exact-route validation: SI_OCCURRENCE_MISSING: ov__site__k2: reference='y': semantic owner kind 'AssertConstraintUsage' cannot anchor containment [root-0/model.sysml:6] (reason: occurrence_containment_unanchored)

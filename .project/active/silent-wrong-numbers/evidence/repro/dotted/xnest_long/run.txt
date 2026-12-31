@@ -1,0 +1,12 @@
+M__o__inner__d__r.json 16.0
+M__o__inner__x__x.json 8.0
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "M__o__inner__x__x",
+      "produced": true,
+      "relative_path": "M__o__inner__x__x.json",
+      "type_name": "RootModel[float]"
+    },
+    {
+      "channe

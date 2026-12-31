@@ -1,0 +1,23 @@
+summary same
+aries_cs_integrated_and_aries_cs_transfer check same
+aries_cs_transfer check same
+combinations generated same
+combinations check same
+component_alternatives generated same
+component_alternatives check same
+costed_loop_brayton generated same
+costed_loop_brayton check same
+generic_ife generated same
+generic_ife check DIFFERS
+generic_mfe generated same
+generic_mfe check DIFFERS
+hif_ife_and_generic_ife generated same
+hif_ife_and_generic_ife check same
+magnet_materials generated same
+magnet_materials check same
+stellarator_09_and_generic_mfe generated same
+stellarator_09_and_generic_mfe check same
+whole_plant_conversion generated same
+whole_plant_conversion check same
+no new-reason hit
+generic_ife and generic_mfe check.txt differ only because this run passed an absolute output path, which makes extraction warnings print full paths; rerun with a relative path into phase2-rel/: both identical to base.

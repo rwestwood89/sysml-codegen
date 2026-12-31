@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/home/reid/src/sysml-codegen/.project/active/repeated-rollup-collision/evidence/double-count/scripts/run_pkg.py", line 7, in <module>
+    r = execute_sealed_package(pkg, name, root)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/sysml-codegen/tests/execution/real_teax.py", line 137, in execute_sealed_package
+    result = execute_pipeline(
+             ^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/teax/packages/teax-simkit/simkit/core/pipeline.py", line 193, in execute_pipeline
+    run_result = executor.run(
+                 ^^^^^^^^^^^^^
+  File "/home/reid/src/teax/packages/teax-simkit/simkit/core/pipeline_executor.py", line 147, in run
+    self._execute_module(module_key, module_spec, context)
+  File "/home/reid/src/teax/packages/teax-simkit/simkit/core/pipeline_executor.py", line 213, in _execute_module
+    result = module.run(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/spec-review-scratch/p_explicit_rename/run/link/generated_code/modules/per/sub.py", line 96, in run
+    r = run_sub(validated_inputs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/spec-review-scratch/p_explicit_rename/run/link/generated_code/handwritten/per/sub_impl.py", line 34, in run_sub
+    return (inputs.a - inputs.b)
+            ^^^^^^^^
+  File "/home/reid/src/dc3/.venv/lib/python3.12/site-packages/pydantic/main.py", line 1042, in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+AttributeError: 'SubInput' object has no attribute 'a'

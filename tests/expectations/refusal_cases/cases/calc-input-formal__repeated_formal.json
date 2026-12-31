@@ -1,0 +1,23 @@
+{
+  "id": "calc-input-formal__repeated_formal",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      7,
+      7
+    ],
+    "description": "two inputs on one formal, `in a = big; in :>> a = small;`"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_BINDING_AMBIGUOUS"
+    ],
+    "reasons": [
+      "elaboration_calc_input_formal_repeated"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::2"
+    ]
+  }
+}

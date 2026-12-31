@@ -1,0 +1,23 @@
+{
+  "id": "constraint-binding__undeclared_input",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      8,
+      8
+    ],
+    "description": "a constraint usage binding an input z its constraint def does not declare (the calc-usage form is refused earlier since silent-wrong-numbers D5)"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_EDGE_DANGLING"
+    ],
+    "reasons": [
+      "elaboration_bound_input_formal_missing"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._effective_formal_for_member::coded::SI_EDGE_DANGLING::1"
+    ]
+  }
+}

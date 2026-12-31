@@ -1,0 +1,11 @@
+dsd__h__t__r.json 2.0
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "dsd__h__t__r",
+      "produced": true,
+      "relative_path": "dsd__h__t__r.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "base_output_dir": "/ho

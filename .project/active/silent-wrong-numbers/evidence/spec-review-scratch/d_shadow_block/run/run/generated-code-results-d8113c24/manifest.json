@@ -1,0 +1,24 @@
+{
+  "artifacts": [
+    {
+      "channel": "dsb__h__inner__x__x",
+      "produced": true,
+      "relative_path": "dsb__h__inner__x__x.json",
+      "type_name": "RootModel[float]"
+    },
+    {
+      "channel": "dsb__h__t__r",
+      "produced": true,
+      "relative_path": "dsb__h__t__r.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "base_output_dir": "/home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/spec-review-scratch/d_shadow_block/run/run",
+  "metadata": {
+    "output_folder": "generated_code_results",
+    "run_description": "Generated pipeline for generated_code"
+  },
+  "run_directory": "generated-code-results-d8113c24",
+  "run_name": "generated-code-results",
+  "short_id": "d8113c24"
+}

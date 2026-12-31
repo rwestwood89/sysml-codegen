@@ -49,6 +49,7 @@ __all__ = [
     "bound_formal",
     "binding_source_kind",
     "exact_path_from_relationship",
+    "is_dotted_value_redefinition",
     "relationship_has_path",
     "require_exact_binding_use",
 ]
@@ -273,6 +274,24 @@ def _relationship_segments(redefined_feature: Any) -> tuple[Any, ...]:
 def relationship_has_path(redefined_feature: Any) -> bool:
     """Whether a redefinition endpoint names a deep relationship path."""
     return bool(_relationship_segments(redefined_feature))
+
+
+def is_dotted_value_redefinition(feature: Any) -> bool:
+    """Whether a feature is a dotted override with a value (``:>> inner.x = ...``).
+
+    Such a feature has no qualified name, carries a value expression, and owns a
+    redefinition whose endpoint is a deep relationship path. An expression's own anonymous
+    operand features have no such redefinition, so they never match.
+    """
+    if getattr(feature, "qualified_name", None) is not None:
+        return False
+    if getattr(feature, "feature_value_expression", None) is None:
+        return False
+    return any(
+        relationship_has_path(redefined)
+        for relationship in getattr(feature, "owned_redefinitions", ()) or ()
+        if (redefined := getattr(relationship, "redefined_feature", None)) is not None
+    )
 
 
 def _segment_error(

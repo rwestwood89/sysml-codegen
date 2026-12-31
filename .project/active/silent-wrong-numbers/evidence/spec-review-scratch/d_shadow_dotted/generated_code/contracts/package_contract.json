@@ -1,0 +1,35 @@
+{
+  "artifact_hashes": {
+    "IMPLEMENTATION_BACKLOG.md": "aabc55af92e38f2b3604799b621e3cd8266c9adac6085cc74af7855e50f14570",
+    "__init__.py": "c1753c1e34802e703796d818e12ae6c86d5509046aa9af095ea653f44788f2d8",
+    "contracts/generation_manifest.json": "32ea4255d5a9d0a4594bca032e654a65e091bdd0adb87315443620a9db78639b",
+    "contracts/model_contract.json": "3ab9d67397311d8120a138e02a51cf058aeae6b778ff0bee1bb1996d6853af73",
+    "contracts/verify.py": "ad0a855af17d18af5f3e8c36b1a6c500f492d88ec777b40f307c646306c67284",
+    "handwritten/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "handwritten/dsd/__init__.py": "200b1c90d646c8c58c2644945ee551dddc12adcfdab30b7ae4197891284a70c8",
+    "handwritten/dsd/twice_impl.py": "b8ce2395a384a9aec8d34d8b9a0ca763ff8c36e27d5f077be354b52f6697421b",
+    "inputs/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "inputs/dsd_params.json": "c6be3bba1eb282694b92c236ea2c3b5fece9094f83e9a39e97ca7eddd841070f",
+    "modules/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "modules/dsd/__init__.py": "0fc3fea2d8e92bff93b86e656a302cf2800727bd2c3f9ff8d264930dcc73c8e1",
+    "modules/dsd/twice.py": "d9131477e470763e8e7e5a3926879265620387c8e759f3fe0f5d5f04482e48c9",
+    "pipelines/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "pipelines/pipeline.yaml": "073c2d9f8cb5acf3435469d7b8e4006080bb2906382942e1769074540bce4af8",
+    "primitives.py": "1bc6be58e5290b102d762227c33f138ecc4f9feaa00fa2f4cfd02f87f5f71998",
+    "schemas/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "schemas/dsd_params.py": "f834966337b49bb7d4830190f99a438a5053c53a647a020c9d070784403b0e2c",
+    "tests/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "tests/test_implementations_runnable.py": "456b7eb430e7fd6d492f85f362b36011051c3f53c3c9d6035ca2f8e1fe9ab0f6"
+  },
+  "coverage_policy": {
+    "exclude_globs": [
+      "contracts/package_contract.json",
+      "**/__pycache__/**"
+    ],
+    "runtime_output_globs": []
+  },
+  "executable_fingerprint": "a8c557dddde27ad23a6a98898b25ff2a3b0df79bfbe11d2ad29a1e24fbe60318",
+  "generator_version": "0.1.1",
+  "package_name": "generated_code",
+  "runtime_contract_version": "2.0.0"
+}

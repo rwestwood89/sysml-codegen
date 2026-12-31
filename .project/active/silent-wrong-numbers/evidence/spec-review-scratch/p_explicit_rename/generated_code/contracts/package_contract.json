@@ -1,0 +1,35 @@
+{
+  "artifact_hashes": {
+    "IMPLEMENTATION_BACKLOG.md": "aabc55af92e38f2b3604799b621e3cd8266c9adac6085cc74af7855e50f14570",
+    "__init__.py": "11295c5854089b002068d8ad48c982833cda06c0b1c96e2737e9c6e25fdc7e88",
+    "contracts/generation_manifest.json": "297770f831d35bf8256356bc8678fc78700aa38736704c4ebbb1bb0a17e8e8b8",
+    "contracts/model_contract.json": "135ad85bbd4a19d8d988e28d8c624571a5380e56507f1a78f3da36e32a9be5b3",
+    "contracts/verify.py": "ad0a855af17d18af5f3e8c36b1a6c500f492d88ec777b40f307c646306c67284",
+    "handwritten/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "handwritten/per/__init__.py": "200b1c90d646c8c58c2644945ee551dddc12adcfdab30b7ae4197891284a70c8",
+    "handwritten/per/sub_impl.py": "560b3a7689afb36497adf1533acd2b5a52294169744d4529064358551fbb300a",
+    "inputs/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "inputs/per_params.json": "fa7476ce4d837f09a18d085a2dc26664687ba0ae96797500ebb9dcf71ddaadc7",
+    "modules/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "modules/per/__init__.py": "0fc3fea2d8e92bff93b86e656a302cf2800727bd2c3f9ff8d264930dcc73c8e1",
+    "modules/per/sub.py": "7b2e3efc09ecf86ecb5fad25e35a1d3286f57c84c294855a7c67739464f685e4",
+    "pipelines/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "pipelines/pipeline.yaml": "6d3c3737049cf723909e560adf507953d53df9883aa4cc7c0e8ee0c882939010",
+    "primitives.py": "1bc6be58e5290b102d762227c33f138ecc4f9feaa00fa2f4cfd02f87f5f71998",
+    "schemas/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "schemas/per_params.py": "583a5859a4fc15383b566f5c1e2ef237550a32f672f87d5c2481805948814d35",
+    "tests/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "tests/test_implementations_runnable.py": "464de47a2567c5f11d9cf421bc1508c7a462c4e0048a0bec6450ba771d2eb1ae"
+  },
+  "coverage_policy": {
+    "exclude_globs": [
+      "contracts/package_contract.json",
+      "**/__pycache__/**"
+    ],
+    "runtime_output_globs": []
+  },
+  "executable_fingerprint": "d06ae0cd554a9c30ed6e36effedb2d16373427390274fc487f267043545b311b",
+  "generator_version": "0.1.1",
+  "package_name": "generated_code",
+  "runtime_contract_version": "2.0.0"
+}

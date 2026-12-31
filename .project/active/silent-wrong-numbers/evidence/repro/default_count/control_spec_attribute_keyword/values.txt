@@ -1,0 +1,4 @@
+inputs:
+{"Packs__pack__cells[0]__capacity":3.2,"Packs__pack__cells[1]__capacity":3.2,"Packs__pack__cells[2]__capacity":3.2}
+outputs:
+{"Packs__pack__cells[0]__d__y": 6.4, "Packs__pack__cells[1]__d__y": 6.4, "Packs__pack__cells[2]__d__y": 6.4}

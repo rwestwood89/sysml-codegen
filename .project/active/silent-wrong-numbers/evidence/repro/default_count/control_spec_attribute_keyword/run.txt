@@ -1,0 +1,11 @@
+Packs__pack__cells[0]__d__y.json 6.4
+Packs__pack__cells[1]__d__y.json 6.4
+Packs__pack__cells[2]__d__y.json 6.4
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "Packs__pack__cells[0]__d__y",
+      "produced": true,
+      "relative_path": "Packs__pack__cells[0]__d__y.json",
+      "type_name": "RootModel[float]"
+    },

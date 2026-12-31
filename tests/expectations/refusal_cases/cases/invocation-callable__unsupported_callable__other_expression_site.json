@@ -6,25 +6,18 @@
       6,
       6
     ],
-    "description": "calc usage m's bare result expression ScalarFunctions::max(v, 4271.5), never examined and dropped: the unique literal 4271.5 must appear nowhere in the output; control is m's output"
+    "description": "calc usage m's bare result expression ScalarFunctions::max(v, 4271.5), never examined and dropped: the unique literal 4271.5 must appear nowhere in the output; refused since silent-wrong-numbers D7 (a calc usage with its own result expression), where it used to build Twice's 2.0 * v and drop the expression"
   },
   "generator": {
-    "outcome": "generated",
-    "codes": [],
-    "reasons": [],
-    "seams": [
-      {
-        "kind": "calc_compilability",
-        "declaration": "fx::Site::m",
-        "expect": [
-          {
-            "compilability": "fully_compilable",
-            "outputs": [
-              "r"
-            ]
-          }
-        ]
-      }
+    "outcome": "refused",
+    "codes": [
+      "SI_EXPRESSION_SOURCE_UNSUPPORTED"
+    ],
+    "reasons": [
+      "elaboration_calc_usage_result_expression"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refuse_own_result_expression::coded::SI_EXPRESSION_SOURCE_UNSUPPORTED::1"
     ]
   }
 }

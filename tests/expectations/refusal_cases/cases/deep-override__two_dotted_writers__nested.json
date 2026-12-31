@@ -1,0 +1,23 @@
+{
+  "id": "deep-override__two_dotted_writers__nested",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      6,
+      7
+    ],
+    "description": "two nested dotted overrides of one value, `:>> inner.x = 3.0` in `Garage::car` and `:>> car.inner.x = 4.0` in `g`"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_REDEFINITION_INVALID"
+    ],
+    "reasons": [
+      "elaboration_deep_override_writers_incomparable"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_writers::coded::SI_REDEFINITION_INVALID::1"
+    ]
+  }
+}

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
 
+from agentic_mbse.errors import SemanticEvidenceError
 from agentic_mbse.sysml.constraint_extraction import (
     IdentifiedConstraintFacts,
     extract_expression_ir,
@@ -88,13 +89,20 @@ from sysml_codegen.elaboration.identity import (
 from sysml_codegen.elaboration.occurrence import (
     ConsumerDomain,
     ContainmentAddress,
+    ExactOccurrence,
     FeatureSlotIndex,
     OccurrenceResolutionError,
+    OccurrenceWriterScope,
+    PackageWriterScope,
+    WriterScope,
     authored_site,
     build_containment_address,
     build_feature_slot_index,
     build_occurrence_index,
     semantic_owner,
+    slot_writer,
+    valued_declaration,
+    writer_precedence,
 )
 from sysml_codegen.extraction import binding_evidence
 from sysml_codegen.extraction.binding_source import (
@@ -106,6 +114,7 @@ from sysml_codegen.extraction.binding_source import (
     binding_source_kind,
     bound_formal,
     exact_path_from_relationship,
+    is_dotted_value_redefinition,
     relationship_has_path,
     require_exact_binding_use,
 )
@@ -314,6 +323,10 @@ class _PendingExpression:
     consumer: CalcNode | ConstraintNode
     site: ExpressionSite
     location: tuple[str, int] | None
+    #: The scope the expression's references resolve from: the consumer's own scope,
+    #: except for a dotted override, whose right-hand side resolves from the dotted
+    #: feature's owner (design D1).
+    resolution_scope: ScopeId
 
 
 @dataclass(frozen=True)
@@ -368,6 +381,32 @@ class _PendingAlias:
     node: AttrNode
     site: ExpressionSite
     location: tuple[str, int] | None
+    #: As for ``_PendingExpression.resolution_scope``.
+    resolution_scope: ScopeId
+
+
+@dataclass(frozen=True)
+class _ValueDeclaration:
+    """What a value node is declared as: its identity and the names it renders under.
+
+    For a value built from its own writer, all of it is the writer's. For a dotted
+    override it is the target's: the node keeps the target's identity, and renders under
+    the names the equivalent block form would give it.
+    """
+
+    declaration_id: DeclarationId
+    owner_qualified_name: str
+    qualified_name: str
+    value_site: ValueSite
+
+
+@dataclass(frozen=True)
+class _DottedWriter:
+    """One dotted override reaching a target: the feature, its owner's scope, its path."""
+
+    feature: Any
+    owner_scope: ScopeId
+    path: ExactSemanticPath
 
 
 def _computed_expression_input_names(
@@ -643,6 +682,13 @@ class _ExactElaborator:
         self._pending_bindings: list[_PendingBinding] = []
         self._pending_expressions: list[_PendingExpression] = []
         self._pending_aliases: list[_PendingAlias] = []
+        #: The writer each value node was built from, by (scope, slot); a dotted override
+        #: that the deep pass applies replaces its target's entry.
+        self._value_writers: dict[tuple[ScopeId, FeatureSlotId], Any] = {}
+        #: Dotted overrides the deep pass refused, by element id; the count check skips them.
+        self._refused_dotted: set[UUID] = set()
+        #: Dotted membership lists already refused; the deep pass skips them.
+        self._membership_dotted: set[UUID] = set()
         self._readiness: list[ReadinessFinding] = []
         self._readiness_keys: set[tuple[DeclarationId, ReadinessCode]] = set()
 
@@ -785,8 +831,10 @@ class _ExactElaborator:
         return result
 
     def run(self) -> InstanceGraph:
+        self._check_membership_lists()
         self._build_value_nodes()
-        self._apply_deep_literal_redefinitions()
+        self._apply_dotted_redefinitions()
+        self._check_count_writers()
         self._build_calculation_nodes()
         self._build_constraint_nodes()
         self._resolve_aliases()
@@ -837,6 +885,8 @@ class _ExactElaborator:
         """
         if owner is None:
             return (), "owner_absent"
+        # The index applies the owner-attachment rule (`owner_attaches`, occurrence.py),
+        # the same one writer precedence uses.
         if SysideAdapter.is_instance(owner, "PartDefinition"):
             owner_id = declaration_id_for(owner)
             scopes: tuple[ScopeId, ...] = tuple(
@@ -897,6 +947,167 @@ class _ExactElaborator:
         location = SysideAdapter.get_source_location(element)
         return location if location is not None else ("unknown", 0)
 
+    # ---- membership lists (design D4) ------------------------------------
+
+    def _check_membership_lists(self) -> None:
+        """Refuse a membership list the generator would not read.
+
+        Members come from multiplicity and subsetting only; a list written as a part's
+        value (``part :>> servers = (a, b);``) is not read. It is accepted only on the
+        collection's own declaration, own or inherited, when it names exactly the parts
+        that subset the collection there, each once, and no unnamed copy is left. A
+        package-level list is held to the same rule; a dotted list
+        (``:>> rack.servers = (a, b);``) is always refused, before the deep pass sees it.
+        """
+        part_usages = {
+            declaration_id_for(usage): usage
+            for usage in SysideAdapter.elements_of_type(self._model, "PartUsage")
+            if getattr(usage, "qualified_name", None) is not None
+        }
+        valued_slots = {
+            self._slots.slot_of(usage_id)
+            for usage_id, usage in part_usages.items()
+            if getattr(usage, "feature_value_expression", None) is not None
+        }
+        refused: set[UUID] = set()
+        for occurrence in self._occurrences.occurrences():
+            for child_id in occurrence.child_declaration_ids:
+                slot = self._slots.slot_of(child_id)
+                if slot in valued_slots:
+                    self._check_membership_list(
+                        part_usages[child_id],
+                        slot,
+                        self._occurrences.children_for_slot(occurrence.occurrence_id, slot),
+                        refused,
+                    )
+        for usage_id, usage in sorted(part_usages.items(), key=lambda item: item[0].to_wire()):
+            owner = semantic_owner(usage)
+            slot = self._slots.slot_of(usage_id)
+            if slot in valued_slots and SysideAdapter.is_instance(owner, "Package"):
+                self._check_membership_list(
+                    usage,
+                    slot,
+                    self._occurrences.roots_for_slot(declaration_id_for(owner), slot),
+                    refused,
+                )
+        for feature in SysideAdapter.elements_of_type(
+            self._model, "Feature", include_subtypes=True
+        ):
+            if not is_dotted_value_redefinition(feature):
+                continue
+            for relationship in getattr(feature, "owned_redefinitions", ()) or ():
+                redefined = getattr(relationship, "redefined_feature", None)
+                if redefined is None or not relationship_has_path(redefined):
+                    continue
+                try:
+                    path = exact_path_from_relationship(redefined)
+                except SemanticEvidenceError:
+                    # The deep pass refuses a path the factory cannot build.
+                    continue
+                collection = part_usages.get(DeclarationId(path.leaf.element_id))
+                if collection is not None:
+                    owner_name = str(
+                        getattr(semantic_owner(feature), "qualified_name", None) or "<unnamed>"
+                    )
+                    self._refuse_membership_list(
+                        feature,
+                        collection,
+                        "::".join(
+                            (owner_name, path.root.element_name, *path.resolved_member_names)
+                        ),
+                    )
+                    self._membership_dotted.add(SysideAdapter.element_id(feature))
+                    break
+
+    def _check_membership_list(
+        self,
+        usage: Any,
+        slot: FeatureSlotId,
+        filed: tuple[ExactOccurrence, ...],
+        refused: set[UUID],
+    ) -> None:
+        """Check the list ``usage`` carries against the members filed under its slot."""
+        listed = valued_declaration(usage)
+        if listed is None or SysideAdapter.element_id(listed) in refused:
+            return
+        member_by_slot = {
+            occurrence.occurrence_id.steps[-1].containment_slot: occurrence
+            for occurrence in filed
+            if occurrence.member_of_slot == slot
+        }
+        members = set(member_by_slot)
+        referents: list[FeatureSlotId | None] = []
+        for use in self._membership_referents(listed):
+            # A referent counts only when it is the member in this same parent: written as a
+            # bare name (a chain such as `rack2.a` resolves to the shared `Rack::a`, so its
+            # declaration cannot tell parents apart), and resolving to that member's own
+            # effective declaration or one it redefines (an alias `ra` for `rack2::a` is a
+            # bare name that resolves to rack2's member, not this parent's).
+            if use.form != "bare" or len(use.path.segments) != 1:
+                referents.append(None)
+                continue
+            declaration = DeclarationId(use.path.leaf.element_id)
+            try:
+                referent_slot = self._slots.slot_of(declaration)
+            except KeyError:
+                referents.append(None)
+                continue
+            member = member_by_slot.get(referent_slot)
+            if member is None or not (
+                member.effective_usage_id == declaration
+                or self._slots.redefines(member.effective_usage_id, declaration)
+            ):
+                referents.append(None)
+                continue
+            referents.append(referent_slot)
+        unnamed = any(occurrence.member_of_slot is None for occurrence in filed)
+        if (
+            referents
+            and len(set(referents)) == len(referents)
+            and set(referents) == members
+            and not unnamed
+        ):
+            return
+        refused.add(SysideAdapter.element_id(listed))
+        self._refuse_membership_list(
+            listed, usage, str(getattr(listed, "qualified_name", None) or "<unnamed>")
+        )
+
+    def _membership_referents(self, listed: Any) -> tuple[ExactReferenceUse, ...]:
+        return self._inventory.require_exact(
+            self._inventory.site_for(SysideAdapter.element_id(listed))
+        )
+
+    def _refuse_membership_list(self, listed: Any, collection: Any, reference: str) -> None:
+        uses = self._membership_referents(listed)
+        names = [use.path.leaf.element_name for use in uses]
+        written = [use.authored_text for use in uses]
+        collection_name = str(getattr(collection, "name", None) or "<collection>")
+        # Message text only: the collection's type names, for the form to write.
+        type_names = [
+            str(getattr(item, "name", None))
+            for item in (getattr(collection, "types", None) or ())
+            if getattr(item, "name", None) is not None
+        ]
+        type_name = type_names[0] if type_names else "Part"
+        member = names[0] if names else "a"
+        self._diagnose(
+            ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED,
+            None,
+            reference,
+            None,
+            f"{reference} lists the parts {collection_name!r} holds as its value "
+            f"`({', '.join(written)})`; the generator does not read a membership list, so it "
+            "would build default parts in their place. Declare each member beside the "
+            f"collection as a part that subsets it, `part {member} : {type_name} :> "
+            f"{collection_name} {{ ... }}`. A list is accepted only on the collection's own "
+            "declaration, naming exactly those parts once each by their bare names, with no "
+            "copy left over",
+            reference=reference,
+            location=self._source_location(listed),
+            reason=SiteReason.ELABORATION_MEMBERSHIP_LIST_UNREAD,
+        )
+
     # ---- value population and precedence --------------------------------
 
     def _build_value_nodes(self) -> None:
@@ -950,64 +1161,63 @@ class _ExactElaborator:
                     location=location,
                 )
             base = roots[0]
+            writers = [
+                feature
+                for feature in features_by_slot[slot]
+                if declaration_id_for(feature) == declaration_id_for(base)
+                or getattr(feature, "feature_value_expression", None) is not None
+            ]
             scopes = {
                 scope
                 for attribute in attributes
                 for scope in feature_scopes[declaration_id_for(attribute)]
             }
             for scope in sorted(scopes, key=repr):
-                candidates = [
-                    feature
-                    for feature in features_by_slot[slot]
-                    if scope in feature_scopes[declaration_id_for(feature)]
-                    and (
-                        declaration_id_for(feature) == declaration_id_for(base)
-                        or getattr(feature, "feature_value_expression", None) is not None
-                    )
-                ]
-                writer = self._select_writer(base, candidates, scope)
-                self._create_value_node(scope, slot, base, writer)
+                writer = self._select_writer(base, writers, scope)
+                self._create_value_node(
+                    scope,
+                    slot,
+                    base,
+                    writer,
+                    _ValueDeclaration(
+                        declaration_id=declaration_id_for(writer),
+                        owner_qualified_name=str(
+                            getattr(semantic_owner(writer), "qualified_name", None) or ""
+                        ),
+                        qualified_name=str(getattr(writer, "qualified_name", None) or ""),
+                        value_site=self._value_site(base, writer, scope),
+                    ),
+                    resolution_scope=scope,
+                )
 
-    def _select_writer(self, base: Any, candidates: list[Any], scope: ScopeId) -> Any:
-        if not candidates:
-            return base
-        occurrence = (
-            self._occurrences.occurrence(scope) if isinstance(scope, OccurrenceId) else None
+    def _select_writer(self, base: Any, writers: list[Any], scope: ScopeId) -> Any:
+        """The one writer of ``base``'s slot that wins in ``scope``; ``base`` if none reaches it."""
+        base_id = declaration_id_for(base)
+        precedence = writer_precedence(
+            [
+                slot_writer(writer, is_root=declaration_id_for(writer) == base_id)
+                for writer in writers
+            ],
+            (),
+            self._writer_scope(scope),
         )
-        usage_writers = [
-            candidate
-            for candidate in candidates
-            if SysideAdapter.is_instance(semantic_owner(candidate), "PartUsage")
-        ]
-        if occurrence is not None:
-            exact_usage_writers = [
-                candidate
-                for candidate in usage_writers
-                if declaration_id_for(semantic_owner(candidate)) == occurrence.effective_usage_id
-            ]
-            if exact_usage_writers:
-                return self._require_one_writer(exact_usage_writers, scope)
-        if usage_writers:
-            return self._require_one_writer(usage_writers, scope)
+        if not precedence.winners:
+            return base
+        return self._require_one_writer([winner.element for winner in precedence.winners], scope)
 
-        definition_writers = [
-            candidate
-            for candidate in candidates
-            if SysideAdapter.is_instance(semantic_owner(candidate), "PartDefinition")
-        ]
-        if definition_writers:
-            owner = self._occurrences.most_specific_definition(
-                {declaration_id_for(semantic_owner(candidate)) for candidate in definition_writers}
-            )
-            return self._require_one_writer(
-                [
-                    candidate
-                    for candidate in definition_writers
-                    if declaration_id_for(semantic_owner(candidate)) == owner
-                ],
-                scope,
-            )
-        return self._require_one_writer(candidates, scope)
+    def _writer_scope(self, scope: ScopeId) -> WriterScope:
+        if isinstance(scope, PackageScopeId):
+            return PackageWriterScope(scope.package_declaration)
+        occurrence = self._occurrences.occurrence(scope)
+        effective_usage_id = occurrence.effective_usage_id
+        return OccurrenceWriterScope(
+            effective_usage_id=effective_usage_id,
+            type_closure=occurrence.type_closure,
+            usage_redefines=lambda declaration: self._slots.redefines(
+                effective_usage_id, declaration
+            ),
+            most_specific_definition=self._occurrences.most_specific_definition,
+        )
 
     @staticmethod
     def _require_one_writer(candidates: list[Any], scope: ScopeId) -> Any:
@@ -1024,14 +1234,27 @@ class _ExactElaborator:
         return candidates[0]
 
     def _create_value_node(
-        self, scope: ScopeId, slot: FeatureSlotId, base: Any, writer: Any
+        self,
+        scope: ScopeId,
+        slot: FeatureSlotId,
+        base: Any,
+        writer: Any,
+        declaration: _ValueDeclaration,
+        *,
+        resolution_scope: ScopeId,
     ) -> None:
-        writer_id = declaration_id_for(writer)
+        """Build the value node of ``slot`` in ``scope`` from ``writer``'s value.
+
+        ``declaration`` gives the node's identity and rendered names; references in the
+        value resolve from ``resolution_scope``.
+        """
+        self._value_writers[(scope, slot)] = writer
+        writer_id = declaration.declaration_id
         name = str(getattr(base, "name", None) or getattr(writer, "name", None) or "value")
         display_path = self._display_path(scope, name)
         raw_expression = getattr(writer, "feature_value_expression", None)
         expression = self._without_unit_annotation(raw_expression)
-        value_site = self._value_site(base, writer, scope)
+        value_site = declaration.value_site
         # An enumeration value reference names a value, not another feature:
         # `:>> scope = 'CAS Scope'::shared;` has no occurrence to resolve against.
         # Reading it as a reference sends it down the alias walk, which then fails
@@ -1051,7 +1274,7 @@ class _ExactElaborator:
             and enumeration_literal is None
             and not is_literal_node(expression)
         ):
-            site = self._site_for_expression(writer_id.value, raw_expression)
+            site = self._site_for_expression(SysideAdapter.element_id(writer), raw_expression)
             if site.role is ExpressionSiteRole.ALIAS:
                 node_id = NodeId(NodeKind.ATTRIBUTE, scope, slot)
                 alias_node = AttrNode(
@@ -1081,6 +1304,7 @@ class _ExactElaborator:
                         alias_node,
                         site,
                         SysideAdapter.get_source_location(expression),
+                        resolution_scope,
                     )
                 )
                 return
@@ -1108,15 +1332,13 @@ class _ExactElaborator:
                 display_path=display_path,
                 display_name=display_name(name),
                 calc_def_name=name,
-                calc_def_qualified_name=str(
-                    getattr(semantic_owner(writer), "qualified_name", None) or ""
-                ),
+                calc_def_qualified_name=declaration.owner_qualified_name,
                 outputs={writer_id: output},
                 output_names={writer_id: display_name(name)},
                 output_metadata={
                     writer_id: PortMetadata(
                         python_type="float",
-                        qualified_name=str(getattr(writer, "qualified_name", None) or ""),
+                        qualified_name=declaration.qualified_name,
                     )
                 },
                 is_computed=True,
@@ -1132,6 +1354,7 @@ class _ExactElaborator:
                     computed_node,
                     site,
                     SysideAdapter.get_source_location(expression),
+                    resolution_scope,
                 )
             )
             return
@@ -1204,16 +1427,21 @@ class _ExactElaborator:
         self._attrs[key] = node
         self._graph.attrs[node.node_id] = node
 
-    def _apply_deep_literal_redefinitions(self) -> None:
+    def _apply_dotted_redefinitions(self) -> None:
+        """Apply every dotted override (``:>> inner.x = ...``) to the value nodes it reaches.
+
+        Every dotted writer of a target is collected before any is applied, so document
+        order decides nothing (design D2).
+        """
+        reaching: dict[NodeId, list[_DottedWriter]] = defaultdict(list)
+        seen: set[tuple[NodeId, UUID, ScopeId]] = set()
         for feature in SysideAdapter.elements_of_type(
             self._model, "Feature", include_subtypes=True
         ):
-            if getattr(feature, "qualified_name", None) is not None:
+            if not is_dotted_value_redefinition(feature):
                 continue
-            expression = getattr(feature, "feature_value_expression", None)
-            if expression is None or not is_literal_node(expression):
+            if SysideAdapter.element_id(feature) in self._membership_dotted:
                 continue
-            literal = extract_literal_value(expression)
             owner = semantic_owner(feature)
             for relationship in getattr(feature, "owned_redefinitions", ()) or ():
                 redefined = getattr(relationship, "redefined_feature", None)
@@ -1233,6 +1461,7 @@ class _ExactElaborator:
                             no_prefix=False,
                         )
                     except _ReferenceResolutionError as error:
+                        self._refused_dotted.add(SysideAdapter.element_id(feature))
                         self._diagnose(
                             ElaborationCode.OVERRIDE_TARGET_MISSING,
                             None,
@@ -1244,6 +1473,7 @@ class _ExactElaborator:
                         )
                         continue
                     if not all(isinstance(edge, NodeRef) for edge in edges):
+                        self._refused_dotted.add(SysideAdapter.element_id(feature))
                         self._diagnose(
                             ElaborationCode.OVERRIDE_TARGET_MISSING,
                             None,
@@ -1262,8 +1492,124 @@ class _ExactElaborator:
                         node = self._graph.attrs.get(edge.target)
                         if node is None:
                             raise RuntimeError("literal override targets a computed value")
-                        node.value = literal
-                        node.value_site = ValueSite.OCCURRENCE_OVERRIDE
+                        key = (node.node_id, SysideAdapter.element_id(feature), scope)
+                        if key not in seen:
+                            seen.add(key)
+                            reaching[node.node_id].append(_DottedWriter(feature, scope, path))
+        for node_id in sorted(reaching, key=lambda item: item.to_wire()):
+            self._apply_dotted_writers(self._graph.attrs[node_id], reaching[node_id])
+
+    def _check_count_writers(self) -> None:
+        """Refuse a count read from another writer than its bound attribute's value.
+
+        The count reader and the value builder pick writers by one precedence function,
+        but the count reader finds a dotted override's target by its own walk (design D3).
+        A difference means the generator disagrees with itself.
+        """
+        for (scope, slot), counted in sorted(
+            self._occurrences.count_writers().items(),
+            key=lambda item: (repr(item[0][0]), item[0][1].root_declaration.to_wire()),
+        ):
+            valued = self._value_writers.get((scope, slot))
+            if valued is None:
+                continue
+            counted_id = SysideAdapter.element_id(counted)
+            if counted_id in self._refused_dotted:
+                continue
+            if counted_id == SysideAdapter.element_id(valued):
+                continue
+            self._diagnose(
+                ElaborationCode.SI_INTERNAL_DEFECT,
+                None,
+                self._scope_display[scope],
+                None,
+                f"a count in {self._scope_display[scope]!r} was read from "
+                f"{self._writer_description(counted)}, but its bound attribute's value comes "
+                f"from {self._writer_description(valued)}; the generator disagrees with "
+                "itself about which writer sets this value",
+                reference=self._writer_description(valued),
+                location=self._source_location(counted),
+                reason=SiteReason.ELABORATION_COUNT_WRITER_DISAGREES,
+            )
+
+    def _writer_description(self, writer: Any) -> str:
+        """Name one value writer for a message: its qualified name, or where a dotted one is."""
+        qualified_name = getattr(writer, "qualified_name", None)
+        if qualified_name is not None:
+            return str(qualified_name)
+        owner = str(getattr(semantic_owner(writer), "qualified_name", None) or "<unnamed>")
+        return f"the dotted override in {owner} at line {self._source_location(writer)[1]}"
+
+    def _apply_dotted_writers(self, node: AttrNode, dotted: list[_DottedWriter]) -> None:
+        """Give one value node its dotted override's value, or refuse two override writers."""
+        writer = self._value_writers[(node.scope, node.slot_id)]
+        precedence = writer_precedence(
+            [
+                slot_writer(
+                    writer,
+                    is_root=declaration_id_for(writer) == node.slot_id.root_declaration,
+                )
+            ],
+            [slot_writer(item.feature, is_root=False) for item in dotted],
+            self._writer_scope(node.scope),
+        )
+        if precedence.conflict is not None:
+            self._refused_dotted.update(
+                SysideAdapter.element_id(item.feature) for item in dotted
+            )
+            sites = sorted(self._writer_description(item.element) for item in precedence.conflict)
+            self._diagnose(
+                ElaborationCode.SI_REDEFINITION_INVALID,
+                node.node_id,
+                node.display_path,
+                node.display_name,
+                f"value {node.display_path!r} has more than one override writer "
+                f"({', '.join(sites)}); the generator does not order a dotted override "
+                "against another override of the same value. Write the value once: keep "
+                "one override, as a dotted override or as a nested block, and remove the "
+                "others",
+                reference=node.declaration_qn,
+                location=min(self._source_location(item.feature) for item in dotted),
+                reason=SiteReason.ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE,
+            )
+            return
+        (applied,) = dotted
+        expression = getattr(applied.feature, "feature_value_expression", None)
+        if is_literal_node(expression):
+            node.value = extract_literal_value(expression)
+            node.value_site = ValueSite.OCCURRENCE_OVERRIDE
+            self._value_writers[(node.scope, node.slot_id)] = applied.feature
+            return
+        # Replace the target's node with the node its block form would build. Nothing has
+        # read the target node yet (design invariant 8): aliases, computed expressions and
+        # bindings all resolve later, by key.
+        del self._attrs[(node.scope, node.slot_id)]
+        del self._graph.attrs[node.node_id]
+        if node.is_alias:
+            self._pending_aliases = [
+                pending for pending in self._pending_aliases if pending.node is not node
+            ]
+        base = self._elements[node.slot_id.root_declaration]
+        owner_qualified_name = "::".join(
+            (
+                str(getattr(semantic_owner(applied.feature), "qualified_name", None) or ""),
+                applied.path.root.element_name,
+                *applied.path.resolved_member_names[:-1],
+            )
+        )
+        self._create_value_node(
+            node.scope,
+            node.slot_id,
+            base,
+            applied.feature,
+            _ValueDeclaration(
+                declaration_id=node.declaration_id,
+                owner_qualified_name=owner_qualified_name,
+                qualified_name=f"{owner_qualified_name}::{node.display_name}",
+                value_site=ValueSite.OCCURRENCE_OVERRIDE,
+            ),
+            resolution_scope=applied.owner_scope,
+        )
 
     # ---- calculation and constraint population ---------------------------
 
@@ -1278,6 +1624,7 @@ class _ExactElaborator:
             usages_by_slot[self._slots.slot_of(declaration_id_for(usage))].append(usage)
 
         selected: list[tuple[Any, ScopeId, list[Any]]] = []
+        refused_results: set[UUID] = set()
         for slot, alternatives in usages_by_slot.items():
             roots = [
                 usage
@@ -1305,7 +1652,7 @@ class _ExactElaborator:
                     for usage in alternatives
                     if scope in scopes_by_usage[declaration_id_for(usage)]
                 ]
-                selected.append((self._select_writer(base, applicable, scope), scope, applicable))
+                selected.append((self._select_writer(base, alternatives, scope), scope, applicable))
 
         for usage, scope, applicable in sorted(
             selected,
@@ -1395,8 +1742,48 @@ class _ExactElaborator:
                             location=producer_location,
                         )
                     bucket.append(record)
+            if self._refuse_own_result_expression(applicable, node, refused_results):
+                continue
             self._collect_bound_members(usage, definition, node)
             self._collect_unbound_calculation_formals(definition, node)
+
+    def _refuse_own_result_expression(
+        self, family: list[Any], node: CalcNode, refused: set[UUID]
+    ) -> bool:
+        """Refuse a calc usage that owns its own result expression (design D7).
+
+        ``calc m : Twice { in v = x; v * 3.0 }`` gives ``m`` a second result beside its
+        definition's ``return``, and SysIDE drops ``m``'s inputs from the member view the
+        bound-member loop reads, so building it would lose ``in v = x``. Checked on every
+        declaration of the usage's redefinition family that reaches this scope.
+        """
+        owning = [
+            declaration
+            for declaration in family
+            if (expression := getattr(declaration, "result_expression", None)) is not None
+            and (owner := getattr(expression, "owner", None)) is not None
+            and SysideAdapter.element_id(owner) == SysideAdapter.element_id(declaration)
+        ]
+        if not owning:
+            return False
+        declaration = min(owning, key=lambda item: declaration_id_for(item).to_wire())
+        if SysideAdapter.element_id(declaration) not in refused:
+            refused.add(SysideAdapter.element_id(declaration))
+            reference = str(getattr(declaration, "qualified_name", None) or node.display_path)
+            self._diagnose(
+                ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED,
+                node.node_id,
+                node.display_path,
+                None,
+                f"calc usage {reference} has its own result expression beside the result of "
+                f"its definition {node.calc_def_qualified_name}; the generator does not "
+                "build a calc usage with its own result expression. Put the expression in a "
+                "calc def and type the usage by it",
+                reference=reference,
+                location=self._source_location(declaration),
+                reason=SiteReason.ELABORATION_CALC_USAGE_RESULT_EXPRESSION,
+            )
+        return True
 
     def _build_constraint_nodes(self) -> None:
         for usage in SysideAdapter.elements_of_type(
@@ -1448,6 +1835,7 @@ class _ExactElaborator:
                                     predicate_expression,
                                 ),
                                 SysideAdapter.get_source_location(predicate_expression),
+                                node.scope,
                             )
                         )
         self._assert_minting_totality()
@@ -1965,8 +2353,15 @@ class _ExactElaborator:
         consumer: CalcNode | ConstraintNode,
     ) -> None:
         unbound: list[DeclarationId] = []
+        refused = (
+            self._refused_calc_inputs(usage, definition, consumer)
+            if isinstance(consumer, CalcNode) and definition is not None
+            else set()
+        )
         for member in getattr(usage, "owned_members", None) or ():
             if self._direction(member) != "in":
+                continue
+            if SysideAdapter.element_id(member) in refused:
                 continue
             member_id = declaration_id_for(member)
             if definition is None:
@@ -1980,11 +2375,17 @@ class _ExactElaborator:
                 effective_formal_id if isinstance(consumer, ConstraintNode) else member_id
             )
             port = ConsumerPortId(consumer.node_id, structural_formal_id)
-            name = str(getattr(member, "name", None) or "input")
-            consumer.input_names[port] = display_name(name)
             extracted = None
             if isinstance(consumer, CalcNode):
                 extracted = self._calculation_input_attribute(consumer, effective_formal_id)
+            # A calc input port is named by the formal it binds (design D5), so
+            # ``in y redefines b = small;`` feeds the body's ``b``; the key stays the member.
+            name = str(
+                (extracted.name if extracted is not None else None)
+                or getattr(member, "name", None)
+                or "input"
+            )
+            consumer.input_names[port] = display_name(name)
             consumer.input_metadata[port] = PortMetadata(
                 python_type=(
                     extracted.python_type
@@ -2038,6 +2439,148 @@ class _ExactElaborator:
                 )
             )
         consumer.unbound_formals = tuple(unbound)
+
+    def _refused_calc_inputs(
+        self, usage: Any, definition: Any, consumer: CalcNode
+    ) -> set[UUID]:
+        """Refuse the calc inputs whose formal is not one clear parameter (design D5, D6).
+
+        Read before any member's identity: two inputs on one formal, or an unprefixed input
+        past the definition's last parameter (SysIDE gives it no redefinition), are each
+        reported, all in this one run. Returns the element ids of the refused members,
+        which the caller skips.
+        """
+        inputs = [
+            member
+            for member in getattr(usage, "owned_members", None) or ()
+            if self._direction(member) == "in"
+        ]
+        usage_name = str(getattr(usage, "qualified_name", None) or consumer.display_path)
+        definition_name = str(getattr(definition, "qualified_name", None) or "")
+        refused: set[UUID] = set()
+        by_formal: dict[FeatureSlotId, list[tuple[Any, Any]]] = defaultdict(list)
+        for member in inputs:
+            formals = [
+                relationship.redefined_feature
+                for relationship in getattr(member, "owned_redefinitions", ()) or ()
+                if getattr(relationship, "redefined_feature", None) is not None
+            ]
+            if not formals:
+                count = len(self._effective_input_formals(definition))
+                self._diagnose(
+                    ElaborationCode.SI_BINDING_AMBIGUOUS,
+                    consumer.node_id,
+                    consumer.display_path,
+                    str(getattr(member, "name", None) or "input"),
+                    f"calc usage {usage_name} input {getattr(member, 'name', None)!r} has no "
+                    f"parameter at its position: {definition_name} has {count} input "
+                    "parameters, and an input written without `:>>` binds the parameter at "
+                    "its position. Bind an existing parameter by name, `in :>> <parameter> "
+                    "= ...;`, or remove the input",
+                    reference=usage_name,
+                    location=self._source_location(member),
+                    reason=SiteReason.ELABORATION_CALC_INPUT_PAST_LAST_FORMAL,
+                )
+                refused.add(SysideAdapter.element_id(member))
+                continue
+            for formal in formals:
+                by_formal[self._slots.slot_of(declaration_id_for(formal))].append(
+                    (member, formal)
+                )
+        # The parameters no input binds, in definition order: what a repeated formal left out.
+        unbound = [
+            self._feature(formal_id)
+            for slot, formal_id in self._effective_input_formals(definition).items()
+            if slot not in by_formal
+        ]
+        for pairs in by_formal.values():
+            if len(pairs) < 2:
+                continue
+            formal_name = str(getattr(pairs[0][1], "qualified_name", None) or "")
+            written = ", ".join(
+                repr(str(getattr(member, "name", None) or "input")) for member, _ in pairs
+            )
+            by_member_name = {
+                str(getattr(member, "name", None) or ""): member for member, _ in pairs
+            }
+            forms = []
+            for parameter in unbound:
+                parameter_name = str(getattr(parameter, "name", None) or "")
+                named = by_member_name.get(parameter_name)
+                value = self._written_input_value(named) if named is not None else "..."
+                forms.append(f"`in :>> {parameter_name} = {value};`")
+            if unbound:
+                left = ", ".join(
+                    str(getattr(parameter, "qualified_name", None) or "") for parameter in unbound
+                )
+                remedy = f"No input binds {left}. Bind each parameter once, by name: " + ", ".join(
+                    forms
+                )
+            else:
+                remedy = "Bind each parameter once, by name: `in :>> <parameter> = ...;`"
+            self._diagnose(
+                ElaborationCode.SI_BINDING_AMBIGUOUS,
+                consumer.node_id,
+                consumer.display_path,
+                formal_name,
+                f"calc usage {usage_name} binds parameter {formal_name} {len(pairs)} times "
+                f"(inputs {written}), so its value is not one input. {remedy}",
+                reference=usage_name,
+                location=max(self._source_location(member) for member, _ in pairs),
+                reason=SiteReason.ELABORATION_CALC_INPUT_FORMAL_REPEATED,
+            )
+            refused.update(SysideAdapter.element_id(member) for member, _ in pairs)
+        # An input written without `:>>` binds the parameter at its position (SysIDE marks
+        # that redefinition implied). When its name is another parameter's, the model
+        # reads two ways, so it is refused rather than built by either.
+        for member in inputs:
+            if SysideAdapter.element_id(member) in refused:
+                continue
+            for relationship in getattr(member, "owned_redefinitions", ()) or ():
+                formal = getattr(relationship, "redefined_feature", None)
+                name = str(getattr(member, "name", None) or "")
+                formal_name = str(getattr(formal, "name", None) or "")
+                if not getattr(relationship, "is_implied", False) or name == formal_name:
+                    continue
+                value = self._written_input_value(member)
+                formal_reference = str(getattr(formal, "qualified_name", None) or formal_name)
+                parameter_names = {
+                    str(getattr(self._feature(formal_id), "name", None) or "")
+                    for formal_id in self._effective_input_formals(definition).values()
+                }
+                by_name = (
+                    f"To bind by name, write `in :>> {name} = {value};`"
+                    if name in parameter_names
+                    else f"{definition_name} has no parameter named {name!r}"
+                )
+                self._diagnose(
+                    ElaborationCode.SI_BINDING_AMBIGUOUS,
+                    consumer.node_id,
+                    consumer.display_path,
+                    name,
+                    f"calc usage {usage_name} input {name!r} is written without `:>>`, so "
+                    f"SysIDE binds {value} to {formal_reference}, the parameter at its "
+                    f"position, not to a parameter named {name!r}. To bind {formal_reference}, "
+                    f"write the definition's names in its order: `in {formal_name} = "
+                    f"{value};`. {by_name}",
+                    reference=usage_name,
+                    location=self._source_location(member),
+                    reason=SiteReason.ELABORATION_CALC_INPUT_NAME_NOT_FORMAL,
+                )
+                refused.add(SysideAdapter.element_id(member))
+                break
+        return refused
+
+    def _written_input_value(self, member: Any) -> str:
+        """The input's value as written, when it is one plain reference; else ``...``."""
+        if getattr(member, "feature_value_expression", None) is None:
+            return "..."
+        uses = self._inventory.require_exact(
+            self._inventory.site_for(SysideAdapter.element_id(member))
+        )
+        if len(uses) != 1:
+            return "..."
+        return ".".join(segment.element_name for segment in uses[0].path.segments)
 
     def _collect_unbound_constraint_formals(
         self, definition: Any, consumer: ConstraintNode
@@ -2637,7 +3180,7 @@ class _ExactElaborator:
             try:
                 edges = self._resolve_semantic_reference(
                     use.path,
-                    pending.node.scope,
+                    pending.resolution_scope,
                     plural=use.plural,
                     no_prefix=use.form == "bare",
                 )
@@ -2712,7 +3255,7 @@ class _ExactElaborator:
                 try:
                     edges = self._resolve_semantic_reference(
                         path,
-                        pending.consumer.scope,
+                        pending.resolution_scope,
                         plural=use.plural,
                         no_prefix=use.form == "bare",
                     )

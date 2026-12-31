@@ -1,0 +1,10 @@
+dcn__rack__a__energy__energy.json 2.0
+dcn__rack__packs[0]__energy__energy.json 2.0
+dcn__rack__total__total.json 4.0
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "dcn__rack__packs[0]__energy__energy",
+      "produced": true,
+      "relative_path": "dcn__rack__packs[0]__energy__energy.json",
+      "type_name": "RootMode

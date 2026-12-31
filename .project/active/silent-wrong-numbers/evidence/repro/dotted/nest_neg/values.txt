@@ -1,0 +1,4 @@
+inputs:
+{"nest_neg__h__inner__x":1.0}
+outputs:
+{"nest_neg__h__t__r": 2.0}

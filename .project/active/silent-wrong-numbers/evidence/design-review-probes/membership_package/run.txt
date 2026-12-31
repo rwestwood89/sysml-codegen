@@ -1,0 +1,11 @@
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "mp__total__total",
+      "produced": true,
+      "relative_path": "mp__total__total.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "base_output_di
+mp__total__total.json 20.0

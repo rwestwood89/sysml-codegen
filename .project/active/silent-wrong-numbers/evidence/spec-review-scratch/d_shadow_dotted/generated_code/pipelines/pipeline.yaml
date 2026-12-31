@@ -1,0 +1,31 @@
+# Generated Pipeline Configuration for generated_code
+#
+# Auto-generated from SysML calc def dependency analysis
+# DO NOT EDIT - Regenerate using code generator
+
+metadata:
+  run_description: "Generated pipeline for generated_code"
+  output_folder: "generated_code_results"
+
+modules:
+  # Entry point - load inputs from JSON
+  entry_fusion:
+    module_type: EntryPoint
+    inputs:
+      dsd_params: DsdParams ../inputs/dsd_params.json
+
+
+  # dsd.TwiceModule
+  dsd__h__t:
+    module_type: dsd.TwiceModule
+    inputs:
+      v: float dsd_params.dsd__h__inner__x
+    outputs:
+      root: RootModel[float] dsd__h__t__r
+
+
+  # Exit point - capture all results
+  exit_point:
+    module_type: ExitPoint
+    outputs:
+      dsd__h__t__r: RootModel[float] dsd__h__t__r.json

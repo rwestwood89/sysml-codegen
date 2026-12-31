@@ -1,0 +1,12 @@
+sysml_codegen from /home/reid/src/sysml-codegen/src/sysml_codegen/__init__.py
+== combinations check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: combinations_plasma_chain__plasma_chain__heat_exchangers__evaluate: reference='combinations_plasma_chain::plasma_chain::heat_exchangers::evaluate': calc usage co
+== component_alternatives check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: component_alternatives__plant__heat_exchangers__evaluate: reference='component_alternatives::plant::heat_exchangers::evaluate': calc usage component_alternatives
+== costed_loop_brayton check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: costed_loop_brayton__plant__heat_exchangers__evaluate: reference='costed_loop_brayton::plant::heat_exchangers::evaluate': calc usage costed_loop_brayton::plant::
+== generic_mfe check_exit=0 generate_exit=0 
+== whole_plant_conversion check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: whole_plant_conversion__plant__heat_exchangers__evaluate: reference='whole_plant_conversion::plant::heat_exchangers::evaluate': calc usage whole_plant_conversion
+== generic_ife check_exit=0 generate_exit=0 
+== magnet_materials check_exit=0 generate_exit=0 
+== stellarator_09+generic_mfe check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: stellarator_09__stellaris__divertor__divheat: reference='mfe_power_core::Divertor::divheat': calc usage mfe_power_core::Divertor::divheat input 'target_capture_f
+== hif_ife+generic_ife check_exit=0 generate_exit=0 
+== aries_cs_transfer check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: aries_constituent_inventory__reference_blanket_subset__totals: reference='aries_constituent_inventory::reference_blanket_subset::totals': calc usage aries_consti
+== aries_cs_integrated+aries_cs_transfer check_exit=1 generate_exit=skipped ERROR: Model failed exact-route validation: SI_BINDING_AMBIGUOUS: aries_constituent_inventory__reference_blanket_subset__totals: reference='aries_constituent_inventory::reference_blanket_subset::totals': calc usage aries_consti

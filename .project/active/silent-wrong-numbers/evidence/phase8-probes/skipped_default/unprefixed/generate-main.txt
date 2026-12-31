@@ -1,0 +1,1 @@
+ERROR: Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: distinct inputs on 'SK__plant__diff' render to one parameter name: reference='SK__plant__diff' [root-0/model.sysml:3]

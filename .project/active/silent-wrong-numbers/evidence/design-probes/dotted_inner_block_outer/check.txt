@@ -1,0 +1,3 @@
+INFO: Checking /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/design-probes/dotted_inner_block_outer
+INFO: Built computation graph with 1 modules
+INFO: Generator: builds (1 modules)

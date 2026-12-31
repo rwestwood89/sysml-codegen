@@ -1,0 +1,22 @@
+summary same
+aries_cs_integrated_and_aries_cs_transfer check same
+aries_cs_transfer check same
+combinations generated DIFFERS
+combinations check same
+component_alternatives generated DIFFERS
+component_alternatives check same
+costed_loop_brayton generated DIFFERS
+costed_loop_brayton check same
+generic_ife generated same
+generic_ife check same
+generic_mfe generated same
+generic_mfe check same
+hif_ife_and_generic_ife generated same
+hif_ife_and_generic_ife check same
+magnet_materials generated same
+magnet_materials check same
+stellarator_09_and_generic_mfe generated DIFFERS
+stellarator_09_and_generic_mfe check same
+whole_plant_conversion generated DIFFERS
+whole_plant_conversion check same
+no new-reason hit

@@ -1,0 +1,5 @@
+INFO: Generating code from /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/design-review-probes/def_implied_rename
+INFO: Output to /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/design-review-probes/def_implied_rename/generated_code
+INFO: Package name: generated_code
+INFO: Building pipeline context...
+ERROR: Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='DIR::Sub3': Calc def 'Sub3' extracted with zero output attributes. A pipeline module needs at least one output channel. Likely cause: the calc def declares no result — add one, e.g. 'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. (An anonymous 'return' is reported separately.) [root-0/model.sysml:4] (reason: extraction_calc_def_no_output)

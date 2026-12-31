@@ -6,48 +6,18 @@
       4,
       4
     ],
-    "description": "calc usage m ends its body in the bare result v * 3.0; the generator computes r from Twice's 2.0 * v"
+    "description": "calc usage m ends its body in the bare result v * 3.0; refused since silent-wrong-numbers D7 (a calc usage with its own result expression), where it used to build Twice's 2.0 * v and drop the expression"
   },
   "generator": {
-    "outcome": "generated",
-    "codes": [],
-    "reasons": [],
-    "seams": [
-      {
-        "kind": "calc_compilability",
-        "declaration": "fx::Site::m",
-        "expect": [
-          {
-            "compilability": "fully_compilable",
-            "outputs": [
-              "r"
-            ]
-          }
-        ]
-      },
-      {
-        "kind": "contract_parameter",
-        "declaration": "fx::Site::m",
-        "expect": [
-          {
-            "key": "fx__site__m__v",
-            "entry_type": "library_default",
-            "python_type": "float",
-            "default_value": null
-          }
-        ]
-      },
-      {
-        "kind": "entry_point",
-        "declaration": "fx::Site::x",
-        "expect": []
-      }
+    "outcome": "refused",
+    "codes": [
+      "SI_EXPRESSION_SOURCE_UNSUPPORTED"
+    ],
+    "reasons": [
+      "elaboration_calc_usage_result_expression"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refuse_own_result_expression::coded::SI_EXPRESSION_SOURCE_UNSUPPORTED::1"
     ]
-  },
-  "loss": {
-    "family": "calc-usage-bare-result-drop",
-    "disposition": "candidate_refusal",
-    "rg1": "RG1-3",
-    "control": "calc-usage-result__no_bare_result__other_expression_site"
   }
 }

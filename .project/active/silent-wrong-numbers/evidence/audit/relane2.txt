@@ -1,0 +1,5 @@
+Re-audit 2, HEAD 618e15ea, licensed default lane: uv run --extra dev pytest tests/ -q -p no:cacheprovider -rfEs
+==== 9 failed, 9591 passed, 11 skipped, 178 deselected in 218.83s (0:03:38) ====
+Failing IDs: identical to evidence/baseline/failing.txt. Skips: the same 11.
+
+Whole corpus on the same HEAD: against the 287e915d run, the only changes are three new refused roots (membership-list__alias_to_other_parents_members, __alias_in_def_to_other_parents_members, __import_of_other_parents_members). corpus-head3-vs-base.txt has the list.

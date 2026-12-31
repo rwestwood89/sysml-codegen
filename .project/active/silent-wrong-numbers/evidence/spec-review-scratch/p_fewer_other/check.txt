@@ -1,0 +1,2 @@
+INFO: Checking /home/reid/src/sysml-codegen/.project/active/silent-wrong-numbers/evidence/spec-review-scratch/p_fewer_other
+ERROR: Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: distinct inputs on 'PF__plant__diff' render to one parameter name: reference='PF__plant__diff' [root-0/model.sysml:3]

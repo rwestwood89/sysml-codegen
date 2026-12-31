@@ -32,6 +32,8 @@ class ElaborationCode(StrEnum):
     SI_RENDERING_COLLISION = "SI_RENDERING_COLLISION"
     SI_SNAPSHOT_INVALID = "SI_SNAPSHOT_INVALID"
     EXTRACTION_DIAGNOSTIC_BLOCKING = "EXTRACTION_DIAGNOSTIC_BLOCKING"
+    #: A calc input whose parameter is not one clear formal (silent-wrong-numbers D6).
+    SI_BINDING_AMBIGUOUS = "SI_BINDING_AMBIGUOUS"
     #: Not a statement about the model. This one names a defect in the
     #: generator itself, so a user can tell "your model" from "our bug".
     SI_INTERNAL_DEFECT = "SI_INTERNAL_DEFECT"
@@ -86,10 +88,20 @@ class SiteReason(StrEnum):
     OCCURRENCE_ANCHOR_DEFINITION_AMBIGUOUS = "occurrence_anchor_definition_ambiguous"
     OCCURRENCE_CONTAINMENT_STEP_AMBIGUOUS = "occurrence_containment_step_ambiguous"
     OCCURRENCE_PART_TYPING_AMBIGUOUS = "occurrence_part_typing_ambiguous"
+    OCCURRENCE_COUNT_WRITERS_INCOMPARABLE = "occurrence_count_writers_incomparable"
     ELABORATION_CALC_DEF_ID_MISSING = "elaboration_calc_def_id_missing"
     ELABORATION_CALC_PARAMETER_ID_MISSING = "elaboration_calc_parameter_id_missing"
     ELABORATION_DEEP_OVERRIDE_TARGET_MISSING = "elaboration_deep_override_target_missing"
     ELABORATION_DEEP_OVERRIDE_TARGET_COMPUTED = "elaboration_deep_override_target_computed"
+    ELABORATION_DEEP_OVERRIDE_WRITERS_INCOMPARABLE = (
+        "elaboration_deep_override_writers_incomparable"
+    )
+    ELABORATION_COUNT_WRITER_DISAGREES = "elaboration_count_writer_disagrees"
+    ELABORATION_MEMBERSHIP_LIST_UNREAD = "elaboration_membership_list_unread"
+    ELABORATION_CALC_USAGE_RESULT_EXPRESSION = "elaboration_calc_usage_result_expression"
+    ELABORATION_CALC_INPUT_FORMAL_REPEATED = "elaboration_calc_input_formal_repeated"
+    ELABORATION_CALC_INPUT_PAST_LAST_FORMAL = "elaboration_calc_input_past_last_formal"
+    ELABORATION_CALC_INPUT_NAME_NOT_FORMAL = "elaboration_calc_input_name_not_formal"
     ELABORATION_CALC_DEF_PAYLOAD_MISSING = "elaboration_calc_def_payload_missing"
     ELABORATION_USAGE_DEFINITION_TYPING_COUNT = "elaboration_usage_definition_typing_count"
     ELABORATION_CONSTRAINT_DEFINITION_DISAGREES = "elaboration_constraint_definition_disagrees"

@@ -1,0 +1,97 @@
+tests/conformance/golden/zero_entry_package/modules/constraints/constraintreportaggregatormodule.py:8:1: I001 [*] Import block is un-sorted or un-formatted
+tests/conformance/golden/zero_entry_package/modules/constraints/constraintreportaggregatormodule.py:13:5: F401 [*] `zero_entry.schemas.constraint_types.ConstraintEvaluation` imported but unused
+tests/conformance/golden/zero_entry_package/modules/constraints/constraintreportaggregatormodule.py:25:101: E501 Line too long (202 > 100)
+tests/conformance/golden/zero_entry_package/schemas/constraint_types.py:27:19: UP045 [*] Use `X | None` for type annotations
+tests/conformance/golden/zero_entry_package/schemas/constraint_types.py:29:13: UP045 [*] Use `X | None` for type annotations
+tests/conformance/refusal_cases/test_emit_reachability.py:28:101: E501 Line too long (121 > 100)
+tests/conformance/test_calc_compat_parity.py:43:101: E501 Line too long (149 > 100)
+tests/conformance/test_calc_compat_parity.py:44:101: E501 Line too long (136 > 100)
+tests/conformance/test_calc_compat_parity.py:45:101: E501 Line too long (147 > 100)
+tests/conformance/test_calc_compat_parity.py:46:101: E501 Line too long (146 > 100)
+tests/conformance/test_calc_compat_parity.py:47:101: E501 Line too long (130 > 100)
+tests/conformance/test_calc_compat_parity.py:48:101: E501 Line too long (141 > 100)
+tests/conformance/test_calc_compat_parity.py:49:101: E501 Line too long (140 > 100)
+tests/conformance/test_calc_compat_parity.py:50:101: E501 Line too long (126 > 100)
+tests/conformance/test_calc_compat_parity.py:51:101: E501 Line too long (138 > 100)
+tests/conformance/test_calc_compat_parity.py:56:101: E501 Line too long (114 > 100)
+tests/conformance/test_calc_compat_parity.py:91:101: E501 Line too long (106 > 100)
+tests/conformance/test_catalog_no_reconstruction.py:28:101: E501 Line too long (103 > 100)
+tests/conformance/test_constraint_generation_integration.py:183:101: E501 Line too long (101 > 100)
+tests/conformance/test_elaboration_shadowing.py:10:101: E501 Line too long (122 > 100)
+tests/conformance/test_elaboration_specialization_retypes.py:11:101: E501 Line too long (126 > 100)
+tests/conformance/test_exact_route_generated_package.py:53:101: E501 Line too long (105 > 100)
+tests/conformance/test_extraction_diagnostic_screen.py:142:5: I001 [*] Import block is un-sorted or un-formatted
+tests/conformance/test_extractor.py:18:1: I001 [*] Import block is un-sorted or un-formatted
+tests/conformance/test_generation_boundary.py:12:1: I001 [*] Import block is un-sorted or un-formatted
+tests/conformance/test_public_package_oracle.py:17:101: E501 Line too long (124 > 100)
+tests/conformance/test_public_package_oracle.py:52:5: I001 [*] Import block is un-sorted or un-formatted
+tests/conformance/test_source_admission_routes.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+tests/conformance/test_type_mapping_consolidation.py:19:8: F401 [*] `inspect` imported but unused
+tests/conformance/test_type_mapping_consolidation.py:22:8: F401 [*] `jinja2` imported but unused
+tests/conformance/test_zero_entry_package_golden.py:104:101: E501 Line too long (103 > 100)
+tests/fixtures/study_station/pkg/station_study/__init__.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+tests/fixtures/study_station/pkg/station_study/__init__.py:6:101: E501 Line too long (111 > 100)
+tests/fixtures/study_station/pkg/station_study/__init__.py:7:101: E501 Line too long (107 > 100)
+tests/fixtures/study_station/pkg/station_study/__init__.py:9:101: E501 Line too long (133 > 100)
+tests/fixtures/study_station/pkg/station_study/__init__.py:27:101: E501 Line too long (168 > 100)
+tests/fixtures/study_station/pkg/station_study/__init__.py:28:101: E501 Line too long (350 > 100)
+tests/fixtures/study_station/pkg/station_study/handwritten/pumpstation/pumpingcost_impl.py:13:1: E402 Module level import not at top of file
+tests/fixtures/study_station/pkg/station_study/handwritten/pumpstation/requiredflow_impl.py:13:1: E402 Module level import not at top of file
+tests/fixtures/study_station/pkg/station_study/modules/constraints/constraintreportaggregatormodule.py:25:101: E501 Line too long (206 > 100)
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:46:18: E701 Multiple statements on one line (colon)
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:47:18: E701 Multiple statements on one line (colon)
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:48:17: E701 Multiple statements on one line (colon)
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:49:17: E701 Multiple statements on one line (colon)
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:54:37: E701 Multiple statements on one line (colon)
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:55:36: E701 Multiple statements on one line (colon)
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:60:36: E701 Multiple statements on one line (colon)
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:61:36: E701 Multiple statements on one line (colon)
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:76:75: UP034 [*] Avoid extraneous parentheses
+tests/fixtures/study_station/pkg/station_study/modules/constraints/predicates.py:76:101: E501 Line too long (153 > 100)
+tests/fixtures/study_station/pkg/station_study/modules/pumpstation/pumpingcost.py:21:40: F401 [*] `pydantic.RootModel` imported but unused
+tests/fixtures/study_station/pkg/station_study/modules/pumpstation/requiredflow.py:21:40: F401 [*] `pydantic.RootModel` imported but unused
+tests/fixtures/study_station/pkg/station_study/modules/pumpstation/stationpumpfitconstraintmodule.py:7:1: I001 [*] Import block is un-sorted or un-formatted
+tests/fixtures/study_station/pkg/station_study/modules/pumpstation/stationpumpfitconstraintmodule.py:12:101: E501 Line too long (138 > 100)
+tests/fixtures/study_station/pkg/station_study/modules/pumpstation/stationpumpfitconstraintmodule.py:25:101: E501 Line too long (112 > 100)
+tests/fixtures/study_station/pkg/station_study/modules/pumpstation/stationpumpfitconstraintmodule.py:31:101: E501 Line too long (103 > 100)
+tests/fixtures/study_station/pkg/station_study/modules/pumpstation/stationpumpfitconstraintmodule.py:32:101: E501 Line too long (115 > 100)
+tests/fixtures/study_station/pkg/station_study/modules/pumpstation/stationpumpfitconstraintmodule.py:33:101: E501 Line too long (119 > 100)
+tests/fixtures/study_station/pkg/station_study/schemas/constraint_types.py:27:19: UP045 [*] Use `X | None` for type annotations
+tests/fixtures/study_station/pkg/station_study/schemas/constraint_types.py:29:13: UP045 [*] Use `X | None` for type annotations
+tests/fixtures/study_station/pkg/station_study/schemas/station_params.py:9:101: E501 Line too long (119 > 100)
+tests/fixtures/study_station/pkg/station_study/schemas/station_params.py:10:101: E501 Line too long (104 > 100)
+tests/fixtures/study_station/pkg/station_study/schemas/station_params.py:11:101: E501 Line too long (109 > 100)
+tests/fixtures/study_station/pkg/station_study/schemas/station_params.py:12:101: E501 Line too long (107 > 100)
+tests/fixtures/study_station/pkg/station_study/schemas/station_params.py:13:101: E501 Line too long (120 > 100)
+tests/fixtures/study_station/pkg/station_study/schemas/station_params.py:14:101: E501 Line too long (101 > 100)
+tests/fixtures/study_station/pkg/station_study/tests/test_implementations_runnable.py:16:8: F401 [*] `pytest` imported but unused
+tests/helpers/static_analysis.py:13:1: UP035 [*] Import from `collections.abc` instead: `Callable`
+tests/study/test_compat_surface.py:53:101: E501 Line too long (104 > 100)
+tests/study/test_output_contract.py:51:101: E501 Line too long (102 > 100)
+tests/study/test_output_contract.py:136:101: E501 Line too long (106 > 100)
+tests/study/test_output_contract.py:143:101: E501 Line too long (104 > 100)
+tests/study/test_output_contract.py:258:101: E501 Line too long (101 > 100)
+tests/study/test_output_contract.py:312:101: E501 Line too long (104 > 100)
+tests/study/test_read_coverage.py:74:101: E501 Line too long (103 > 100)
+tests/study/test_read_coverage.py:195:101: E501 Line too long (103 > 100)
+tests/study/test_read_coverage.py:276:101: E501 Line too long (106 > 100)
+tests/study/test_read_coverage.py:301:101: E501 Line too long (138 > 100)
+tests/study/test_read_coverage.py:323:101: E501 Line too long (149 > 100)
+tests/study/test_read_coverage.py:333:101: E501 Line too long (110 > 100)
+tests/study/test_read_coverage.py:365:101: E501 Line too long (125 > 100)
+tests/study/test_read_coverage.py:372:101: E501 Line too long (116 > 100)
+tests/study/test_read_coverage.py:411:101: E501 Line too long (134 > 100)
+tests/study/test_read_coverage.py:446:101: E501 Line too long (140 > 100)
+tests/study/test_read_coverage.py:502:101: E501 Line too long (106 > 100)
+tests/study/test_verify.py:20:5: E731 Do not assign a `lambda` expression, use a `def`
+tests/study/test_verify.py:21:5: E731 Do not assign a `lambda` expression, use a `def`
+tests/study/test_verify.py:46:5: E731 Do not assign a `lambda` expression, use a `def`
+tests/unit/test_exit_point_aliases.py:14:1: I001 [*] Import block is un-sorted or un-formatted
+tests/unit/test_exit_point_aliases.py:85:101: E501 Line too long (105 > 100)
+tests/unit/test_stencils.py:333:101: E501 Line too long (101 > 100)
+tests/unit/test_stencils.py:495:101: E501 Line too long (105 > 100)
+tests/unit/test_stencils.py:585:101: E501 Line too long (107 > 100)
+tests/unit/test_stencils.py:625:101: E501 Line too long (107 > 100)
+tests/unit/test_stencils.py:641:101: E501 Line too long (107 > 100)
+Found 95 errors.
+[*] 21 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -6,18 +6,18 @@
       4,
       4
     ],
-    "description": "a calc usage binding an input z its calc def does not declare"
+    "description": "a calc usage binding an input z its calc def does not declare; since silent-wrong-numbers D5 it is refused as an input past the last parameter, before its identity is read"
   },
   "generator": {
     "outcome": "refused",
     "codes": [
-      "SI_EDGE_DANGLING"
+      "SI_BINDING_AMBIGUOUS"
     ],
     "reasons": [
-      "elaboration_bound_input_formal_missing"
+      "elaboration_calc_input_past_last_formal"
     ],
     "witnesses": [
-      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._effective_formal_for_member::coded::SI_EDGE_DANGLING::1"
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._refused_calc_inputs::coded::SI_BINDING_AMBIGUOUS::1"
     ]
   }
 }

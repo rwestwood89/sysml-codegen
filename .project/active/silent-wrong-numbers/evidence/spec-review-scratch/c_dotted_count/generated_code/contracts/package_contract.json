@@ -1,0 +1,39 @@
+{
+  "artifact_hashes": {
+    "IMPLEMENTATION_BACKLOG.md": "fe327372d72c64a3087064856890fd83f4170e4acf47cd6c850e72eb9da075ea",
+    "__init__.py": "ec6e1603a8d7ff7bf4d43c6c3db52cfba4e76368327ece2e6c6eea4d3a3a0766",
+    "contracts/generation_manifest.json": "b3b8e5139de685dd04c146b6b0969403a78e0fba89a8cecb166ab95eb4dd6b47",
+    "contracts/model_contract.json": "4a02e256a1a633bf2a303a3a68b49da567074a5975f8024badfc8201ec7c8332",
+    "contracts/verify.py": "ad0a855af17d18af5f3e8c36b1a6c500f492d88ec777b40f307c646306c67284",
+    "handwritten/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "handwritten/cdc/__init__.py": "200b1c90d646c8c58c2644945ee551dddc12adcfdab30b7ae4197891284a70c8",
+    "handwritten/cdc/car/__init__.py": "200b1c90d646c8c58c2644945ee551dddc12adcfdab30b7ae4197891284a70c8",
+    "handwritten/cdc/car/pack/__init__.py": "200b1c90d646c8c58c2644945ee551dddc12adcfdab30b7ae4197891284a70c8",
+    "handwritten/cdc/car/pack/total_impl.py": "2c59475d3d977bd5be5e876f63550b1bb6a3e3ebd7e3fed75075744577722582",
+    "inputs/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "inputs/cdc_params.json": "ca7730ca7a3f010efdea07c081f6fae028d1e72b602d332d46ff31ce3a2c8bb0",
+    "modules/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "modules/cdc/__init__.py": "0fc3fea2d8e92bff93b86e656a302cf2800727bd2c3f9ff8d264930dcc73c8e1",
+    "modules/cdc/car/__init__.py": "0fc3fea2d8e92bff93b86e656a302cf2800727bd2c3f9ff8d264930dcc73c8e1",
+    "modules/cdc/car/pack/__init__.py": "0fc3fea2d8e92bff93b86e656a302cf2800727bd2c3f9ff8d264930dcc73c8e1",
+    "modules/cdc/car/pack/total.py": "cff6d442ed8cfae8b963f570ffef77e1e795f3ddc25048e7b1f30c7702864f41",
+    "pipelines/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "pipelines/pipeline.yaml": "028e948b05fed69ce80e9ff42ae01a7cc4766ee7d582fa2157e15a8889cf61f5",
+    "primitives.py": "1bc6be58e5290b102d762227c33f138ecc4f9feaa00fa2f4cfd02f87f5f71998",
+    "schemas/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "schemas/cdc_params.py": "66467747c98cc1b5507186b131ec638761772a1ed9dac6db7437b79e4130fd37",
+    "tests/__init__.py": "fdb87b916dfcceb58c446d8769dc3583722ec7cbc0206ceec05ecd830cbe440c",
+    "tests/test_implementations_runnable.py": "506dc048006726b7a660e5ad59cbcbe6a56cdd217fc62f78b5256b688ed905cb"
+  },
+  "coverage_policy": {
+    "exclude_globs": [
+      "contracts/package_contract.json",
+      "**/__pycache__/**"
+    ],
+    "runtime_output_globs": []
+  },
+  "executable_fingerprint": "2d4166694b003cb1b14a4f6a5e4c597b51641fddc92a37abe417d0ba5a0bd33c",
+  "generator_version": "0.1.1",
+  "package_name": "generated_code",
+  "runtime_contract_version": "2.0.0"
+}

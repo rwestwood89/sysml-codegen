@@ -16,6 +16,19 @@
     "attr_expr_probe": {
       "class": "generating"
     },
+    "calc_input_formal": {
+      "class": "container",
+      "note": "Calc input ports named by the formal SysIDE resolves (silent-wrong-numbers D5): real-TEAx values in tests/execution/test_calc_input_formal_teax.py."
+    },
+    "calc_input_formal/p_explicit_rename": {
+      "class": "generating"
+    },
+    "calc_input_formal/p_inorder": {
+      "class": "generating"
+    },
+    "calc_input_formal/positional_byname": {
+      "class": "generating"
+    },
     "catf_mfe_d5": {
       "class": "not_a_model",
       "note": "Only the sealed snapshot is kept; its .sysml fork collapsed in REPO-CLEANUP Move C (scripts/make_d5_variant.py regenerates it)."
@@ -240,6 +253,74 @@
     "def_qual_two_occ_inside": {
       "class": "generating"
     },
+    "default_count": {
+      "class": "container",
+      "note": "Counts read from a redefined Integer default (silent-wrong-numbers D3): real-TEAx values in tests/execution/test_default_count_teax.py."
+    },
+    "default_count/c_dotted_count": {
+      "class": "generating"
+    },
+    "default_count/control_attribute_keyword": {
+      "class": "generating"
+    },
+    "default_count/default_count_spec": {
+      "class": "generating"
+    },
+    "default_count/default_count_usage": {
+      "class": "generating"
+    },
+    "default_count/dotted_count_through_named_member": {
+      "class": "generating"
+    },
+    "default_count/two_usages": {
+      "class": "generating"
+    },
+    "dotted_override": {
+      "class": "container",
+      "note": "Dotted overrides with any right-hand side (silent-wrong-numbers D1): real-TEAx values in tests/execution/test_dotted_override_teax.py."
+    },
+    "dotted_override/d_shadow_block": {
+      "class": "generating"
+    },
+    "dotted_override/d_shadow_dotted": {
+      "class": "generating"
+    },
+    "dotted_override/multi_valued": {
+      "class": "generating"
+    },
+    "dotted_override/nest_block": {
+      "class": "generating"
+    },
+    "dotted_override/nest_expr": {
+      "class": "generating"
+    },
+    "dotted_override/nest_lit": {
+      "class": "generating"
+    },
+    "dotted_override/nest_neg": {
+      "class": "generating"
+    },
+    "dotted_override/specializing_def_expr": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_const": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_deep2": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_indef": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_long": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_neg": {
+      "class": "generating"
+    },
+    "dotted_override/xnest_other": {
+      "class": "generating"
+    },
     "elab_constraint_formal_identity": {
       "class": "refusing",
       "codes": [
@@ -389,6 +470,13 @@
       "codes": [
         "SI_EDGE_DANGLING"
       ]
+    },
+    "membership_list": {
+      "class": "container",
+      "note": "The one membership list that builds, a list restating the subsetting (silent-wrong-numbers D4, s7): real-TEAx value in tests/execution/test_named_subset_members_teax.py."
+    },
+    "membership_list/list_with_subsets": {
+      "class": "generating"
     },
     "modeled_default_fidelity": {
       "class": "generating"

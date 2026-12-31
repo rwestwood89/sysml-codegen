@@ -1,0 +1,11 @@
+manifest.json {
+  "artifacts": [
+    {
+      "channel": "s__rack__total__total",
+      "produced": true,
+      "relative_path": "s__rack__total__total.json",
+      "type_name": "RootModel[float]"
+    }
+  ],
+  "base
+s__rack__total__total.json 35.0

@@ -1,0 +1,25 @@
+{
+  "id": "deep-override__two_dotted_writers__reordered",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      4,
+      10
+    ],
+    "description": "both two-dotted-writer shapes with the usages written before the definitions, the document order that used to flip their values"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_REDEFINITION_INVALID",
+      "SI_REDEFINITION_INVALID"
+    ],
+    "reasons": [
+      "elaboration_deep_override_writers_incomparable",
+      "elaboration_deep_override_writers_incomparable"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._apply_dotted_writers::coded::SI_REDEFINITION_INVALID::1"
+    ]
+  }
+}
