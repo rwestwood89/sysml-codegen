@@ -1,0 +1,23 @@
+{
+  "id": "binding-connector__defaulted_input",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      7,
+      7
+    ],
+    "description": "a connector equates a calculation input with a different value from its default"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_BINDING_CONNECTOR_UNSUPPORTED"
+    ],
+    "reasons": [
+      "binding_connector_unsupported"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_connectors::coded::SI_BINDING_CONNECTOR_UNSUPPORTED::1"
+    ]
+  }
+}
