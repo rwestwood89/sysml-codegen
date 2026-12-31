@@ -148,8 +148,7 @@
       "calc-def-output-stub__not_operator"
     ],
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_reference::free-text::CompilationError::2": [
-      "calc-def-output-stub__library_constant",
-      "calc-def-output-stub__python_keyword_member"
+      "calc-def-output-stub__library_constant"
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._feature_python_type::coded::SI_EDGE_DANGLING::1": [
       "candidate-es-011__return_result_arithmetic__attribute_value"
@@ -175,6 +174,7 @@
       "candidate-es-002__item_usage_feature__attribute_value"
     ],
     "sysml_codegen/elaboration/project.py::_float_default::coded::SI_RENDERING_COLLISION::1": [
+      "candidate-es-010-refusal__string_library_default__unbound_input",
       "candidate-es-010-refusal__string_to_calc_input__binding_value",
       "candidate-es-010-refusal__string_to_calc_input__binding_value__attribute_declaration",
       "candidate-es-010-refusal__string_usage_literal__binding_value"
@@ -409,6 +409,6 @@
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_operator::free-text::CompilationError::2": "Stub cause COMPILE_OPERATOR_WITHOUT_OPERANDS. No model found: every operator expression tried (binary, unary, conditional, comparison, not) reached the renderer with at least one operand.",
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_operator::free-text::CompilationError::3": "Stub cause COMPILE_UNARY_OPERATOR_UNSUPPORTED. No model reaches it: the only one-operand operators SysML has are +, -, not and ~; + and - render, and not and ~ are not in the arithmetic map, so they stub at the unsupported-operator site first.",
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_reference::free-text::CompilationError::1": "Stub cause COMPILE_FEATURE_CHAIN. No model found: a chain needs a calc input or member with features, and a calc input typed by an item or part def is refused SI_TYPE_INVALID, while a chain into an inner calc is refused SI_EDGE_DANGLING, both before compilation.",
-    "sysml_codegen/extraction/calc_compat_renderer.py::render_calc_expression::free-text::CompilationError::1": "Stub cause COMPILE_OUTPUT_NOT_PYTHON. No model found: the names that would render as invalid Python (a Python keyword, a leading digit) stub at _render_reference's unresolved-reference site first, because the renderer's _sanitize_name and the extractor's sanitizer disagree (case calc-def-output-stub__python_keyword_member)."
+    "sysml_codegen/extraction/calc_compat_renderer.py::render_calc_expression::free-text::CompilationError::1": "Stub cause COMPILE_OUTPUT_NOT_PYTHON. No model found. Keyword and leading-digit references now use their declarations' valid Python spellings."
   }
 }

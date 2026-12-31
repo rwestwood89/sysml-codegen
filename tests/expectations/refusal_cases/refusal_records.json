@@ -1362,6 +1362,31 @@
     }
    }
   ],
+  "case:candidate-es-010-refusal__string_library_default__unbound_input": [
+   {
+    "constraint_name_safety": null,
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: String default on 'fx__gen__t__u' cannot be represented by a numeric entry point: reference='fx__gen__t' [root-0/model.sysml:3]",
+    "refusal": {
+     "items": [
+      {
+       "code": "GenerationCode.PROJECTION_FAILED",
+       "reason": null,
+       "source_file": null,
+       "source_line": null
+      },
+      {
+       "code": "ElaborationCode.SI_RENDERING_COLLISION",
+       "reason": "SiteReason.PROJECTION_DEFAULT_NON_NUMERIC",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      }
+     ],
+     "kind": "RefusalKind.GENERATION"
+    }
+   }
+  ],
   "case:candidate-es-010-refusal__string_to_calc_input__binding_value": [
    {
     "constraint_name_safety": null,

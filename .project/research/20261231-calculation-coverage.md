@@ -1,0 +1,27 @@
+# Which model values can reach a package?
+
+Keep a generated numerical package usable without silently changing the inputs. The October recommendations are in commit c381fb00 under the subset-profile-conformance work item. Several of those cases changed before this decision.
+
+## RG-1 decisions
+
+| October cases | Treatment and reason |
+|---|---|
+| 1 and 2, multiplicity | Keep the shipped inheritance and writer precedence fixes. Refusing these models would discard counts the elaborator already resolves. |
+| 3, usage with its own result | Keep the shipped refusal. The usage must not silently substitute a definition's result or lose a binding. |
+| 4–7 and 9, unsupported calculation expressions | Keep the named manual implementation path. A stub identifies a missing computation and raises until implemented. Declaring a supported result here would supply an unverified value. |
+| 8, keyword identifiers | Compile them. Use the same sanitizer on both ends, including when collecting references for ordering. The fixture now computes 2 × 2 + 1. |
+| 10, mutually dependent members | Keep a named manual calculation for the entire definition. A coupled calculation can have a deliberate external solve. Do not invent an iteration or a starting value. Cycles between pipeline modules remain blocked. |
+| 11, output without an expression | Keep the manual interface. The declared inputs and outputs are useful even when a solver supplies the implementation. |
+| 12, parts within items | Keep refusal pending a model of item ownership. Silently omitting a nested part can remove its calculations and costs. The current internal diagnostic should name the unsupported ownership. |
+
+Two calculations with equal short names in separate libraries need separate registrations. Use the full module type to share classes. Keep the existing collision check for names that still cannot be distinguished after aliasing.
+
+## RG-2 decisions
+
+Numeric entry points cannot preserve String defaults. Apply the same refusal to unbound String defaults as to bound strings. This includes numeric-looking text because coercion loses its type. Keep concrete descriptive Strings and report each omitted name including aliases. The model retains the value. Templates without instances have no current value on the package boundary.
+
+## General unread-values check
+
+Count every authored write to a live effective feature, including dotted and negative overrides, defaults, input bindings, calculation and usage result expressions, binding connectors, membership and multiplicity bounds. A readable result must name the consuming node or port, a structural decision such as a count, a superseding writer, a manual interface or an explicit omission such as descriptive metadata. An overridden value needs a link to the winning writer. A manual interface cannot account for a missing input. Uninstantiated definitions and deliberately unselected target closures need their own records, since neither is executed. A write with no disposition must block package construction.
+
+The String and keyword cases close specific losses. A general proof still needs the source inventory reconciled against occurrence, writer and port records before sealing. Counting references cannot prove this. A discarded override and its surviving default can have the same consumers.

@@ -93,7 +93,7 @@ calc cryo_load : MagnetCryogenicLoad {
 |------|-------|--------|---------|
 | Real | `Real` | `float` | `= 2600.0` |
 | Integer | `Integer` | `int` | `= 12` |
-| String | `String` | `str` | `= "HTS_CICC"`. Today a String bound to a calc input is refused, and an unbound String default generates with a `null` value ([Section 10](#10-what-generates-but-is-not-carried-through)). |
+| String | `String` | `str` | Descriptive text stays in the model. String values at a calc input are refused. See [String values](#string-values). |
 | Boolean | `Boolean` | `bool` | `= true` |
 
 ### Unit Handling
@@ -136,7 +136,7 @@ Design attributes may contain several kinds of expressions, each with different 
 
 ### Literal Values
 
-Pure constants that become entry points. This includes numeric literals and boolean literals. A String value does not become a usable entry point today. A String value that reaches a calc input, as an attribute value or as a literal in a calc usage binding, is refused. A calc def's String default that the usage leaves unbound does become an entry point, typed `str` with a `null` default, so the model's value is lost ([Section 10](#10-what-generates-but-is-not-carried-through)).
+Numeric and Boolean literals can become entry points. A [String value](#string-values) supplied explicitly or by an unbound formal default cannot be carried by the numeric entry point.
 
 ### True Static Expressions
 
@@ -705,9 +705,9 @@ Written in EXEC-SUBSET-CONTRACT Item 2a (2026-10-18). This section states today'
 A String attribute value is carried like any other attribute value: it is an attribute node holding the text, and it gets no entry point unless a calculation reads it (cases `string-value-omission__string_value__attribute_value__*`, against numeric controls `string-value-omission__unconsumed_numeric_value__attribute_value` and `string-value-omission__numeric_value__attribute_value__read_by_attribute`). The difference is at the calculation boundary:
 
 - A String bound to a calc input, in either spelling, and a String literal in a calc usage binding are refused at projection (`PROJECTION_FAILED`, `SI_RENDERING_COLLISION`): `candidate-es-010-refusal__string_to_calc_input__binding_value`, `…__attribute_declaration`, `candidate-es-010-refusal__string_usage_literal__binding_value`.
-- A calc def input with a String default that the usage leaves unbound generates as a `str` entry point with a `null` default, so the model's value does not reach the generated inputs (`candidate-es-010-refusal__string_library_default__unbound_input`; a Real default keeps its value, `…__real_library_default__unbound_input`).
+- A String default on an unbound calculation input receives the same named refusal, even for an empty string or text that looks numeric. The diagnostic names the input. The numeric control keeps its value (`candidate-es-010-refusal__real_library_default__unbound_input`).
 
-The String policy is pending the owner's RG-2 decision (`c381fb00:.project/active/subset-profile-conformance/rg2-string-policy.md`).
+A concrete descriptive String value and its attribute aliases are named in `string_metadata_omitted` warnings when preparing a package from live models or a snapshot. No literal is included in that notice. A definition with no occurrence has no instantiated value to report.
 
 ### Non-numerical constraints
 
@@ -726,12 +726,12 @@ When the compiler cannot render a calc def output, generation still succeeds: th
 | `compile_invocation` | an invocation such as `sum(...)` | `invocation` |
 | `compile_ir_node_unsupported` | `%` | `unsupported_operator_node` |
 | `compile_literal_kind` | a Boolean or String literal | `boolean_literal`, `string_literal` |
-| `compile_reference_unresolved` | a library constant (`pi`); a member named a Python keyword or starting with a digit | `library_constant`, `python_keyword_member` |
+| `compile_reference_unresolved` | a library constant (`pi`) | `library_constant` |
 | `compile_operator_unsupported` | a comparison or `not` | `comparison_operator`, `not_operator` |
 | `compile_dependency_cycle` | members that depend on each other | `dependency_cycle` |
 | `compile_no_expression` | an `out` attribute with no expression | `output_without_expression` |
 
-Each cause is an RG-1 candidate (RG1-4 to RG1-11) until the owner decides whether it should refuse.
+References to calc members use the same Python spelling as their declarations. The `python_keyword_member` case now executes with a local `if_`. Separate definitions with the same short name register under separate module types. Repeated uses of one definition still share one class.
 
 ### Redefinition precedence and incomparable typings
 

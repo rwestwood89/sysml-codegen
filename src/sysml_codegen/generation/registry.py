@@ -146,7 +146,7 @@ def class_owners(modules: list[PipelineModule]) -> list[PipelineModule]:
     every copy under one module type the same class body (I1), so that one copy's class
     file, stencil and registry entry serve every copy's pipeline entry. Calc-def modules
     pass through: their class file is per calc def already, and the registry keys them
-    by simple name (``_registry_class_entries``).
+    by module type (``_registry_class_entries``).
     """
     from sysml_codegen.resolution.models import ModuleKind, first_copy
 
@@ -208,16 +208,15 @@ def _registry_class_entries(graph: ComputationGraph) -> list[dict]:
 
     entries: list[dict] = []
 
-    # Calc-def pass: one entry per calc def *simple name*, keyed exactly as before,
-    # ``None`` included. Deliberately not merged with the module-type pass below
-    # ([REGISTRY-CALC-DEF-SIMPLE-NAME-DEDUP] is a separate backlog row).
-    seen_names: set[str | None] = set()
+    # Repeated uses of one class share an import. Equally named declarations
+    # in different libraries have separate module types and require both imports.
+    seen_types: set[str] = set()
     for module in graph.modules:
         if module.module_kind is not ModuleKind.CALCULATION:
             continue
-        if module.calc_def_name in seen_names:
+        if module.module_type in seen_types:
             continue
-        seen_names.add(module.calc_def_name)
+        seen_types.add(module.module_type)
         entries.append(entry(module, f"{module.calc_def_name}Module", "calculation"))
 
     # Formula and rollup pass: one entry per module type, from its class owner.

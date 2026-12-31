@@ -10,7 +10,6 @@ analysis/, resolution/, or generation/.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
@@ -89,28 +88,11 @@ class ExactCalcDefCompilationResult:
 # ---------------------------------------------------------------------------
 
 
-# INTENTIONAL DIVERGENCE from agentic_mbse.sysml.qualified_names.sanitize_name:
-# omits reserved-word suffixing on purpose. Do NOT "deduplicate" these two
-# sanitizers — replacing this with the shared version breaks expression
-# compilation (push-down design R8/Q6).
 def _sanitize_name(name: str) -> str:
-    """Normalize a syside referent name to match extractor conventions.
+    """Use the declaration spelling for every reference, preserving absent names."""
+    from sysml_codegen.core.qualified_names import sanitize_name
 
-    Mirrors core.qualified_names.sanitize_name() to ensure feature reference
-    names from syside AST nodes match the sanitized attribute names stored in
-    CalculationDefinitionData.input_attributes / output_attributes.
-
-    Note: does NOT apply reserved-word suffixing (unlike sanitize_name)
-    because expression context (e.g. ``inputs.class``) is safe.
-    """
-    if not name:
-        return ""
-    name = name.strip("'\"")
-    name = name.replace(" ", "_")
-    name = re.sub(r"[^a-zA-Z0-9_]", "_", name)
-    name = re.sub(r"_+", "_", name)
-    name = name.strip("_") or "unnamed"
-    return name
+    return sanitize_name(name) if name else ""
 
 
 def classify_compilability(
@@ -123,9 +105,9 @@ def classify_compilability(
     """
     if not verdicts:
         return Compilability.MANUAL_REQUIRED
-    assert all(
-        verdict != Compilability.UNKNOWN for verdict in verdicts
-    ), "UNKNOWN is a PipelineModule sentinel, not a valid compilation result"
+    assert all(verdict != Compilability.UNKNOWN for verdict in verdicts), (
+        "UNKNOWN is a PipelineModule sentinel, not a valid compilation result"
+    )
     if all(verdict == Compilability.FULLY_COMPILABLE for verdict in verdicts):
         return Compilability.FULLY_COMPILABLE
     if any(verdict == Compilability.MANUAL_REQUIRED for verdict in verdicts):
