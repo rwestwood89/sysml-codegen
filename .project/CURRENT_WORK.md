@@ -24,10 +24,7 @@ The merge landed. PR #21 included `8396cb23`. [ADR 0018](adr/0018-occurrence-sum
 
 EXEC-SUBSET-CONTRACT Item 2a (`subset-profile-conformance`) closed 2026-10-20, certified (final-audit re-check 2026-10-19), then integrated with the merged epic Item 3 (agentic-mbse PR #32). It merged in sysml-codegen #22 (`0c4b0281`) and agentic-mbse #33 (`e268357f`). Commit `a3429411` is the later documentation merge #25. It checked the shared subset contract (`subset-profile/v2`) against what the generator actually does. Since 2026-10-21 (`retire-subset-profile`) the contract is gone and what remains here is the generator half: 246 cases with stored generator answers (all 154 formerly packaged in agentic-mbse now in `tests/fixtures/refusal_cases/`), a per-site account of every refusal, and detector-disable mutations. A change to the generator's accept/refuse behaviour fails a test here. Spec, design, plan, audit, evidence and the owner-gate drafts are retained at `c381fb00eb8e51248f68701e00ac997ebf2cd413:.project/active/subset-profile-conformance/`. The agentic-mbse gate receipt names codegen `ceb6796e`; the close touches only `.project/` and `docs/`.
 
-Two decisions remain with the owner.
-
-- **RG-1**: 12 candidate changes to what the generator accepts or refuses (`rg1-recommendations.md` in the retained folder). Backlog rows `[CALC-USAGE-BINDING-LOST-WITH-RESULT-EXPRESSION]`, `[CALC-DEF-KEYWORD-MEMBER-STUB]` and `[ITEM-OWNED-PART-REFUSED]` depend on it.
-- **RG-2**: the String metadata policy (`rg2-string-policy.md` in the retained folder).
+[Coverage decisions](research/20261231-calculation-coverage.md) record RG-1, RG-2 and the scope of the unread-values check. Keyword members now compile. Calculations with identical short names register independently. String defaults cannot silently become null. Concrete descriptive Strings and their aliases produce notices. The general consumption check is still open.
 
 The integration's L6 changes (verdict line naming `subset-profile/v2, subset-coverage/v2`, 70 follow-up sites) were superseded on 2026-10-21, when `retire-subset-profile` removed the subset profile from L6.
 

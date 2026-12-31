@@ -22,8 +22,8 @@ from tests.helpers.refusal_cases.cases import StoredAnswer
 #: ``g2-usage-override-of-referenced-bound`` closed with silent-wrong-numbers (2026-10-28): a
 #: usage's override of a count's bound attribute is now read. ``calc-usage-bare-result-drop``
 #: closed with silent-wrong-numbers too: a calc usage with its own result expression is refused.
+#: es-010-string closed with the refusal of a lost calculation default (2026-12-31).
 SPEC_FAMILIES = {
-    "es-010-string",
     "es-007-non-numerical",
     "calc-def-output-stub",
 }
@@ -58,3 +58,12 @@ def test_a_stub_loss_shows_stubs_and_its_control_none(answer: StoredAnswer):
     assert answer.loss is not None
     assert answer.generator.stubs
     assert cases.load_answer(answer.loss.control).generator.stubs == ()
+
+
+def test_calculation_default_refuses_while_numeric_control_keeps_its_value():
+    text = cases.load_answer("candidate-es-010-refusal__string_library_default__unbound_input")
+    real = cases.load_answer("candidate-es-010-refusal__real_library_default__unbound_input")
+    assert text.loss is None
+    assert "projection_default_non_numeric" in text.generator.run.reasons
+    assert real.generator.seams[0].expect[0]["default_value"] == 3.0
+    assert not real.generator.run.reasons

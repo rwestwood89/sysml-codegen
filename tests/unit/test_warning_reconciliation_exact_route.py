@@ -2,7 +2,8 @@
 
 A clean model generates with no WARNING at all — asserted across every
 accepted-fixture shape the exact route has: plain formulas, aggregation,
-constraints, quoted names, a costed hierarchy, and a v6 snapshot replay.
+constraints and quoted names. The costed hierarchy and v6 snapshot have
+explicitly enumerated notices.
 
 History: these rows once covered ``cli._reconcile_params_coverage`` (the V11
 params-coverage boundary). ``elaboration/project.py`` constructs every graph
@@ -63,7 +64,7 @@ def test_a_clean_model_generates_with_no_warning(fixture: str, tmp_path: Path, c
 def test_the_costed_hierarchy_warns_only_about_its_module_class_collision(
     tmp_path: Path, caplog
 ) -> None:
-    """The one fixture that warns, and the whole of what it says."""
+    """The cost hierarchy has one class collision."""
     with caplog.at_level(logging.WARNING):
         assert run_codegen(
             GenerationConfig(
@@ -79,7 +80,7 @@ def test_the_costed_hierarchy_warns_only_about_its_module_class_collision(
     assert "Generating aliased imports" in messages[0]
 
 
-def test_a_snapshot_replay_generates_with_no_warning(tmp_path: Path, caplog) -> None:
+def test_snapshot_replay_reports_only_the_six_descriptive_strings(tmp_path: Path, caplog) -> None:
     with caplog.at_level(logging.WARNING):
         assert run_codegen(
             GenerationConfig(
@@ -89,7 +90,19 @@ def test_a_snapshot_replay_generates_with_no_warning(tmp_path: Path, caplog) -> 
                 overwrite=True,
             )
         )
-    assert _warnings(caplog) == []
+    paths = [
+        "chamber__blanket__scope",
+        "chamber__shield__scope",
+        "chamber__structure__scope",
+        "chamber__wall_type",
+        "driver__scope",
+        "target_factory__scope",
+    ]
+    assert _warnings(caplog) == [
+        f"String metadata hif_plant_pkg__hif_plant__{name} remains in the model "
+        "and has no package input (reason: string_metadata_omitted)"
+        for name in paths
+    ]
 
 
 @requires_license

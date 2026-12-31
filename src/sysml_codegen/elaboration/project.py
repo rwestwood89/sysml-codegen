@@ -208,18 +208,23 @@ def _predicate_source_key(node: ConstraintNode) -> str:
 def _float_default(
     value: object,
     *,
+    string_default: str | None = None,
     reference: str | None = None,
     location: tuple[str, int] | None = None,
 ) -> float | None:
-    if value is None:
-        return None
-    if isinstance(value, bool):
-        return float(value)
-    if isinstance(value, (int, float)):
-        return float(value)
+    if string_default is not None:
+        detail = (
+            f"String default on {string_default!r} cannot be represented by a numeric entry point"
+        )
+    else:
+        if value is None:
+            return None
+        if isinstance(value, (int, float)):
+            return float(value)
+        detail = f"the public EntryPoint seam cannot carry non-numeric default {value!r}"
     _fail(
         ElaborationCode.SI_RENDERING_COLLISION,
-        f"the public EntryPoint seam cannot carry non-numeric default {value!r}",
+        detail,
         reference=reference,
         location=location,
         reason=SiteReason.PROJECTION_DEFAULT_NON_NUMERIC,
@@ -501,6 +506,13 @@ class _Projection:
             entry_type=entry_type,
             default_value=_float_default(
                 default_value,
+                string_default=(
+                    qualified_name
+                    if entry_type is EntryPointType.LIBRARY_DEFAULT
+                    and metadata.python_type == "str"
+                    and (default_value is not None or metadata.unresolved_default_kind is not None)
+                    else None
+                ),
                 reference=owner_reference,
                 location=owner_location,
             ),
