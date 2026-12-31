@@ -3,15 +3,22 @@
   "construct": {
     "file": "model.sysml",
     "lines": [
-      6,
-      6
+      3,
+      3
     ],
-    "description": "Base::c binds v to x * 2.0 and Derived redefines c in its only occurrence d1; control is the winning writer's output"
+    "description": "A declared value collection cannot use a scalar field. Original case covers Base::c binds v to x * 2.0 and Derived redefines c in its only occurrence d1; control is the winning writer's output"
   },
   "generator": {
-    "outcome": "generated",
-    "codes": [],
-    "reasons": [],
+    "outcome": "refused",
+    "codes": [
+      "SI_MULTIPLICITY_UNSUPPORTED"
+    ],
+    "reasons": [
+      "value_multiplicity_unsupported"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_value_cardinality::coded::SI_MULTIPLICITY_UNSUPPORTED::1"
+    ],
     "stubs": [
       {
         "output": "fx::Total::r",

@@ -1,0 +1,23 @@
+{
+  "id": "value-multiplicity__hourly_input",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      3,
+      3
+    ],
+    "description": "a formal with 8760 hourly values that became a single float"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_MULTIPLICITY_UNSUPPORTED"
+    ],
+    "reasons": [
+      "value_multiplicity_unsupported"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_value_cardinality::coded::SI_MULTIPLICITY_UNSUPPORTED::1"
+    ]
+  }
+}

@@ -736,7 +736,10 @@
       "class": "generating"
     },
     "occurrence_seed/es003_neighbor_ordered_param_scalar_arg": {
-      "class": "generating"
+      "class": "refusing",
+      "codes": [
+        "SI_MULTIPLICITY_UNSUPPORTED"
+      ]
     },
     "occurrence_seed/es003_refused_ordered_nonunique": {
       "class": "refusing",

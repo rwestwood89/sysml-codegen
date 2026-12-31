@@ -3,15 +3,22 @@
   "construct": {
     "file": "model.sysml",
     "lines": [
-      7,
-      7
+      3,
+      3
     ],
-    "description": "calc usage t owned by item def Box binds xs to (a, b); an item def attaches no occurrences"
+    "description": "A declared value collection cannot use a scalar field. Original case covers calc usage t owned by item def Box binds xs to (a, b); an item def attaches no occurrences"
   },
   "generator": {
-    "outcome": "generated",
-    "codes": [],
-    "reasons": [],
+    "outcome": "refused",
+    "codes": [
+      "SI_MULTIPLICITY_UNSUPPORTED"
+    ],
+    "reasons": [
+      "value_multiplicity_unsupported"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_value_cardinality::coded::SI_MULTIPLICITY_UNSUPPORTED::1"
+    ],
     "stubs": [
       {
         "output": "fx::Total::r",
