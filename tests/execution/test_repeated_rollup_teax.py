@@ -118,8 +118,28 @@ def _cost(path: str) -> str:
         ),
         # One copy, plus a parent formula whose class shares the rollup's class name.
         ("onenamed", {_cost("P__top"): 35.0, _cost("P__top__a"): 30.0}),
+        (
+            "divnamed",
+            {
+                _cost("P__top"): 50.0,
+                _cost("P__top__x__a"): 30.0,
+                _cost("P__top__y__a"): 20.0,
+            },
+        ),
+        (
+            "specialized",
+            {
+                _cost("P__top"): 100.0,
+                _cost("P__top__a"): 60.0,
+                _cost("P__top__a__sub[0]"): 30.0,
+                _cost("P__top__a__sub[1]"): 30.0,
+                _cost("P__top__b"): 40.0,
+                _cost("P__top__b__sub[0]"): 20.0,
+                _cost("P__top__b__sub[1]"): 20.0,
+            },
+        ),
         # A specialized parent redefines its racks to a two-leaf subtype under a new name
-        # (the workaround for the alias limit pinned by ``specialized``).
+        # (the renamed control for ``specialized``).
         (
             "specialized_renamed",
             {
@@ -156,6 +176,20 @@ def test_every_copy_computes_its_own_value(model: str, expected: dict[str, float
             "two",
             "P__top__sub_1__leaf_0__capital_cost",
             {_cost("P__top__sub[1]"): 40.0, _cost("P__top"): 70.0},
+        ),
+        (
+            "divnamed",
+            "P__top__y__a__leaf_0__capital_cost",
+            {_cost("P__top__y__a"): 30.0, _cost("P__top"): 60.0},
+        ),
+        (
+            "specialized",
+            "P__top__b__sub_1__leaf_0__capital_cost",
+            {
+                _cost("P__top__b__sub[1]"): 30.0,
+                _cost("P__top__b"): 50.0,
+                _cost("P__top"): 110.0,
+            },
         ),
         (
             "nested",

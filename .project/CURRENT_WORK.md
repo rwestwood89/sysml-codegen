@@ -4,6 +4,8 @@ Updated 31 December 2026.
 
 ## Integration work
 
+- [Calculation coverage](research/20261231-calculation-coverage.md) landed locally in 7c56a251. Different libraries can use the same calculation name. Missing String values fail generation and omitted descriptive Strings produce named warnings.
+
 - The paired scalar-functions change uses agentic-mbse 258fa41f for live declaration and arity checks. Both generated scalar renderers support RealFunctions sqrt, floor, min and max. The 9 changed refusal records list the new accepted calls. The constraint profile is unchanged. [Modeling guidance](../docs/architecture/modeling-assumptions.md#supported-operators) explains the native compiler limitation.
 
 - PR #23 (`6190f996`) shipped the read-only `sysml-codegen check`. It returns the generator’s answer without writing. Two commits remain on `subset-profile-screen`. Review `d7366431` (source map, corpus script and P-0008) with `53d3cb1b` (closure). Taking the latter alone would omit the supporting moves.
@@ -13,7 +15,7 @@ Updated 31 December 2026.
 
 ## Merged rollup fixes
 
-- The [shared registry fix](completed/20261230_repeated-rollup-collision/audit.md) landed through #27 and #29. The sibling override repair is tracked separately. REPEATED-ROLLUP-SHAPE-ALIAS-LIMIT remains in the [backlog](backlog/BACKLOG.md).
+- The [shared registry fix](completed/20261230_repeated-rollup-collision/audit.md) landed through #27 and #29. The sibling override repair is tracked separately. Qualified import aliases now distinguish repeated rollup shapes with matching parent names. See [registry rules](../docs/architecture/reference/20-module-registry-generation.md).
 - The [named-member fix](completed/20261230_named-subset-members/audit.md) passed recheck at `7fd206f8` and merged in #28. Named members fill the collection count and redefinitions inherit omitted counts. NAMED-MEMBER-FOREIGN-COLLECTION and NAMED-MEMBER-COLLECTION-VALUES remain open. Companion guidance shipped in agentic-mbse #38.
 
 ## Coordinated merge and decisions (RG-3)
