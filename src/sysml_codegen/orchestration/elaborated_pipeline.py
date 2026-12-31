@@ -53,7 +53,7 @@ from sysml_codegen.elaboration.graph import (
 )
 from sysml_codegen.extraction.errors import ExactTypeError
 from sysml_codegen.extraction.extractor import SysMLDataExtractor
-from sysml_codegen.extraction.source_manifest import SourceAdmission
+from sysml_codegen.extraction.source_manifest import SourceAdmission, syside_source_path
 from sysml_codegen.resolution.models import ComputationGraph
 
 if TYPE_CHECKING:
@@ -567,9 +567,10 @@ def _referent_for(
 
 
 def _lookup_referent(raw_source: str, source_referents: Mapping[str, str]) -> str:
-    referent = source_referents.get(raw_source)
+    path = syside_source_path(raw_source)
+    referent = source_referents.get(path)
     if referent is None:
-        referent = source_referents.get(str(Path(raw_source).resolve()))
+        referent = source_referents.get(str(Path(path).resolve()))
     if referent is None:
         raise SysMLParsingError(
             f"elaborated source {raw_source!r} is outside the declared source set"

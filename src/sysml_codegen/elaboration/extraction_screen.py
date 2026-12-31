@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING
 from agentic_mbse.sysml.constraint_facts import DiagnosticSeverity
 
 from sysml_codegen.elaboration.diagnostics import ElaborationCode, ElaborationInvariantError
+from sysml_codegen.extraction.source_manifest import syside_source_path
 
 if TYPE_CHECKING:
     from agentic_mbse.sysml.constraint_facts import (
@@ -51,11 +52,6 @@ def _render(
     return f"{label} {where}: {diagnostic.message}"
 
 
-def _file_path(raw: str) -> str:
-    """The parser's location as a filesystem path, not a URI."""
-    return raw.removeprefix("file://")
-
-
 def _portable_file(raw: str, source_referents: Mapping[str, str]) -> str:
     """Name a parsed file the way the modeller does, when the caller knows how.
 
@@ -63,8 +59,8 @@ def _portable_file(raw: str, source_referents: Mapping[str, str]) -> str:
     blocking diagnostic would name a staging directory that is gone by the time
     anyone reads the message.
     """
-    path = _file_path(raw)
-    return source_referents.get(path) or source_referents.get(raw) or path
+    path = syside_source_path(raw)
+    return source_referents.get(path) or path
 
 
 def screen_extraction_diagnostics(
@@ -107,7 +103,7 @@ def screen_extraction_diagnostics(
     location: tuple[str, int] | None = None
     if located:
         anchor = min(located, key=lambda item: (item.file, item.line, item.column))
-        location = (_file_path(anchor.file), anchor.line)
+        location = (syside_source_path(anchor.file), anchor.line)
     raise ElaborationInvariantError(
         ElaborationCode.EXTRACTION_DIAGNOSTIC_BLOCKING,
         f"extraction raised blocking diagnostics: {rendered}",

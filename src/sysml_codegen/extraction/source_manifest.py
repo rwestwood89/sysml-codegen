@@ -45,6 +45,7 @@ __all__ = [
     "StandardLibraryDigest",
     "SysideStandardLibraryDigestAdapter",
     "admit_sources",
+    "syside_source_path",
     "validate_source_referent",
 ]
 
@@ -341,6 +342,31 @@ def _canonical(value: object) -> bytes:
         ensure_ascii=True,
         allow_nan=False,
     ).encode()
+
+
+def syside_source_path(raw: str) -> str:
+    """Decode a local document URL, including the adapter's scheme-stripped form.
+
+    SysIDE's document locations use file:/// URLs. The adapter removes only
+    "file:", leaving three slashes and the percent escapes. Decode before Path
+    collapses that prefix. Ordinary filenames (including literal %2B) are
+    already filesystem paths, as are the entries returned by model.uris().
+    """
+    if not raw.startswith(("file:///", "///")):
+        return raw
+    encoded = raw.removeprefix("file:")[2:]
+    try:
+        path = unquote(encoded, errors="strict")
+    except UnicodeDecodeError as error:
+        raise SysMLParsingError(f"invalid UTF-8 in SysIDE source URL: {raw!r}") from error
+    if (
+        path.count("/") != encoded.count("/")
+        or any(part in (".", "..") for part in path.split("/"))
+        or "\x00" in path
+        or re.search(r"%(?![0-9a-fA-F]{2})", encoded)
+    ):
+        raise SysMLParsingError(f"invalid local SysIDE source URL: {raw!r}")
+    return path
 
 
 def _portable_library_name(url: str) -> str:
