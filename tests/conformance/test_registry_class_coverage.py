@@ -33,6 +33,7 @@ LIVE_MODELS = [
         f"repeated_rollup/{name}"
         for name in (
             "arity",
+            "divnamed",
             "leafformula",
             "leak_rollup",
             "named",
@@ -40,6 +41,7 @@ LIVE_MODELS = [
             "nestdiv",
             "nested",
             "onenamed",
+            "specialized",
             "specialized_renamed",
             "subname",
             "trio",

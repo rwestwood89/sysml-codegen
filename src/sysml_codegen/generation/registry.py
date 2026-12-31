@@ -92,12 +92,28 @@ def _resolve_class_name_collisions(all_modules: list[dict]) -> list[dict]:
         sum(len(indices) for indices in collisions.values()),
     )
 
-    for class_name, indices in collisions.items():
-        for idx in indices:
-            module = all_modules[idx]
-            module["class_name"] = _parent_segment_alias(module["module_type"], class_name)
-
+    _alias_entries(all_modules, collisions)
     return all_modules
+
+
+def _alias_entries(entries: list[dict], collisions: dict[str, list[int]]) -> None:
+    """Use the same aliases during destination preflight and package emission.
+
+    Preserve short aliases whenever possible. A shape-split rollup takes the
+    occurrence path of its first copy. The immediate parent can repeat across
+    branches, so include all segments on residual rollup collisions. Lengths
+    distinguish a.b_c from a_b.c without depending on traversal order.
+    """
+    for name, indices in collisions.items():
+        for idx in indices:
+            entry = entries[idx]
+            entry["class_name"] = _parent_segment_alias(entry["module_type"], name)
+    for indices in _colliding_class_names(entries).values():
+        for idx in indices:
+            entry = entries[idx]
+            if entry.get("import_group") == "aggregation":
+                parts = entry["module_type"].split(".")
+                entry["class_name"] = "Rollup_" + "_".join(f"{len(s)}_{s}" for s in parts)
 
 
 def _colliding_class_names(all_modules: list[dict]) -> dict[str, list[int]]:
@@ -122,9 +138,8 @@ def _parent_segment_alias(module_type: str, class_name: str) -> str:
 def _residual_collisions(all_modules: list[dict]) -> dict[str, list[str]]:
     """REQ-REG-08: class names still shared by two modules after aliasing.
 
-    The alias keys on the parent segment only, so two modules with the same class
-    name AND parent but different grandparents alias identically -- a residual
-    SC-11 collision the aliasing cannot resolve. Pure: reports, decides nothing.
+    This final check also catches collisions with pre-existing names. It does
+    not try to rename unrelated classes.
     """
     post_alias: dict[str, list[str]] = defaultdict(list)
     for module in all_modules:
@@ -268,15 +283,10 @@ def residual_class_name_collisions(graph: ComputationGraph) -> dict[str, list[st
     Pure (raises nothing, logs nothing), so the generation boundary can run it
     *before* the output tree is cleared: a silent import overwrite is worse than a
     refusal. Two different module types that share a class name and a parent segment
-    reach it (for example two different shapes of one feature whose first copies are
-    both named ``a``, under different parents).
+    can reach it if the entries have no distinct rollup occurrence aliases.
     """
     entries = _registry_class_entries(graph)
-    for class_name, indices in _colliding_class_names(entries).items():
-        for idx in indices:
-            entries[idx]["class_name"] = _parent_segment_alias(
-                entries[idx]["module_type"], class_name
-            )
+    _alias_entries(entries, _colliding_class_names(entries))
     return _residual_collisions(entries)
 
 

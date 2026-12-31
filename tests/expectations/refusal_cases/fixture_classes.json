@@ -584,11 +584,8 @@
       "class": "generating"
     },
     "repeated_rollup/divnamed": {
-      "class": "refusing",
-      "codes": [
-        "REGISTRY_CLASS_NAME_COLLISION"
-      ],
-      "note": "The remaining limit (design D3): two different shapes whose first copies are both named 'a', under different parents, alias to one name. Backlog [REPEATED-ROLLUP-SHAPE-ALIAS-LIMIT]."
+      "class": "generating",
+      "note": "Distinct shape-split rollup classes use their full occurrence paths on alias collision."
     },
     "repeated_rollup/leafformula": {
       "class": "generating"
@@ -612,11 +609,8 @@
       "class": "generating"
     },
     "repeated_rollup/specialized": {
-      "class": "refusing",
-      "codes": [
-        "REGISTRY_CLASS_NAME_COLLISION"
-      ],
-      "note": "The remaining limit reached by specialization (design D3): Mid2 :> Mid redefines sub as Sub2[2], so both shapes' first copies sit under a parent segment 'sub_0'. Backlog [REPEATED-ROLLUP-SHAPE-ALIAS-LIMIT]."
+      "class": "generating",
+      "note": "Distinct shape-split rollup classes use their full occurrence paths on alias collision."
     },
     "repeated_rollup/specialized_renamed": {
       "class": "generating",
