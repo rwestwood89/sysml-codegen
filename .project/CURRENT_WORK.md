@@ -4,6 +4,8 @@ Updated 31 December 2026.
 
 ## Integration work
 
+- Both arrayed sum spellings bind the exact two owners. A scalar ambiguity now names its candidates. A deep qualified calculation output lacking usage evidence still fails. The diagnostic recommends a dotted path, covered with two distinct producers in the execution suite.
+
 - [Calculation coverage](research/20261231-calculation-coverage.md) landed locally in 7c56a251. Different libraries can use the same calculation name. Missing String values fail generation and omitted descriptive Strings produce named warnings.
 
 - The paired scalar-functions change uses agentic-mbse 258fa41f for live declaration and arity checks. Both generated scalar renderers support RealFunctions sqrt, floor, min and max. The 9 changed refusal records list the new accepted calls. The constraint profile is unchanged. [Modeling guidance](../docs/architecture/modeling-assumptions.md#supported-operators) explains the native compiler limitation.
