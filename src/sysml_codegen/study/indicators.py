@@ -65,6 +65,8 @@ _MAP_TAG = "tag:yaml.org,2002:map"
 _NULL_TAG = "tag:yaml.org,2002:null"
 
 _ENTRY_TYPES = ("usage_literal", "library_default", "design_attribute")
+_PREDICATE_OPS = {"and", "or", "<", "<=", ">", ">=", "==", "!="}
+_ARITHMETIC_OPS = {"+", "-", "*", "/", "**", "^"}
 
 
 class IndicatorError(Exception):
@@ -443,9 +445,8 @@ def predicate_operands(entry: dict) -> tuple[str, list[dict]]:
     """The operator and ordered operand descriptors from ``predicate_ir``.
 
     Literal operands exist only here — they appear in no YAML and no input file.
-    Feature/literal leaves inside binary products, comparisons and conjunctions are
-    traversed in occurrence order. Other nested expressions raise; no numerical
-    response is inferred.
+    Trace arithmetic, comparisons and logical branches in occurrence order.
+    No numerical response is inferred.
     """
     cid = entry["constraint_id"]
     try:
@@ -454,27 +455,29 @@ def predicate_operands(entry: dict) -> tuple[str, list[dict]]:
         raise IndicatorError(f"constraint {cid}: predicate_ir is not valid JSON: {exc}") from exc
     if ir.get("kind") != "operator":
         raise IndicatorError(f"constraint {cid}: predicate_ir root is not an operator")
-    if ir.get("operator") == "and" and len(ir.get("operands", [])) != 2:
-        raise IndicatorError(f"constraint {cid}: conjunction requires exactly two operands")
-    operands = [leaf for operand in ir["operands"] for leaf in operand_leaves(cid, operand)]
-    return ir["operator"], operands
+    if ir.get("operator") not in _PREDICATE_OPS:
+        raise IndicatorError(f"constraint {cid}: unsupported predicate root {ir.get('operator')!r}")
+    return ir["operator"], operand_leaves(cid, ir)
 
 
 def operand_leaves(cid: str, operand: dict) -> list[dict]:
-    """Return ordered leaves through supported binary predicate nodes, without evaluation."""
+    """Return ordered leaves through supported predicate nodes, without evaluation."""
     kind = operand["kind"]
     if kind == "feature_ref":
         return [{"kind": kind, "name": operand["reference"]["source_name"]}]
     if kind == "literal":
         return [{"kind": kind, "value": operand["literal"]["value"]}]
+    if kind == "unit":
+        return operand_leaves(cid, operand["value"])
     if kind == "operator":
-        if operand.get("operator") not in {"*", "and", "<", "<=", ">", ">=", "==", "!="}:
-            raise IndicatorError(
-                f"constraint {cid}: unsupported nested operator {operand.get('operator')!r}"
-            )
+        symbol = operand.get("operator")
+        if symbol not in _PREDICATE_OPS and symbol not in _ARITHMETIC_OPS:
+            raise IndicatorError(f"constraint {cid}: unsupported nested operator {symbol!r}")
         children = operand.get("operands", [])
-        if len(children) != 2:
-            raise IndicatorError(f"constraint {cid}: nested operator requires exactly two operands")
+        signed = symbol in ("+", "-")
+        if len(children) != 2 and not (signed and len(children) == 1):
+            expected = "one or two" if signed else "exactly two"
+            raise IndicatorError(f"constraint {cid}: {symbol!r} requires {expected} operands")
         return [leaf for child in children for leaf in operand_leaves(cid, child)]
     raise IndicatorError(f"constraint {cid}: unknown predicate operand kind {kind!r}")
 
