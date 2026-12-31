@@ -843,6 +843,8 @@ class _ExactElaborator:
         self._resolve_bindings()
         if not self._graph.diagnostics:
             self._audit_value_writers(dotted)
+            if not self._readiness:
+                self._audit_calculation_inputs()
         self._finish_readiness()
         self._graph.validate()
         if self._strict and self._graph.diagnostics:
@@ -3493,6 +3495,104 @@ class _ExactElaborator:
                 )
                 continue
             pending.consumer.inputs[pending.port] = edge
+
+    def _audit_calculation_inputs(self) -> None:
+        """Check the source-to-port relation even if collection lost a whole binding.
+
+        The completed input dictionaries can be mutually consistent even if one
+        authored input disappeared from all three. Start from each live usage
+        instead. A redefined usage is replaced as a whole by the selected usage.
+        """
+        for usage in SysideAdapter.elements_of_type(self._model, "CalculationUsage"):
+            usage_id = declaration_id_for(usage)
+            scopes = self._attachment(semantic_owner(usage))[0]
+            for scope in scopes:
+                node = self._calcs.get((scope, usage_id))
+                if node is None or self._graph.calcs.get(node.node_id) is not node:
+                    self._unaccounted_input(usage, scope, "missing calculation")
+                    continue
+                if node.declaration_id != usage_id:
+                    continue
+                definition = self._typed_definition(usage, "CalculationDefinition")
+                expected: dict[FeatureSlotId, Any] = {}
+                for member in getattr(usage, "owned_members", None) or ():
+                    if self._direction(member) == "in":
+                        expected[self._slots.slot_of(declaration_id_for(member))] = member
+                # SysIDE may omit inputs in owned_members. Only include the
+                # usage's own inputs, not inherited definition parameters.
+                for member in getattr(usage, "inputs", None) or ():
+                    owner = semantic_owner(member)
+                    if owner is not None and SysideAdapter.element_id(owner) == usage_id.value:
+                        expected[self._slots.slot_of(declaration_id_for(member))] = member
+                formals = self._effective_input_formals(definition)
+                for slot, formal in formals.items():
+                    member = expected.get(slot)
+                    source = member if member is not None else self._feature(formal)
+                    key = declaration_id_for(source)
+                    port = ConsumerPortId(node.node_id, key)
+                    extracted = self._calculation_input_attribute(node, formal)
+                    name = display_name(
+                        str(extracted.name or getattr(source, "name", None) or "input")
+                    )
+                    metadata = node.input_metadata.get(port)
+                    if (
+                        node.input_names.get(port) != name
+                        or metadata is None
+                        or metadata.qualified_name
+                        != str(getattr(source, "qualified_name", None) or "")
+                    ):
+                        self._unaccounted_input(source, scope, "wrong or missing input port")
+                        continue
+                    raw = getattr(source, "feature_value_expression", None)
+                    if member is None or raw is None:
+                        if key not in node.unbound_formals or port in node.inputs:
+                            self._unaccounted_input(source, scope, "missing unbound formal")
+                        if member is None and raw is not None:
+                            ir = extract_expression_ir(raw)
+                            modeled = resolve_modeled_default(
+                                serialize_expression(ir) if ir is not None else None
+                            )
+                            if (
+                                metadata.default_value != modeled.value
+                                or metadata.unit != modeled.unit_text
+                                or metadata.unresolved_default_kind != modeled.unresolved_node_kind
+                            ):
+                                self._unaccounted_input(source, scope, "default does not match")
+                        continue
+                    actual = node.inputs.get(port)
+                    expression = self._without_unit_annotation(raw)
+                    if is_literal_node(expression):
+                        value = extract_literal_value(expression)
+                        if (
+                            not isinstance(actual, LiteralInput)
+                            or type(value) is not type(actual.value)
+                            or actual.value != value
+                        ):
+                            self._unaccounted_input(source, scope, "literal does not match")
+                        continue
+                    site = self._site_for_expression(key.value, raw)
+                    uses = self._inventory.require_exact(site)
+                    if len(uses) != 1:
+                        self._unaccounted_input(source, scope, "missing exact binding evidence")
+                        continue
+                    use = uses[0]
+                    try:
+                        edges = self._resolve_semantic_reference(
+                            use.path, scope, plural=False, no_prefix=use.form == "bare"
+                        )
+                        if len(edges) != 1 or actual != self._follow_alias(edges[0], set()):
+                            self._unaccounted_input(source, scope, "wrong or missing producer")
+                    except _ReferenceResolutionError:
+                        self._unaccounted_input(source, scope, "unresolved producer")
+
+    def _unaccounted_input(self, source: Any, scope: ScopeId, detail: str) -> None:
+        reference = self._writer_description(source)
+        raise ElaborationInvariantError(
+            ElaborationCode.SI_INTERNAL_DEFECT,
+            f"unaccounted input {reference!r} in {self._scope_display[scope]!r} ({detail})",
+            reference=reference,
+            location=self._source_location(source),
+        )
 
     def _finish_readiness(self) -> None:
         self._readiness.sort(

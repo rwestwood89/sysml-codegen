@@ -64,3 +64,57 @@ def test_lost_write_is_named(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mi
     with pytest.raises(ElaborationDiagnosticError, match="unaccounted value") as caught:
         elaborate(extractor.model, definitions)
     assert "inner" in str(caught.value) and "x" in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    "fault", ["skip", "redirect", "literal", "rename", "metadata", "node", "default"]
+)
+def test_port_consumption(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+    (tmp_path / "model.sysml").write_text("""package PortAudit {
+        private import ScalarValues::*;
+        calc def Diff { in a : Real; in b : Real; in c : Real default 9.0;
+            return r : Real = a - b + c; }
+        part def Device {
+            attribute x : Real default 6.0;
+            calc op : Diff { in y redefines b = 0.0; in z redefines a = x; }
+        }
+        part left : Device;
+        part right : Device { :>> x = 8.0; }
+    }""")
+    extractor = SysMLDataExtractor([tmp_path])
+    assert extractor.load_models()
+    definitions = extractor.extract_calculation_definitions()
+    elaborate(extractor.model, definitions)
+    original = _ExactElaborator._resolve_bindings
+
+    def change(self):
+        from sysml_codegen.elaboration.graph import LiteralInput
+
+        original(self)
+        first, second = self._graph.calcs.values()
+        ports = {name: p for p, name in first.input_names.items()}
+        port = ports["a"]
+        if fault == "skip":
+            del first.inputs[port]
+            del first.input_metadata[port]
+            del first.input_names[port]
+        if fault == "literal":
+            first.inputs[ports["b"]] = LiteralInput(6.0)
+        if fault == "redirect":
+            other = next(p for p, v in second.input_names.items() if v == "a")
+            first.inputs[port] = second.inputs[other]
+        if fault == "rename":
+            first.input_names[port] = "z"
+        if fault == "default":
+            from dataclasses import replace
+
+            p = ports["c"]
+            first.input_metadata[p] = replace(first.input_metadata[p], default_value=0.0)
+        if fault == "metadata":
+            del first.input_metadata[port]
+        if fault == "node":
+            del self._graph.calcs[first.node_id]
+
+    monkeypatch.setattr(_ExactElaborator, "_resolve_bindings", change)
+    with pytest.raises(ElaborationDiagnosticError, match="unaccounted input"):
+        elaborate(extractor.model, definitions)
