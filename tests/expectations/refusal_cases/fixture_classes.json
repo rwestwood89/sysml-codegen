@@ -279,6 +279,12 @@
       "class": "container",
       "note": "Dotted overrides with any right-hand side (silent-wrong-numbers D1): real-TEAx values in tests/execution/test_dotted_override_teax.py."
     },
+    "dotted_override/alias_block": {
+      "class": "generating"
+    },
+    "dotted_override/alias_dotted": {
+      "class": "generating"
+    },
     "dotted_override/d_shadow_block": {
       "class": "generating"
     },

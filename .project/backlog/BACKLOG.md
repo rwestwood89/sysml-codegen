@@ -1,6 +1,6 @@
 # Product Backlog
 
-**Updated:** 2026-10-28
+**Updated:** 2026-12-31
 
 Current work and independently justified follow-ons. Owner-originated rulings retain their source authority; agent proposals remain challengeable. Historical closed work is available through Git and durable registers.
 
@@ -152,6 +152,10 @@ Original report follows.
 A String attribute value stays an attribute node in the instance graph but never reaches the generated inputs (cases `string-value-omission__string_value__*`), and a calc def input with a String default that the usage leaves unbound becomes a `str` entry point with a `null` default (`candidate-es-010-refusal__string_library_default__unbound_input`); `docs/architecture/modeling-assumptions.md` § 10 has the detail. Until 2026-10-21 agentic-mbse's copy of the generator rules reported this as `omitted` (`e268357f:src/agentic_mbse/sysml/subset_profile_rules.toml:224`); that copy is retired (agentic-mbse ADR 0004), so nothing reports it now except agentic-mbse L6's `L6_DESIGN_ATTR_UNEXTRACTABLE`, which covers only attributes under `designs/`. Whether to report it (a `check` warning, guidance lines, or a refusal) is the owner's call, the open RG-2 question (`c381fb00:.project/active/subset-profile-conformance/rg2-string-policy.md`).
 
 **Re-run at `6190f996` (2026-10-22, agentic-mbse generated-results-guidance Phase R; flagged only, RG-2).** Still dropped. `string-value-omission__string_value__attribute_value__read_by_attribute` passes `check` and `generate`; no channel, input or file in the package holds `fuel_unit`, `label` or `"liter"`; the package runs. Native SysIDE gives `gen.label` = `"liter"`. Reproducer: agentic-mbse `b27427da:.project/active/generated-results-guidance/evidence/probes/string_dropped`, results in `evidence/risk1-reruns.md` there.
+
+### [DOTTED-LITERAL-OVER-ALIAS] Resolved 2026-12-31
+
+In a nested part with an attribute defaulting to a sibling value 9, writing 5 by dotted redefinition still let the consumer read 9. The old literal shortcut updated the number but left the alias queued for resolution. Rebuild the affected node when it replaces an alias. Graph validation also rejects a literal and alias on the same attribute. The two [execution fixtures](../../tests/execution/test_dotted_override_teax.py) now produce 10 for twice the new value, where the dotted form previously produced 18. A control occurrence still reads its own source. This covers one loss mechanism in the general check below.
 
 ### [UNREAD-VALUES-CHECK] A general check that every value the model writes is read into the package or refused by name — unscheduled, owner Reid Westwood `[AGENT]` (filed 2026-10-28, `silent-wrong-numbers` close)
 
