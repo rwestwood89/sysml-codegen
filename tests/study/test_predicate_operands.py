@@ -1,8 +1,7 @@
-"""The predicate operand grammar both tools read: conjunctions, binary products, refusals.
+"""The predicate operand grammar both tools read.
 
 ``indicators`` traces the leaves of a constraint's ``predicate_ir`` and ``verify`` re-derives its
-verdict from them. Both accept comparisons, two-operand conjunctions and binary products of
-features and literals, and both refuse anything else by name, never by guessing.
+verdict from them. Both follow arithmetic through to its literals and bound features.
 
 Moved from three fusion-tea files at ``b06585709``: ``test_breeding_predicate.py`` (3 tests),
 ``test_indicator_operands.py`` (4) and ``test_verify_operands.py`` (all but the one that pins a
@@ -146,7 +145,7 @@ def test_nested_products_preserve_literals_and_repeated_features() -> None:
     ])
 
 
-@pytest.mark.parametrize("symbol", ["+", "/", "**"])
+@pytest.mark.parametrize("symbol", ["%", "//", "unknown"])
 def test_other_nested_operators_are_refused(symbol: str) -> None:
     ir = _ir(product_entry())
     ir["operands"][0]["operator"] = symbol
@@ -194,7 +193,7 @@ def test_multiplication_accepts_literal_operands_without_counting_them() -> None
     ) == (True, 1)
 
 
-@pytest.mark.parametrize("symbol", ["+", "/", "**", "unknown"])
+@pytest.mark.parametrize("symbol", ["%", "//", "unknown"])
 def test_unsupported_arithmetic_is_named_and_refused(symbol: str) -> None:
     ir = _ir(product_entry())
     ir["operands"][0]["operator"] = symbol
@@ -211,7 +210,7 @@ def test_multiplication_arity_is_checked(arity: int) -> None:
     product = ir["operands"][0]
     product["operands"] = [product["operands"][0]] * arity
     entry = _with_ir(station_entry(), ir)
-    with pytest.raises(verify.VerifyError, match="two multiplication operands"):
+    with pytest.raises(verify.VerifyError, match="two operands"):
         verify.derive_verdict(entry["constraint_id"], entry, bindings(entry), {}, {}, {})
 
 
@@ -229,3 +228,98 @@ def test_unsupported_operand_kind_is_refused() -> None:
     entry = _with_ir(station_entry(), ir)
     with pytest.raises(verify.VerifyError, match="operand kind 'invocation'"):
         verify.derive_verdict(entry["constraint_id"], entry, bindings(entry), {}, {}, {})
+
+
+@pytest.mark.parametrize("power", ["^", "**"])
+@pytest.mark.parametrize("capacity,flow,expected", [(3, 5, False), (5, 3, True), (3, 3, True)])
+def test_capacity_covers_maximum(capacity: float, flow: float, expected: bool, power: str) -> None:
+    """capacity >= (capacity + flow + sqrt((capacity - flow)^2)) / 2."""
+    a, b = feature("capacity"), feature("demand_flow")
+    distance = operator(power, operator(power, operator("-", a, b), literal(2)), literal(0.5))
+    maximum = operator("/", operator("+", operator("+", a, b), distance), literal(2))
+    entry = _with_ir(station_entry(), operator(">=", a, maximum))
+    cid = entry["constraint_id"]
+    assert verify.derive_verdict(
+        cid,
+        entry,
+        bindings(entry),
+        {CAPACITY_KEY: capacity},
+        {CAPACITY_KEY: 0},
+        {FLOW_CHANNEL: flow},
+    ) == (expected, 5)
+    assert indicators.predicate_operands(entry) == (
+        ">=",
+        [
+            {"kind": "feature_ref", "name": "capacity"},
+            {"kind": "feature_ref", "name": "capacity"},
+            {"kind": "feature_ref", "name": "demand_flow"},
+            {"kind": "feature_ref", "name": "capacity"},
+            {"kind": "feature_ref", "name": "demand_flow"},
+            {"kind": "literal", "value": 2},
+            {"kind": "literal", "value": 0.5},
+            {"kind": "literal", "value": 2},
+        ],
+    )
+
+
+def test_signed_quantity_uses_bound_default() -> None:
+    signed = operator("-", operator("+", feature("capacity")))
+    bound = {"kind": "unit", "value": literal(-2), "unit_text": "m"}
+    entry = _with_ir(station_entry(), operator("<=", signed, bound))
+    assert verify.derive_verdict(
+        entry["constraint_id"], entry, bindings(entry), {}, {CAPACITY_KEY: 3}, {}
+    ) == (True, 1)
+    assert indicators.predicate_operands(entry) == (
+        "<=",
+        [
+            {"kind": "feature_ref", "name": "capacity"},
+            {"kind": "literal", "value": -2},
+        ],
+    )
+
+
+def test_nested_disjunction_cannot_hide_missing_oracle_channel() -> None:
+    true = operator(">", literal(1), literal(0))
+    missing = operator("<", operator("+", feature("demand_flow"), literal(1)), literal(10))
+    entry = _with_ir(station_entry(), operator("and", true, operator("or", true, missing)))
+    _, leaves = indicators.predicate_operands(entry)
+    assert {"kind": "feature_ref", "name": "demand_flow"} in leaves
+    with pytest.raises(verify.VerifyError, match="oracle did not return"):
+        verify.derive_verdict(entry["constraint_id"], entry, bindings(entry), {}, {}, {})
+
+
+@pytest.mark.parametrize("symbol,arity", [("+", 0), ("-", 3), ("/", 1), ("^", 3), ("**", 1)])
+def test_bad_arithmetic_arity_fails_both_tools(symbol: str, arity: int) -> None:
+    malformed = operator(symbol, *([literal(1)] * arity))
+    entry = _with_ir(station_entry(), operator("<", malformed, literal(0)))
+    cid = entry["constraint_id"]
+    with pytest.raises(indicators.IndicatorError) as traced:
+        indicators.predicate_operands(entry)
+    with pytest.raises(verify.VerifyError) as evaluated:
+        verify.derive_verdict(cid, entry, {}, {}, {}, {})
+    for error in (traced, evaluated):
+        assert cid in str(error.value)
+        assert repr(symbol) in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "symbol,left,right,reason",
+    [
+        ("/", 1, 0, "division by zero"),
+        ("^", -4, 0.5, "negative base"),
+        ("**", -4, -0.5, "negative base"),
+        ("^", 0, -1, "zero"),
+        ("**", 1e308, 2, "overflow"),
+        ("*", 1e308, 2, "nonfinite"),
+        ("+", float("inf"), 2, "nonfinite"),
+    ],
+)
+def test_invalid_arithmetic_cannot_hide_under_zero_power(
+    symbol: str, left: float, right: float, reason: str
+) -> None:
+    invalid = operator(symbol, literal(left), literal(right))
+    entry = _with_ir(station_entry(), operator(">", operator("^", invalid, literal(0)), literal(0)))
+    cid = entry["constraint_id"]
+    with pytest.raises(verify.VerifyError, match=reason) as error:
+        verify.derive_verdict(cid, entry, {}, {}, {}, {})
+    assert cid in str(error.value)
