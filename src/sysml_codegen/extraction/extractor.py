@@ -23,6 +23,7 @@ from sysml_codegen.extraction.data_models import (
 )
 from sysml_codegen.extraction.errors import ExactExtractionError, ExactTypeError
 from sysml_codegen.extraction.expression_utils import reconstruct_expression
+from sysml_codegen.extraction.source_manifest import syside_source_path
 
 # Setup logging
 logger = logging.getLogger(__name__)
@@ -284,7 +285,7 @@ class SysMLDataExtractor:
         result = self.adapter.get_source_location(elem)
         if result:
             file_path, line = result
-            return Path(file_path), line
+            return Path(syside_source_path(file_path)), line
         return None, 0
 
     def _get_calc_def_name(self, elem: Any) -> str | None:

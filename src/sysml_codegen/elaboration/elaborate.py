@@ -131,6 +131,7 @@ from sysml_codegen.extraction.source_evidence import (
     ReadinessCode,
     ReadinessFinding,
 )
+from sysml_codegen.extraction.source_manifest import syside_source_path
 
 __all__ = [
     "ElaborationDiagnosticError",
@@ -495,7 +496,7 @@ def _blocking_model_validation_diagnostics(
 ) -> tuple[Diagnostic, ...]:
     """Promote SysIDE's invalid inherited/owned part conflicts."""
     part_locations = {
-        (str(Path(source_location[0]).resolve()), source_location[1])
+        (str(Path(syside_source_path(source_location[0])).resolve()), source_location[1])
         for part in SysideAdapter.elements_of_type(model, "PartUsage")
         if (source_location := SysideAdapter.get_source_location(part)) is not None
     }

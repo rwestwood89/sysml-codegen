@@ -15,7 +15,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from agentic_mbse.sysml.helpers import get_source_file
+from agentic_mbse.sysml.helpers import get_document_url
+
+from sysml_codegen.extraction.source_manifest import syside_source_path
 
 __all__ = [
     "WRITTEN_UNKNOWN",
@@ -60,15 +62,15 @@ def written_reference_text(expr: Any) -> str | None:
     end = getattr(cst, "end_byte", None)
     if not isinstance(start, int) or not isinstance(end, int) or end <= start:
         return WRITTEN_UNKNOWN
-    source_file = get_source_file(expr)
-    if not source_file:
+    url = get_document_url(expr)
+    if not url:
         return WRITTEN_UNKNOWN
-    path = Path(source_file)
+    path = Path(syside_source_path(url))
     try:
         mtime = path.stat().st_mtime_ns
     except OSError:
         return WRITTEN_UNKNOWN
-    cache_key = (str(source_file), mtime)
+    cache_key = (str(path), mtime)
     data = _SOURCE_BYTES_CACHE.get(cache_key)
     if data is None:
         try:
