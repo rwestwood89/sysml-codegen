@@ -4,6 +4,8 @@ Updated 31 December 2026.
 
 ## Integration work
 
+- The paired scalar-functions change uses agentic-mbse 258fa41f for live declaration and arity checks. Both generated scalar renderers support RealFunctions sqrt, floor, min and max. The 9 changed refusal records list the new accepted calls. The constraint profile is unchanged. [Modeling guidance](../docs/architecture/modeling-assumptions.md#supported-operators) explains the native compiler limitation.
+
 - PR #23 (`6190f996`) shipped the read-only `sysml-codegen check`. It returns the generator’s answer without writing. Two commits remain on `subset-profile-screen`. Review `d7366431` (source map, corpus script and P-0008) with `53d3cb1b` (closure). Taking the latter alone would omit the supporting moves.
 - The [local audit](active/subset-profile-screen/audit.md) certified phases 0–9. The [plan](active/subset-profile-screen/plan.md) requests a Phase 10 audit. The later close cites agentic-mbse’s `20261022_retire-subset-profile` review. Its verdict was Needs Work. Phase 6 records subsequent fixes and zero differences across 123 package and 173 refusal comparisons. There is no separate Phase 10 certification here.
 - Adopted the [certified fixes](active/silent-wrong-numbers/audit.md) from aaab825d after the fusion-tea named bindings landed locally at 3c90c5f53. Kept the calc-input refusal. See [design decisions](active/silent-wrong-numbers/design.md#integration-decisions).

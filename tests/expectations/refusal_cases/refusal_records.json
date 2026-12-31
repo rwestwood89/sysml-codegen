@@ -2639,7 +2639,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: NumericalFunctions::product((a, b)): reference='NumericalFunctions::product((a, b))': inspect_reference_uses: invocation of 'NumericalFunctions::product' is valid SysML but is not supported by this executable subset; only NumericalFunctions::sum is supported [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: NumericalFunctions::product((a, b)): reference='NumericalFunctions::product((a, b))': inspect_reference_uses: invocation of 'NumericalFunctions::product' is valid SysML but is not supported by this executable subset; supported calls are NumericalFunctions::sum and RealFunctions::sqrt, floor, min, max [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
     "refusal": {
      "items": [
       {
@@ -2657,7 +2657,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, b): reference='ScalarFunctions::max(a, b)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; only NumericalFunctions::sum is supported [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, b): reference='ScalarFunctions::max(a, b)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; supported calls are NumericalFunctions::sum and RealFunctions::sqrt, floor, min, max [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
     "refusal": {
      "items": [
       {
@@ -2675,7 +2675,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, 2.0): reference='ScalarFunctions::max(a, 2.0)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; only NumericalFunctions::sum is supported [root-0/model.sysml:4] (reason: evidence_expression_kind_unsupported)",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, 2.0): reference='ScalarFunctions::max(a, 2.0)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; supported calls are NumericalFunctions::sum and RealFunctions::sqrt, floor, min, max [root-0/model.sysml:4] (reason: evidence_expression_kind_unsupported)",
     "refusal": {
      "items": [
       {
@@ -2693,7 +2693,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: SequenceFunctions::size((a, b)): reference='SequenceFunctions::size((a, b))': inspect_reference_uses: invocation of 'SequenceFunctions::size' is valid SysML but is not supported by this executable subset; only NumericalFunctions::sum is supported [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: SequenceFunctions::size((a, b)): reference='SequenceFunctions::size((a, b))': inspect_reference_uses: invocation of 'SequenceFunctions::size' is valid SysML but is not supported by this executable subset; supported calls are NumericalFunctions::sum and RealFunctions::sqrt, floor, min, max [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
     "refusal": {
      "items": [
       {
@@ -2711,7 +2711,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, 2.0): reference='ScalarFunctions::max(a, 2.0)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; only NumericalFunctions::sum is supported [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, 2.0): reference='ScalarFunctions::max(a, 2.0)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; supported calls are NumericalFunctions::sum and RealFunctions::sqrt, floor, min, max [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
     "refusal": {
      "items": [
       {
@@ -2729,7 +2729,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, b): reference='ScalarFunctions::max(a, b)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; only NumericalFunctions::sum is supported [root-0/model.sysml:7] (reason: evidence_expression_kind_unsupported)",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, b): reference='ScalarFunctions::max(a, b)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; supported calls are NumericalFunctions::sum and RealFunctions::sqrt, floor, min, max [root-0/model.sysml:7] (reason: evidence_expression_kind_unsupported)",
     "refusal": {
      "items": [
       {
@@ -2747,7 +2747,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, b): reference='ScalarFunctions::max(a, b)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; only NumericalFunctions::sum is supported [root-0/model.sysml:3] (reason: evidence_expression_kind_unsupported)",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, b): reference='ScalarFunctions::max(a, b)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; supported calls are NumericalFunctions::sum and RealFunctions::sqrt, floor, min, max [root-0/model.sysml:3] (reason: evidence_expression_kind_unsupported)",
     "refusal": {
      "items": [
       {
@@ -2783,7 +2783,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, b): reference='ScalarFunctions::max(a, b)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; only NumericalFunctions::sum is supported [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: ScalarFunctions::max(a, b): reference='ScalarFunctions::max(a, b)': inspect_reference_uses: invocation of 'ScalarFunctions::max' is valid SysML but is not supported by this executable subset; supported calls are NumericalFunctions::sum and RealFunctions::sqrt, floor, min, max [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
     "refusal": {
      "items": [
       {
@@ -2801,7 +2801,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: Check(x): reference='Check(x)': inspect_reference_uses: invocation of 'Witness::Check' is valid SysML but is not supported by this executable subset; only NumericalFunctions::sum is supported [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
+    "message": "Model failed exact-route validation: SI_EXPRESSION_SOURCE_UNSUPPORTED: Check(x): reference='Check(x)': inspect_reference_uses: invocation of 'Witness::Check' is valid SysML but is not supported by this executable subset; supported calls are NumericalFunctions::sum and RealFunctions::sqrt, floor, min, max [root-0/model.sysml:6] (reason: evidence_expression_kind_unsupported)",
     "refusal": {
      "items": [
       {

@@ -33,6 +33,7 @@ from sysml_codegen.core.qualified_names import (
     sanitize_name,
     sanitize_qualified_name,
 )
+from sysml_codegen.core.real_functions import scalar_call
 from sysml_codegen.elaboration.diagnostics import ElaborationCode, SiteReason
 from sysml_codegen.elaboration.graph import (
     AttrNode,
@@ -817,6 +818,10 @@ class _Projection:
                     )
                 return f"({f' {operator} '.join(parts)})"
             if isinstance(expression, InvocationNode):
+                call = scalar_call(expression.function_qn, len(expression.arguments))
+                if call is not None:
+                    args = ", ".join(render(arg) for arg in expression.arguments)
+                    return f"_sysml_real({call!r}, {args})"
                 if expression.function_qn != ["NumericalFunctions", "sum"]:
                     _fail(
                         ElaborationCode.SI_SNAPSHOT_INVALID,

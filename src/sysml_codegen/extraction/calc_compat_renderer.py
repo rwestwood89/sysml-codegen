@@ -30,6 +30,7 @@ from agentic_mbse.sysml.expression_ir import (
     UnsupportedNode,
 )
 
+from sysml_codegen.core.real_functions import scalar_call
 from sysml_codegen.elaboration.diagnostics import SiteReason
 
 from .expression_compiler import CompilationError, _sanitize_name
@@ -78,6 +79,10 @@ def _render(node: ExpressionIR, input_names: set[str], member_names: set[str]) -
     if isinstance(node, OperatorNode):
         return _render_operator(node, input_names, member_names)
     if isinstance(node, InvocationNode):
+        call = scalar_call(node.function_qn, len(node.arguments))
+        if call is not None:
+            args = ", ".join(_render(arg, input_names, member_names) for arg in node.arguments)
+            return f"_sysml_real({call!r}, {args})"
         raise CompilationError(
             f"unsupported node: invocation ({node.function_qn})",
             reason=SiteReason.COMPILE_INVOCATION,
@@ -188,7 +193,10 @@ def collect_calc_refs(
             for operand in node.operands:
                 _walk(operand)
             return
-        # LiteralNode / InvocationNode / UnsupportedNode carry no classifiable references.
+        if isinstance(node, InvocationNode):
+            for argument in node.arguments:
+                _walk(argument)
+        # LiteralNode and UnsupportedNode carry no classifiable references.
 
     _walk(ir)
     return input_refs, intermediate_refs
