@@ -2448,7 +2448,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_OCCURRENCE_MISSING: fx__system__analyzer__consumer: reference='system::station::sensor::core::r': exact output b8d42569-442e-567c-84f1-59f7daf5bd1d has no producer in the consumer domain [root-0/model.sysml:11] (reason: elaboration_calculation_output_unproduced)",
+    "message": "Model failed exact-route validation: SI_OCCURRENCE_MISSING: fx__system__analyzer__consumer: reference='system::station::sensor::core::r': exact output b8d42569-442e-567c-84f1-59f7daf5bd1d has no producer in the consumer domain. The qualified reference identifies the output declaration only. Use a dotted path from a visible part through the calculation usage to its output, for example part_name.calc_name.output_name. [root-0/model.sysml:11] (reason: elaboration_calculation_output_unproduced)",
     "refusal": {
      "items": [
       {
@@ -3865,7 +3865,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_OCCURRENCE_AMBIGUOUS: fx__site__t: reference='w.r': exact containment step FeatureSlotId(root_declaration=DeclarationId(value=UUID('3b04065f-14fb-536a-adda-7a0afef23472'))) has 2 concrete occurrences [root-0/model.sysml:7] (reason: occurrence_containment_step_ambiguous)",
+    "message": "Model failed exact-route validation: SI_OCCURRENCE_AMBIGUOUS: fx__site__t: reference='w.r': exact containment step FeatureSlotId(root_declaration=DeclarationId(value=UUID('3b04065f-14fb-536a-adda-7a0afef23472'))) has 2 concrete occurrences (fx__site__w[0], fx__site__w[1]). A scalar needs one named owner. To add all members, use a collection expression such as sum(parts.value). [root-0/model.sysml:7] (reason: occurrence_containment_step_ambiguous)",
     "refusal": {
      "items": [
       {
