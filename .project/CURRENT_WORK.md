@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Gate 7](../tests/study/test_read_coverage.py) runs a changed route or dependency on the first attempt even with an obsolete Python cache. Python can recompile in memory while the observer verifies the source and original cache bytes.
+
 - [Study input checks](../tests/study/test_invalid_study_inputs.py) name a missing store before opening any database. Gate 4 distinguishes malformed census input from a valid census that differs from the live package. Gate 7 reports a missing baseline store identifier at the route that produced it.
 
 - [Parts in items](research/20261231-calculation-coverage.md) remain unsupported. The message now names the part, owner and line. Use the companion agentic-mbse adapter with ItemDefinition and ItemUsage.

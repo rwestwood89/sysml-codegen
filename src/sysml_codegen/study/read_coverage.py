@@ -272,12 +272,16 @@ def run_route(route_dir, module_name, callable_name, out_dir, package, manifest,
     observer = None
     error = None
     deposited = None
+    previous_bytecode_policy = sys.dont_write_bytecode
     try:
         # The route's own root lookups read this pin. Resolving can run git, a child process
         # the observer refuses, so it happens before observation starts (B1).
         with study_roots.pinned_project_root(Path(package)):
             observer = Observer(package, manifest, route_dir, out, token)
             sys.addaudithook(observer.hook)
+            # CPython may replace an obsolete cache after reading it. Keep all reads
+            # visible and leave each cache intact for the final digest comparison.
+            sys.dont_write_bytecode = True
             observer.active = True
             sys.path.insert(0, str(route_dir))
             module = importlib.import_module(module_name)
@@ -285,6 +289,7 @@ def run_route(route_dir, module_name, callable_name, out_dir, package, manifest,
     except BaseException as exc:
         error = f"{type(exc).__name__}: {exc}"
     finally:
+        sys.dont_write_bytecode = previous_bytecode_policy
         receipt = observer.finish(error) if observer else {
             "schema_version": SCHEMA, "invocation": token, "outcome": "fail",
             "route_error": error, "violations": [error], "reads": [], "declarations": [], "limitations": LIMITATIONS,

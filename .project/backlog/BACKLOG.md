@@ -399,9 +399,9 @@ Completed 2027-01-01. Gate 4 reports `input-invalid` for an unreadable or malfor
 
 Completed 2027-01-01. After checking TEAx availability, `verify` checks every `--store` argument before opening the first file. A missing file or directory argument returns exit 1 and names the path. The [station test](../../tests/execution/test_study_station.py) checks that the command creates neither a database nor a summary.
 
-### [READ-COVERAGE-STALE-BYTECODE] Gate 7 refuses a route whose bytecode cache is stale — unscheduled `[AGENT]`, inherited
+### [READ-COVERAGE-STALE-BYTECODE] Keep an outdated Python cache stable during observation
 
-When a route module's `__pycache__/*.pyc` is older than its source, the observed run recompiles it, and `read_coverage` refuses with `dependency changed after read: …/__pycache__/study_route.cpython-312.pyc`. The next run passes, because the cache is then fresh. fusion-tea's adoption hit this on the first gate-7 run after step 5 rewrote the route imports. fusion-tea's original observer refuses the same way after `touch study_route.py` (agentic-mbse `.project/completed/20261012_study-layer-to-codegen/evidence/adoption-20261012.md`). It fails closed, but the message points at a cache rather than the route. A fix could treat a rewritten `.pyc` of an observed source as that source's read, or run the route with `PYTHONDONTWRITEBYTECODE`. Either is a behaviour change.
+Completed 2027-01-01. Reproduced gate 7 refusing the first run when Python replaced outdated bytecode after reading it. [Route and dependency tests](../../tests/study/test_read_coverage.py) now run changed sources successfully at the first attempt with either initial cache policy. The observer suppresses Python’s cache writes only during route execution and restores the original setting on exit. The cache and source both remain in the receipt. An explicit mutation after a read still fails.
 
 ### [STUDY-PORTED-MYPY-OVERRIDES] Typing debt in the eight ported study modules — P3 `[AGENT]`
 
