@@ -52,6 +52,7 @@ RAW_SYSIDE_MODULES = (
     "elaboration/project.py",
     "extraction/binding_source.py",
     "extraction/calc_compat_renderer.py",
+    "extraction/calculation_inventory.py",
     "extraction/expression_utils.py",
     "extraction/extractor.py",
     "extraction/modeled_defaults.py",
