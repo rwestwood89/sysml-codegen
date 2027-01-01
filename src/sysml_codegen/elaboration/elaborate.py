@@ -2377,10 +2377,14 @@ class _ExactElaborator:
             and getattr(target, "qualified_name", None) is not None
         ]
         if len(candidates) > 1 or (required and not candidates):
+            name = (
+                getattr(usage, "qualified_name", None)
+                or getattr(usage, "name", None)
+                or "<unnamed>"
+            )
             raise ElaborationInvariantError(
                 ElaborationCode.SI_TYPE_INVALID,
-                f"{getattr(usage, 'qualified_name', None)!r} has "
-                f"{len(candidates)} exact {type_name} typings",
+                f"{name!s} has {len(candidates)} exact {type_name} typings",
                 location=SysideAdapter.get_source_location(usage),
                 reason=SiteReason.ELABORATION_USAGE_DEFINITION_TYPING_COUNT,
             )
