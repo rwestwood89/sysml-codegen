@@ -87,6 +87,7 @@ from sysml_codegen.elaboration.identity import (
     DeclarationId,
     ExpressionPortId,
     FeatureSlotId,
+    IdentityBoundaryError,
     NodeId,
     NodeKind,
     OccurrenceId,
@@ -751,10 +752,15 @@ class _ExactElaborator:
             return True
         # A locally redefined attribute can be a ReferenceUsage. Resolve the
         # same exact family as the scalar writer check, never just its name.
-        if not SysideAdapter.is_instance(parent, "ReferenceUsage") or parent.qualified_name is None:
+        if not SysideAdapter.is_instance(parent, "ReferenceUsage"):
             return False
         try:
             slot = self._slots.slot_of(declaration_id_for(parent))
+        except IdentityBoundaryError as exc:
+            if exc.reason == SiteReason.IDENTITY_QUALIFIED_NAME_MISSING:
+                # An anonymous wrapper cannot occupy a projected feature slot.
+                return False
+            raise
         except KeyError:
             return False
         base = self._elements.get(slot.root_declaration)
