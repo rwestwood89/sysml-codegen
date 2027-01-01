@@ -53,6 +53,8 @@ Add `--calculation-inputs` with or without a target for `attribute-writes/3`. Ea
 
 Use `--definition-defaults` for `attribute-writes/4`. It includes the previous input report and a `definition_defaults` list. Each declared calculation input default links to all effective ports by declaration ID, including overrides. An empty list of uses means it reaches no effective port. See [the report and integer precision checks](.project/research/20261231-calculation-coverage.md#defaults-on-calculation-definitions).
 
+Use `--calculation-members` for `attribute-writes/5`. It adds the [calculation member report](.project/research/20261231-calculation-coverage.md#calculation-members). Look for inputs and intermediate values with `reaches_output` set to false. For a bound input, `same_source_checks` identifies constraints using that same parameter or channel. Check each occurrence's selection before interpreting its compiler plan.
+
 Use `sysml-codegen constraint-inputs --models PATH` to trace checks. The [constraint report](.project/research/20261231-calculation-coverage.md#constraint-inputs) lists every constraint usage, including those with no instances, and connects each assessed input to its source and any declared default. Repeat `--target OUTPUT` to mark a selection.
 
 Use `uv run sysml-codegen membership-lists --models tests/fixtures/membership_list/list_with_subsets` to see which server occurrences correspond to a written list. The [live membership report](.project/research/20261231-calculation-coverage.md#membership-lists) shows the source and effective declaration, including replacements and lists without instances. Any unmatched entry stops the command before it prints JSON.
