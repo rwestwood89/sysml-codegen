@@ -37,8 +37,10 @@ from sysml_codegen.elaboration import (
 from sysml_codegen.elaboration.attribute_writes import (
     AttributeWrite,
     CalculationInput,
+    Membership,
     explain,
     explain_inputs,
+    explain_memberships,
     explain_projection,
 )
 from sysml_codegen.elaboration.diagnostics import ElaborationInvariantError, SiteReason
@@ -71,6 +73,7 @@ __all__ = [
     "LiveLoad",
     "LoadFailureKind",
     "attribute_writes",
+    "membership_lists",
     "build_elaborated_pipeline",
     "elaborate_admitted_sources",
     "elaborate_live_load",
@@ -326,6 +329,18 @@ def _elaborate_admitted_sources(
     return graph
 
 
+def membership_lists(loaded: LiveLoad) -> dict[str, Any]:
+    records: list[Membership] = []
+    elaborate_loaded_extractor(
+        loaded.extractor,
+        model_paths=loaded.model_paths,
+        source_referents=loaded.source_referents,
+        strict=True,
+        memberships=records,
+    )
+    return explain_memberships(records, lambda raw: _lookup_referent(raw, loaded.source_referents))
+
+
 def attribute_writes(
     loaded: LiveLoad,
     *,
@@ -362,6 +377,7 @@ def elaborate_loaded_extractor(
     strict: bool,
     writes: list[AttributeWrite] | None = None,
     calculation_inputs: list[CalculationInput] | None = None,
+    memberships: list[Membership] | None = None,
 ) -> InstanceGraph:
     """Extract and elaborate one loaded model through the sole evidence bridge."""
     if extractor.diagnostics is None:
@@ -382,6 +398,7 @@ def elaborate_loaded_extractor(
             validation_diagnostics=extractor.diagnostics.validation,
             writes=writes,
             calculation_inputs=calculation_inputs,
+            memberships=memberships,
             strict=strict,
             source_referents=source_referents,
         )

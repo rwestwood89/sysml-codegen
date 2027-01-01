@@ -36,7 +36,12 @@ from agentic_mbse.sysml.syside_adapter import SysideAdapter
 from sysml_codegen.core.errors import CodeGenerationError, SysMLParsingError
 from sysml_codegen.core.models import AutoImplContext, AutoImplOutput, AutoImplStep
 from sysml_codegen.core.type_mapping import QUALIFIED_SYSML_TO_PYTHON
-from sysml_codegen.elaboration.attribute_writes import AttributeWrite, CalculationInput, WriteSite
+from sysml_codegen.elaboration.attribute_writes import (
+    AttributeWrite,
+    CalculationInput,
+    Membership,
+    WriteSite,
+)
 from sysml_codegen.elaboration.diagnostics import (
     ElaborationInvariantError,
     ManualStubNotice,
@@ -470,6 +475,7 @@ def _build_instance_graph(
     source_referents: Mapping[str, str] | None = None,
     writes: list[AttributeWrite] | None = None,
     calculation_inputs: list[CalculationInput] | None = None,
+    memberships: list[Membership] | None = None,
 ) -> InstanceGraph:
     """Resolve a live model into one typed instance graph without public conversion.
 
@@ -491,6 +497,7 @@ def _build_instance_graph(
         source_referents=source_referents,
         writes=writes,
         calculation_inputs=calculation_inputs,
+        memberships=memberships,
     ).run()
 
 
@@ -768,9 +775,11 @@ class _ExactElaborator:
         source_referents: Mapping[str, str] | None = None,
         writes: list[AttributeWrite] | None = None,
         calculation_inputs: list[CalculationInput] | None = None,
+        memberships: list[Membership] | None = None,
     ) -> None:
         self._writes = writes
         self._input_report = calculation_inputs
+        self._memberships = memberships
         self._model = model
         self._inventory = inventory
         self._strict = strict
@@ -1125,11 +1134,14 @@ class _ExactElaborator:
             if getattr(usage, "feature_value_expression", None) is not None
         }
         refused: set[UUID] = set()
+        seen: dict[tuple[ScopeId, FeatureSlotId], Any] = {}
         for occurrence in self._occurrences.occurrences():
             for child_id in occurrence.child_declaration_ids:
                 slot = self._slots.slot_of(child_id)
                 if slot in valued_slots:
+                    seen[occurrence.occurrence_id, slot] = part_usages[child_id]
                     self._check_membership_list(
+                        occurrence.occurrence_id,
                         part_usages[child_id],
                         slot,
                         self._occurrences.children_for_slot(occurrence.occurrence_id, slot),
@@ -1139,12 +1151,38 @@ class _ExactElaborator:
             owner = semantic_owner(usage)
             slot = self._slots.slot_of(usage_id)
             if slot in valued_slots and SysideAdapter.is_instance(owner, "Package"):
+                scope = self._package_scope(owner)
+                seen[scope, slot] = usage
                 self._check_membership_list(
+                    scope,
                     usage,
                     slot,
                     self._occurrences.roots_for_slot(declaration_id_for(owner), slot),
                     refused,
                 )
+        if not refused and not self._graph.diagnostics:
+            for key, source in part_usages.items():
+                if getattr(source, "feature_value_expression", None) is None:
+                    continue
+                scopes, _ = self._attachment(semantic_owner(source))
+                if not scopes and self._memberships is not None:
+                    self._memberships.append(Membership(self._write_site(source), "inactive"))
+                for parent in scopes:
+                    active = seen.get((parent, self._slots.slot_of(key)))
+                    if active is None:
+                        self._unaccounted_value(parent, source, source, "missing collection")
+                    selected = valued_declaration(active)
+                    if selected is None:
+                        self._unaccounted_value(parent, source, source, "missing membership value")
+                    if self._memberships is not None and declaration_id_for(selected) != key:
+                        self._memberships.append(
+                            Membership(
+                                self._write_site(source),
+                                "superseded",
+                                self._scope_display[parent],
+                                self._write_site(selected),
+                            )
+                        )
         for feature in SysideAdapter.elements_of_type(
             self._model, "Feature", include_subtypes=True
         ):
@@ -1176,6 +1214,7 @@ class _ExactElaborator:
 
     def _check_membership_list(
         self,
+        parent: ScopeId,
         usage: Any,
         slot: FeatureSlotId,
         filed: tuple[ExactOccurrence, ...],
@@ -1192,7 +1231,9 @@ class _ExactElaborator:
         }
         members = set(member_by_slot)
         referents: list[FeatureSlotId | None] = []
-        for use in self._membership_referents(listed):
+        uses = self._membership_referents(listed)
+        site = self._inventory.site_for(SysideAdapter.element_id(listed))
+        for use in uses:
             # A referent counts only when it is the member in this same parent: written as a
             # bare name (a chain such as `rack2.a` resolves to the shared `Rack::a`, so its
             # declaration cannot tell parents apart), and resolving to that member's own
@@ -1218,10 +1259,25 @@ class _ExactElaborator:
         unnamed = any(occurrence.member_of_slot is None for occurrence in filed)
         if (
             referents
+            and site.member_count == len(uses) == len(filed)
             and len(set(referents)) == len(referents)
             and set(referents) == members
             and not unnamed
         ):
+            if self._memberships is not None:
+                items = tuple(
+                    (
+                        use.authored_text,
+                        member_by_slot[key].display_path,
+                        member_by_slot[key].occurrence_id.to_wire(),
+                    )
+                    for use, key in zip(uses, referents, strict=True)
+                    if key is not None
+                )
+                source = self._write_site(listed)
+                self._memberships.append(
+                    Membership(source, "matched", self._scope_display[parent], source, items)
+                )
             return
         refused.add(SysideAdapter.element_id(listed))
         self._refuse_membership_list(
@@ -1246,14 +1302,21 @@ class _ExactElaborator:
         ]
         type_name = type_names[0] if type_names else "Part"
         member = names[0] if names else "a"
+        site = self._inventory.site_for(SysideAdapter.element_id(listed))
+        if site.member_count is None and SysideAdapter.is_instance(listed, "PartUsage"):
+            problem = f"Use bare part names in {reference}. Found {site.reference!r}. "
+        else:
+            problem = (
+                f"{reference} lists the parts {collection_name!r} holds as its value "
+                f"`({', '.join(written)})`; the generator does not read a membership list, so it "
+                "would build default parts in their place. "
+            )
         self._diagnose(
             ElaborationCode.SI_MULTIPLICITY_UNSUPPORTED,
             None,
             reference,
             None,
-            f"{reference} lists the parts {collection_name!r} holds as its value "
-            f"`({', '.join(written)})`; the generator does not read a membership list, so it "
-            "would build default parts in their place. Declare each member beside the "
+            f"{problem}Declare each member beside the "
             f"collection as a part that subsets it, `part {member} : {type_name} :> "
             f"{collection_name} {{ ... }}`. A list is accepted only on the collection's own "
             "declaration, naming exactly those parts once each by their bare names, with no "

@@ -245,3 +245,39 @@ def explain_inputs(
         )
     )
     return dict(document, format="attribute-writes/3", calculation_inputs=rows)
+
+
+@dataclass(frozen=True)
+class Membership:
+    source: WriteSite
+    status: str
+    parent: str | None = None
+    effective: WriteSite | None = None
+    members: tuple[tuple[str, str, str], ...] = ()
+
+
+def explain_memberships(
+    records: Iterable[Membership], portable: Callable[[str], str]
+) -> dict[str, Any]:
+    def site(value: WriteSite) -> dict[str, Any]:
+        return dict(file=portable(value.file), line=value.line, owner=value.owner, name=value.name)
+
+    rows = []
+    for record in records:
+        row: dict[str, Any] = dict(source=site(record.source), status=record.status)
+        if record.effective is not None:
+            row.update(parent=record.parent, effective=site(record.effective))
+        if record.status == "matched":
+            row["members"] = [
+                dict(written=text, path=path, occurrence=key) for text, path, key in record.members
+            ]
+        rows.append(row)
+    rows.sort(
+        key=lambda r: (
+            r["source"]["file"],
+            r["source"]["line"],
+            r["source"]["name"],
+            r.get("parent", ""),
+        )
+    )
+    return dict(format="membership-lists/1", lists=rows)
