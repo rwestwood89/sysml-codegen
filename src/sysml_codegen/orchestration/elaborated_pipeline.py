@@ -410,6 +410,10 @@ def _require_accounted(report: dict[str, Any]) -> None:
             (issue["problem"], "effective writer", issue["name"], issue["file"], issue["line"])
             for issue in report["targets"]["issues"]
         )
+        problems.extend(
+            (issue["problem"], "input", issue["name"], issue["file"], issue["line"])
+            for issue in report["ports"]["issues"]
+        )
     if problems:
         raise ElaborationDiagnosticError(
             tuple(
