@@ -38,7 +38,7 @@ from typing import TYPE_CHECKING, NoReturn
 
 from sysml_codegen.core.errors import CodeGenerationError, GenerationCode
 from sysml_codegen.elaboration.elaborate import relay_public_failures
-from sysml_codegen.elaboration.graph import GraphValidationError, InstanceGraph, NodeRef
+from sysml_codegen.elaboration.graph import GraphValidationError, InstanceGraph
 from sysml_codegen.elaboration.project import PROJECTOR_SEMANTICS, ProjectionError, project
 from sysml_codegen.resolution.models import ComputationGraph
 from sysml_codegen.snapshot.instance_graph import (
@@ -261,12 +261,7 @@ def _verify_constraint_usage_population(graph: InstanceGraph, projected: Computa
 def _report_string_metadata(graph: InstanceGraph) -> None:
     """Report concrete descriptive Strings once per build, without their values."""
     for node in sorted(graph.attrs.values(), key=lambda attr: attr.display_path):
-        source = node
-        seen = set()
-        while isinstance(source.alias_target, NodeRef) and source.node_id not in seen:
-            seen.add(source.node_id)
-            source = graph.attrs[source.alias_target.target]
-        if isinstance(source.value, str):
+        if graph.has_string_value(node):
             logging.getLogger(__name__).warning(
                 "String metadata %s remains in the model and has no package input "
                 "(reason: string_metadata_omitted)",

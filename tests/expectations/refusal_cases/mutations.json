@@ -408,6 +408,9 @@
     "sysml_codegen/elaboration/occurrence.py::_unnamed_indices::coded::SI_MULTIPLICITY_INVALID::1": [
       "named-member__exceeds_count__part_usage"
     ],
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_attribute_members::coded::SI_ATTRIBUTE_MEMBER_UNSUPPORTED::1": [
+      "attribute-member__nested-value"
+    ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_connectors::coded::SI_BINDING_CONNECTOR_UNSUPPORTED::1": [
       "binding-connector__defaulted_input"
     ],

@@ -1,0 +1,23 @@
+{
+  "id": "attribute-member__nested-value",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      6,
+      6
+    ],
+    "description": "an active structured attribute assigns a value to one of its members"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_ATTRIBUTE_MEMBER_UNSUPPORTED"
+    ],
+    "reasons": [
+      "attribute_member_unsupported"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._screen_attribute_members::coded::SI_ATTRIBUTE_MEMBER_UNSUPPORTED::1"
+    ]
+  }
+}

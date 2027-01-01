@@ -28,6 +28,16 @@ uv run sysml-codegen generate --from-snapshot path/to/instance_graph_snapshot.js
 
 The generated package includes schemas, input JSON, module wrappers, implementations, pipeline YAML, and semantic/physical contracts. Preserve completed implementations with `--overwrite --preserve-handwritten`; use `--smart-regen` for signature-aware regeneration. Units written on values remain parser facts; declaration comments are human documentation and do not supply generated units.
 
+## Did the generator account for each assignment?
+
+```bash
+uv run sysml-codegen source-values --models tests/fixtures/default_count/c_dotted_count
+```
+
+The [live value comparison](.project/research/20261231-calculation-coverage.md#reconcile-feature-values) finds five feature assignments and three expression operands in this model. One assignment to the cell capacity has three effective occurrences. The dotted assignment replaces the original count. Inspect each row’s records to distinguish active inputs, inactive values, superseded writes, manual calculations and descriptive strings. A value in an omitted behavior is marked separately.
+
+The command prints `source-values/1` and exits 1 for unexplained values or disagreement between the parser views. A failed model has no report. Generation refuses an assignment nested in a structured attribute on an instantiated part or package because its member value would be lost. Give that field its own scalar attribute.
+
 ## Which attribute value wins?
 
 ```bash

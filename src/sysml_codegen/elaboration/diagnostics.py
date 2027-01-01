@@ -36,6 +36,7 @@ class ElaborationCode(StrEnum):
     SI_BINDING_AMBIGUOUS = "SI_BINDING_AMBIGUOUS"
     SI_PART_OWNER_UNSUPPORTED = "SI_PART_OWNER_UNSUPPORTED"
     SI_BINDING_CONNECTOR_UNSUPPORTED = "SI_BINDING_CONNECTOR_UNSUPPORTED"
+    SI_ATTRIBUTE_MEMBER_UNSUPPORTED = "SI_ATTRIBUTE_MEMBER_UNSUPPORTED"
     #: Not a statement about the model. This one names a defect in the
     #: generator itself, so a user can tell "your model" from "our bug".
     SI_INTERNAL_DEFECT = "SI_INTERNAL_DEFECT"
@@ -71,6 +72,7 @@ class SiteReason(StrEnum):
     BINDING_SOURCE_FORM_UNSUPPORTED = "binding_source_form_unsupported"
     PART_OWNER_UNSUPPORTED = "part_owner_unsupported"
     BINDING_CONNECTOR_UNSUPPORTED = "binding_connector_unsupported"
+    ATTRIBUTE_MEMBER_UNSUPPORTED = "attribute_member_unsupported"
     VALUE_MULTIPLICITY_UNSUPPORTED = "value_multiplicity_unsupported"
     EXTRACTION_TYPING_TARGET_UNSUPPORTED = "extraction_typing_target_unsupported"
     ELABORATION_NO_EXECUTABLE_CONTENT = "elaboration_no_executable_content"

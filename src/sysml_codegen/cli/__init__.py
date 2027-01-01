@@ -148,6 +148,7 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
             constraint_inputs,
             load_live_models,
             membership_lists,
+            source_values,
         )
     except ImportError as error:
         logger.error("Live source inspection needs agentic-mbse and SysIDE. %s", error)
@@ -159,7 +160,9 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
             if isinstance(loaded, FailedLoad):
                 prepare.log_refused(prepare.refused_at_construction(loaded.error))
                 return 1
-            if args.command == "membership-lists":
+            if args.command == "source-values":
+                result = source_values(loaded)
+            elif args.command == "membership-lists":
                 result = membership_lists(loaded)
             elif args.command == "constraint-inputs":
                 result = constraint_inputs(loaded, targets=args.target)
@@ -180,6 +183,8 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
         prepare.log_refused(prepare.refused_at_construction(error))
         return 1
     print(document)
+    if args.command == "source-values" and (result["inconsistent"] or result["unaccounted"]):
+        return 1
     return 0
 
 
@@ -475,6 +480,13 @@ def main() -> None:
         "--models", "-m", required=True, type=Path, help="Live SysML model directory or file"
     )
     lists.set_defaults(func=cmd_attribute_writes)
+    values = subparsers.add_parser(
+        "source-values", help="Account for each live feature value and report missing records"
+    )
+    values.add_argument(
+        "--models", "-m", required=True, type=Path, help="Live SysML model directory or file"
+    )
+    values.set_defaults(func=cmd_attribute_writes)
 
     # Snapshot subcommand — capture a versioned snapshot from live models (D5)
     snap_parser = subparsers.add_parser(

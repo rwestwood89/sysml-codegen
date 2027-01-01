@@ -108,6 +108,24 @@
     }
    }
   ],
+  "case:attribute-member__nested-value": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_ATTRIBUTE_MEMBER_UNSUPPORTED: Sizes::Size::p::value: reference='Sizes::Size::p::value': A scalar attribute cannot preserve a value on a nested member. Move the member to a separate attribute on the owning part. [root-0/model.sysml:6] (reason: attribute_member_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_ATTRIBUTE_MEMBER_UNSUPPORTED",
+       "reason": "SiteReason.ATTRIBUTE_MEMBER_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:bare-reference__imported_nested_feature": [
    {
     "level": "ERROR",
