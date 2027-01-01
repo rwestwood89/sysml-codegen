@@ -672,6 +672,24 @@
     }
    }
   ],
+  "case:calc-def-member__second_value": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='Probe::Override::y': Calculation Probe::Override cannot represent 'y': write the expression once on the named declaration [root-0/model.sysml:3] (reason: extraction_calc_member_unsupported)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
+       "reason": "SiteReason.EXTRACTION_CALC_MEMBER_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:calc-def-output__part_usage": [
    {
     "level": "ERROR",
