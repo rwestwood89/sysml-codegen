@@ -14,9 +14,9 @@ No active implementation items. ELABORATE-FIRST and PR-readiness cleanup are clo
 
 SysIDE preserves an authored index; codegen currently refuses before graph construction with `SI_INDEXED_SOURCE_UNSUPPORTED`. Adding execution semantics needs a separate scoped capability. Earlier agent filings proposed P1 and P3; they are consolidated here without assigning an owner priority. Sources: parser Phase-4 design D5/D7/D8 (Git history), `tests/fixtures/indexed_expression_source/model.sysml`, and `tests/conformance/test_expression_evidence_integrity.py`.
 
-### [OUTPUT-ALIAS-DUPLICATE-SOURCE-SILENCE] Multiple aliases for one source — unscheduled `[AGENT]`
+### [OUTPUT-ALIAS-DUPLICATE-SOURCE-SILENCE] Multiple aliases for one source — resolved 2027-01-01
 
-Aliases survive in `graph.output_aliases`; generation currently selects the first alias for the single file per exit channel. Decide whether to emit additional files or diagnose the second alias in its own item. Earlier P1/P3 filings are consolidated without assigning an owner priority. Evidence: `elaboration/project.py`, `generation/pipeline.py`, and `tests/unit/test_exit_point_aliases.py`. The earlier extraction-loss premise is superseded.
+Keep one file per producer because the runtime uses the canonical channel as its key. Both `check` and `generate` warn once per channel with the selected filename and every other distinct candidate. All names remain in `graph.output_aliases`. Live and snapshot coverage in `tests/conformance/test_output_alias_notice.py`.
 
 ### [POSITIONAL-FORMAL-REDEFINITION] Improve skipped-formal diagnostics — resolved by `silent-wrong-numbers` (2026-10-28)
 
