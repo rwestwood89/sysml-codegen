@@ -38,6 +38,8 @@ The [live value comparison](.project/research/20261231-calculation-coverage.md#r
 
 The command prints `source-values/1` and exits 1 for unexplained values or disagreement between the parser views. A failed model has no report. Generation refuses an assignment nested in a structured attribute on an instantiated part or package because its member value would be lost. Give that field its own scalar attribute.
 
+The separate [results section](.project/research/20261231-calculation-coverage.md#reconcile-result-expressions) counts result expressions and lists the checks using each predicate. An unused constraint definition can have no checks. A missing occurrence or a changed predicate makes the command fail. For calculations, put the expression on a named output such as `return total : Real = a + b;`. A trailing expression after the declaration has no supported output channel.
+
 ## Which attribute value wins?
 
 ```bash

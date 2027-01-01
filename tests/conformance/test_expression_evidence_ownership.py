@@ -50,6 +50,7 @@ RAW_SYSIDE_MODULES = (
     "elaboration/identity.py",
     "elaboration/occurrence.py",
     "elaboration/project.py",
+    "elaboration/source_results.py",
     "elaboration/source_values.py",
     "extraction/binding_source.py",
     "extraction/calc_compat_renderer.py",
