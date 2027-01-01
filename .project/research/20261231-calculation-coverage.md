@@ -81,3 +81,11 @@ The Split example on 18431fc1 returned a successful sealed package. Its input de
 After checking JSON and YAML, parse the parameter, ordinary wrapper and multi-output schema files from disk and compile them without executing them. Compare class bases, field declarations, types, required arguments, literal defaults, indexed aliases and parameter configuration with the prepared graph. The torus fixtures reuse a calculation with different input orders. Those ports are bound by name, so their order is immaterial. Keep parameter and multi-output declaration order stable. Check the description is a string. The execution example checks its actual content.
 
 A mismatch identifies the file and class and stops generation before the manifest. This guards the writer. It does not verify the source resolver, constraint-specific classes, registry imports or implementation arithmetic. A generated package that predates this change needs regeneration to get the check.
+
+## Registry readback on 1 January 2027
+
+Two calculations can accept identical inputs and have different equations. A pipeline can name both types correctly and still execute the wrong one if the registry exchanges their imports. A test swaps the two class bindings while leaving the complete set of classes, the type names and the pipeline unchanged. The association between each type and its defining class is what catches the swap.
+
+Read and compile the package initializer from disk before writing the manifest. Resolve each local name through its import to the original module path and class. Compare the registered classes, the type overrides and the parameter, constraint and primitive schema list with the prepared graph. Accept different local class aliases. Reject shadowed imports, missing or repeated entries, a changed TEAx factory call or additional statements. This check recognizes the generated syntax and never imports a generated package.
+
+This comparison shares the class owner selection, module path convention and root wrapper table with generation. It guards the final registration step. It cannot establish the correctness of those shared inputs, the bodies of the imported classes, or a consumer's own runtime registry. The existing live and snapshot registry tests separately follow imports to their wrapper inputs. Directory-only verification of old seals remains unchanged.
