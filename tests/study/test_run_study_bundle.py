@@ -80,7 +80,13 @@ def test_the_annex_template_states_the_snapshot_rule_and_the_pieces() -> None:
     assert "`instance_graph_snapshot.json`, does not match" in text
     pieces = text.split("## Package-owned pieces", 1)[1].split("\n## ", 1)[0]
     pieces_named = (
-        "Package", "Manifest", "Axis declaration", "Route", "Oracle", "Snapshot", "Census",
+        "Package",
+        "Manifest",
+        "Axis declaration",
+        "Route",
+        "Oracle",
+        "Snapshot",
+        "Census",
     )
     for piece in pieces_named:
         assert f"\n| {piece} |" in pieces, piece
@@ -182,3 +188,26 @@ def test_the_record_template_shows_the_emitted_digest_shape_in_both_places() -> 
 
 def test_the_record_template_names_the_post_move_tool_path() -> None:
     assert '{ "path": "sysml_codegen/study/<tool>.py",' in RECORD_TEMPLATE.read_text()
+
+
+def test_step_9_checks_the_plan_written_in_step_7():
+    steps = RUNBOOK.read_text()
+    selection = steps.split("### 7.", 1)[1].split("### 8.", 1)[0]
+    execution = steps.split("### 9.", 1)[1].split("### 10.", 1)[0]
+    for key in ("study_id", "executable_fingerprint", "points"):
+        assert f"`{key}`" in selection
+    assert "before execution" in selection
+    assert "study check-points --plan results/points.json --store _work/study.db" in execution
+    assert "plan digest" in execution
+    assert "ordered points chosen at step 7" in ANNEX_TEMPLATE.read_text()
+    assert "step 9 receipt" in RECORD_TEMPLATE.read_text()
+
+
+def test_continuation_keeps_drafts_and_frozen_stops_distinct():
+    title = "Continuing a stopped study"
+    assert title in SKILL.read_text() and title in RECORD_TEMPLATE.read_text()
+    continuation = RUNBOOK.read_text().split("## " + title, 1)[1].split("## Execute", 1)[0]
+    assert "Keep its study ID" in continuation
+    assert "Leave the original files and finding IDs intact" in continuation
+    assert "fresh ID" in continuation
+    assert "step 15" in continuation

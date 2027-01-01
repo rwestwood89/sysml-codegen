@@ -32,7 +32,7 @@ The main agent may execute and synthesize directly. A separate administrator is 
 
 ## Pick the mode
 
-- **execute** — there is an intent and no record yet. Ends with a committed record.
+- **execute** — there is a new intent, a draft to finish or a stopped study to continue. See “Continuing a stopped study” in `runbook.md` before choosing the ID. Ends with a committed record.
 - **administer** — there is a committed record and no synthesis. Ends with `synthesis.md`.
 
 Infer the mode from the request and existing record. Ask only when genuine ambiguity would change the work. Executing and then synthesizing in the same session is allowed; a separate session is needed only for an independent reading.
@@ -45,7 +45,7 @@ Intake is collaborative and flexible. "Study whatever you can find in this packa
 
 ## Name the record path
 
-- **execute** — the record path is `<studies-dir>/<study-id>/`, where `<studies-dir>` is the package's studies directory, named in the study policy's § Locations. Mint the `<study-id>` here, before the runbook starts, using the convention in `runbook.md § Naming`, and tell the user where the record will land.
+- **execute** — the record path is `<studies-dir>/<study-id>/`, where `<studies-dir>` is the package's studies directory, named in the study policy's § Locations. Keep the ID for an uncommitted draft. For a new study or a successor to a committed record, mint the `<study-id>` here, before the runbook starts, using the convention in `runbook.md § Naming`, and tell the user where the record will land.
 - **administer** — the user gives you the record path. Confirm it is a record directory before reading it as one.
 
 ## Then go here
