@@ -6,7 +6,7 @@ import logging
 from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Never, cast
 from uuid import UUID
@@ -38,8 +38,9 @@ from sysml_codegen.core.models import AutoImplContext, AutoImplOutput, AutoImplS
 from sysml_codegen.core.type_mapping import QUALIFIED_SYSML_TO_PYTHON
 from sysml_codegen.elaboration.attribute_writes import (
     AttributeWrite,
-    CalculationInput,
+    ConstraintInputs,
     DefinitionDefault,
+    FormalInput,
     Membership,
     WriteSite,
 )
@@ -475,8 +476,9 @@ def _build_instance_graph(
     strict: bool = True,
     source_referents: Mapping[str, str] | None = None,
     writes: list[AttributeWrite] | None = None,
-    calculation_inputs: list[CalculationInput] | None = None,
+    calculation_inputs: list[FormalInput] | None = None,
     definition_defaults: dict[DeclarationId, DefinitionDefault] | None = None,
+    constraint_inputs: ConstraintInputs | None = None,
     memberships: list[Membership] | None = None,
 ) -> InstanceGraph:
     """Resolve a live model into one typed instance graph without public conversion.
@@ -500,6 +502,7 @@ def _build_instance_graph(
         writes=writes,
         calculation_inputs=calculation_inputs,
         definition_defaults=definition_defaults,
+        constraint_inputs=constraint_inputs,
         memberships=memberships,
     ).run()
 
@@ -777,13 +780,15 @@ class _ExactElaborator:
         strict: bool,
         source_referents: Mapping[str, str] | None = None,
         writes: list[AttributeWrite] | None = None,
-        calculation_inputs: list[CalculationInput] | None = None,
+        calculation_inputs: list[FormalInput] | None = None,
         definition_defaults: dict[DeclarationId, DefinitionDefault] | None = None,
+        constraint_inputs: ConstraintInputs | None = None,
         memberships: list[Membership] | None = None,
     ) -> None:
         self._writes = writes
         self._input_report = calculation_inputs
         self._default_report = definition_defaults
+        self._constraint_report = constraint_inputs
         self._memberships = memberships
         self._model = model
         self._inventory = inventory
@@ -996,6 +1001,8 @@ class _ExactElaborator:
         self._check_count_writers()
         self._build_calculation_nodes()
         self._build_constraint_nodes()
+        # Preserve the pre-binding decision even for a usage with no graph node.
+        decisions = {key: replace(item) for key, item in self._graph.constraint_usages.items()}
         self._resolve_aliases()
         self._resolve_computed_expressions()
         self._resolve_bindings()
@@ -1003,6 +1010,7 @@ class _ExactElaborator:
             self._audit_value_writers(dotted)
             if not self._readiness:
                 self._audit_calculation_inputs()
+                self._assert_minting_totality(decisions)
                 self._audit_constraint_inputs()
         self._finish_readiness()
         if not self._graph.diagnostics:
@@ -2445,7 +2453,9 @@ class _ExactElaborator:
             detail=detail,
         )
 
-    def _assert_minting_totality(self) -> None:
+    def _assert_minting_totality(
+        self, decisions: dict[DeclarationId, ConstraintUsageRecord] | None = None
+    ) -> None:
         """Invariant 1: the domain is the pre-expansion sweep, member for member.
 
         Asserted here because this is the one place both are in scope. The sweep behind
@@ -2455,13 +2465,18 @@ class _ExactElaborator:
         """
         swept = {association.usage_id for association in self._constraint_associations.values()}
         minted = set(self._graph.constraint_usages)
-        if swept != minted:
+        changed = sorted(
+            key.to_wire()
+            for key, record in (decisions or {}).items()
+            if record != self._graph.constraint_usages.get(key)
+        )
+        if swept != minted or changed:
             missing = sorted(item.to_wire() for item in swept - minted)
             unknown = sorted(item.to_wire() for item in minted - swept)
             raise ElaborationInvariantError(
                 ElaborationCode.SI_CONSTRAINT_INCOMPLETE,
                 "constraint usage domain incomplete: the minted domain disagrees with the "
-                f"pre-expansion sweep: unminted={missing}, unswept={unknown}",
+                f"pre-expansion sweep: unminted={missing}, unswept={unknown}, changed={changed}",
             )
 
     def _halt_on_error_dispositions(self) -> None:
@@ -3803,18 +3818,20 @@ class _ExactElaborator:
                 continue
             pending.consumer.inputs[pending.port] = edge
 
-    def _collect_definition_defaults(self) -> None:
+    def _collect_definition_defaults(
+        self, kind: str, target: dict[DeclarationId, DefinitionDefault] | None
+    ) -> None:
         """Enumerate declarations before visiting usages, including types with no instances."""
-        if self._default_report is None:
+        if target is None:
             return
-        for definition in SysideAdapter.elements_of_type(self._model, "CalculationDefinition"):
+        for definition in SysideAdapter.elements_of_type(self._model, kind):
             for member in self._own_inputs(definition):
                 raw = getattr(member, "feature_value_expression", None)
                 if raw is None:
                     continue
                 ir = extract_expression_ir(raw)
                 literal = ir.literal.value if isinstance(ir, LiteralNode) else None
-                self._default_report[declaration_id_for(member)] = DefinitionDefault(
+                target[declaration_id_for(member)] = DefinitionDefault(
                     self._write_site(member),
                     ir.kind if ir is not None else "unavailable",
                     literal if isinstance(literal, (float, int)) else None,
@@ -3822,16 +3839,14 @@ class _ExactElaborator:
 
     def _audit_calculation_inputs(self) -> None:
         """Check the selected usage before trusting its otherwise valid input bindings."""
-        self._collect_definition_defaults()
+        self._collect_definition_defaults("CalculationDefinition", self._default_report)
         candidates: dict[tuple[ScopeId, FeatureSlotId], list[Any]] = defaultdict(list)
         for usage in SysideAdapter.elements_of_type(self._model, "CalculationUsage"):
             slot = self._slots.slot_of(declaration_id_for(usage))
             scopes, _ = self._attachment(semantic_owner(usage))
             if not scopes and self._input_report is not None:
                 for member in self._own_inputs(usage):
-                    self._input_report.append(
-                        CalculationInput(self._write_site(member), "inactive")
-                    )
+                    self._input_report.append(FormalInput(self._write_site(member), "inactive"))
             for scope in scopes:
                 candidates[scope, slot].append(usage)
 
@@ -3864,7 +3879,7 @@ class _ExactElaborator:
                 if declaration != chosen and self._input_report is not None:
                     for member in self._own_inputs(candidate):
                         self._input_report.append(
-                            CalculationInput(
+                            FormalInput(
                                 self._write_site(member),
                                 "superseded",
                                 node_id,
@@ -3907,7 +3922,7 @@ class _ExactElaborator:
                 else:
                     status = "default" if default else "required"
                 self._input_report.append(
-                    CalculationInput(
+                    FormalInput(
                         self._write_site(source),
                         status,
                         node.node_id,
@@ -3952,15 +3967,23 @@ class _ExactElaborator:
 
     def _audit_constraint_inputs(self) -> None:
         """Reconstruct admitted constraint operands independently of the pending queues."""
+        report = self._constraint_report
+        if report is not None:
+            self._collect_definition_defaults("ConstraintDefinition", report.defaults)
         for usage in SysideAdapter.elements_of_type(
             self._model, "ConstraintUsage", include_subtypes=True
         ):
             association = self._constraint_association(usage)
-            if association.decision.eligibility is not Eligibility.ADMIT:
+            scopes, _ = self._attachment(semantic_owner(usage))
+            if association.decision.eligibility is not Eligibility.ADMIT or not scopes:
+                if report is not None:
+                    report.inactive[association.usage_id] = [
+                        self._write_site(member) for member in self._own_inputs(usage)
+                    ]
                 continue
             definition = self._typed_definition(usage, "ConstraintDefinition", required=False)
             form = self._constraint_source_form(usage)
-            for scope in self._attachment(semantic_owner(usage))[0]:
+            for scope in scopes:
                 node_id = NodeId(NodeKind.CONSTRAINT, scope, association.usage_id)
                 node = self._graph.constraints.get(node_id)
                 if node is None or node.node_id != node_id or node.scope != scope:
@@ -4038,6 +4061,28 @@ class _ExactElaborator:
                 or type(actual.default_value) is not type(expected.default_value)
             ):
                 self._unaccounted_input(source, scope, "constraint port or default changed")
+            report = self._constraint_report
+            if report is not None:
+                declared = self._feature(formal)
+                has_default = getattr(declared, "feature_value_expression", None) is not None
+                if has_default != (formal in report.defaults):
+                    self._unaccounted_input(declared, scope, "inconsistent constraint default")
+                if formal in written:
+                    status = "binding" if raw is not None else "blank"
+                else:
+                    status = "default" if has_default else "required"
+                report.inputs.append(
+                    FormalInput(
+                        self._write_site(source),
+                        status,
+                        node.node_id,
+                        self._write_site(usage),
+                        name,
+                        self._write_site(declared),
+                        has_default,
+                        formal,
+                    )
+                )
             if formal not in written or raw is None:
                 unbound.add(formal)
             else:
@@ -4071,6 +4116,19 @@ class _ExactElaborator:
             )
             if node.input_names.get(port) != name or node.input_metadata.get(port) != expected:
                 self._unaccounted_input(usage, node.scope, f"wrong inline operand {name!r}")
+            if self._constraint_report is not None:
+                origin = self._write_site(usage)
+                self._constraint_report.inputs.append(
+                    FormalInput(
+                        origin,
+                        "inline",
+                        node.node_id,
+                        origin,
+                        name,
+                        self._write_site(self._feature(formal)),
+                        formal_id=formal,
+                    )
+                )
             self._audit_producer(usage, node.scope, use, node.inputs.get(port))
         if (
             node.unbound_formals
