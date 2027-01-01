@@ -33,3 +33,19 @@ def _generator_run(generator: prepare.Prepared | prepare.Refused) -> GeneratorRu
 def test_check_reports_the_stored_generator_answer(answer: StoredAnswer):
     request = CheckRequest(prepare.LiveModels((cases.model_root(answer),)), "generated_code", None)
     assert _generator_run(run_check(request)) == answer.generator.run
+
+
+@pytest.mark.parametrize(
+    "suffix,usage,line",
+    [("untyped", "fx::Site::c", 6), ("subsetting_only", "fx::Site::c2", 7)],
+)
+def test_typing_error_names_the_source_usage(suffix, usage, line):
+    case_id = f"calc-usage-typing__{suffix}"
+    answer = next(a for a in cases.all_answers() if a.case_id == case_id)
+    request = CheckRequest(prepare.LiveModels((cases.model_root(answer),)), "generated_code", None)
+    result = run_check(request)
+    assert isinstance(result, prepare.Refused)
+    assert _generator_run(result) == answer.generator.run
+    assert f"{usage} has 0 exact CalculationDefinition typings" in result.message
+    assert "QualifiedName(" not in result.message
+    assert result.refusal.items[0].source_line == line

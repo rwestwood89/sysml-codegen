@@ -61,9 +61,9 @@ Original report follows.
 
 Filed as unconfirmed (read from the code in Item 2a P6, not reproduced then): `_registry_class_entries` (`src/sysml_codegen/generation/registry.py:155`) keeps one registry entry per `calc_def_name`, the calc def's simple name (`seen_names`), so two calc defs named `Twice` in different packages may both generate a module while the registry lists one `TwiceModule` class. Probing it was not in Item 2a's scope (the orchestrator's ruling on Phase 6, 2026-10-19), so no case pins it. Source: `c381fb00:.project/active/subset-profile-conformance/plan.md` § Phase 6 Completion, "Other findings".
 
-### [SI-TYPE-INVALID-MESSAGE-PRINTS-QN-OBJECT] The usage-typing refusal prints a SysIDE object, not the usage name — unscheduled, owner Reid Westwood `[AGENT]` (filed 2026-10-19, EXEC-SUBSET-CONTRACT Item 2a P7)
+### [SI-TYPE-INVALID-MESSAGE-PRINTS-QN-OBJECT] Name the usage in typing errors — resolved 2027-01-01
 
-`_typed_definition` (`src/sysml_codegen/elaboration/elaborate.py:1720`) formats `usage.qualified_name` with `!r`, so the `SI_TYPE_INVALID` message reads `syside.core.QualifiedName([...]) has 0 exact CalculationDefinition typings` where a modeller expects the dotted name. Item 2a P6 converted this site from a plain `ValueError` to `SI_TYPE_INVALID` (O8) and kept the message body, which predates it. Not fixed in Item 2a, by the orchestrator's ruling on Phase 6 (2026-10-19). Cases that reach it: `calc-usage-typing__untyped`, `calc-usage-typing__subsetting_only` (stored answers in `tests/expectations/refusal_cases/cases/`; they store code and reason, not message text, so a fix changes no stored answer). Fixing it changes message text only.
+Use the source spelling, including its SysML namespace separators. The licensed untyped and subsetting-only cases now name `fx::Site::c` and `fx::Site::c2`. Use the local name if there is no qualified name, then `<unnamed>`. The code, reason, refusal decision and source line are unchanged. See `tests/conformance/refusal_cases/test_check_matches_stored_answers.py`.
 
 ### [ITEM-OWNED-PART-REFUSED] A part usage owned by an item refuses the whole model — suspected defect, unscheduled, owner Reid Westwood `[AGENT]` (filed 2026-10-19, EXEC-SUBSET-CONTRACT Item 2a final-audit fixes)
 

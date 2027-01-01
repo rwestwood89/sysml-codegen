@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- Typing errors now identify the SysML usage, for example `fx::Site::c2`. Two licensed examples check that the refusal still points at the original source line.
+
 - [Registry verification](research/20261231-calculation-coverage.md) checks the class behind each pipeline type and each registered schema before writing the manifest. A swapped import now stops generation even if the full set of classes and type names survives.
 
 - [Parameter schema names](../docs/architecture/reference/20-module-registry-generation.md) must remain distinct in the registry. A pair of input files such as `case1.sysml` and `case_1.sysml` is refused before writing when both require `Case1Params`. Both `check` and `generate` also name the selected file when multiple aliases expose one output.
