@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [SysIDE comparison](research/20270101-parser-trial.md) retains 0.8.4. Version 0.11.0 reproduced all seven dc3 packages but refused five existing fixtures that use the output name result.
+
 - [Package value checks](research/20261231-calculation-coverage.md) compare JSON defaults and pipeline wiring against the prepared graph before sealing. Regenerate packages with Boolean-like port names such as on and yes because their unquoted YAML keys could collapse to a single input.
 
 - [Whole-port bindings](research/20261231-calculation-coverage.md) with only empty items now report omitted flow and allow generation. Scalar port contents still stop generation. Use the companion agentic-mbse adapter with PortUsage and ItemUsage.

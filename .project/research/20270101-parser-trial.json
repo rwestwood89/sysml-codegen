@@ -1,0 +1,213 @@
+{
+  "agg_literal_probe": {
+    "both": {
+      "files": 25,
+      "sha256": "b7221e60ced054de201eca17dce6febc707a0e2e80d5bc1d01b81589c31c6fbd"
+    }
+  },
+  "attr_expr_probe": {
+    "0.11.0": {
+      "refusal": "SysML parsing failed: Failed to load SysML models: root-0/library.sysml:8:23: (namespace-distinguishability) Member name 'result' shadows Performances::Evaluation::result"
+    },
+    "0.8.4": {
+      "files": 58,
+      "sha256": "7e1f2d48c955a574abdded4cfe6c1b95d922444c1877fd7c6c978933c763b85b"
+    },
+    "after_rename_both": {
+      "files": 58,
+      "sha256": "7509ffad6aa90ed8a910deba8c1d4b3a82ca0c2fbbfdbb76c06412aa1542c423"
+    }
+  },
+  "catf_mfe_d5": {
+    "both": {
+      "refusal": "Code generation failed: No calculation, constraint, or calculation definition found in models. There is nothing to generate: check that the model paths include the library and design files you meant to load."
+    }
+  },
+  "catf_mfe_gated": {
+    "both": {
+      "files": 162,
+      "sha256": "20a17cea1e7a30c7d065b1d1ab705310cdefe76fa83dc186f6c777e7da7c80b9"
+    }
+  },
+  "chain_spike_d5": {
+    "both": {
+      "files": 25,
+      "sha256": "cfbea9998a3041e0a815c1a8a42598deef5cc4a8b0adfd357cc038b9a759aa36"
+    }
+  },
+  "constraint_domain_satisfy_calc_def": {
+    "both": {
+      "files": 25,
+      "sha256": "0ab75e8a8951225bc8918a30c18c7f53518fc458d7ed8e5a4ad2d833052eab40"
+    }
+  },
+  "constraint_inline": {
+    "both": {
+      "refusal": "Code generation failed: Constraint name-safety violation: constraint_id='constraint_inline__the_host__positive__f09be415bd21dd95', usage_qualified_name='constraint_inline::InlineHost::positive': scope='predicate', kind='generated_binding_overlap', final_binding='value' collides with generated binding 'value'; identities=[raw_name='value', qualified_name='constraint_inline::InlineHost::value']"
+    }
+  },
+  "constraint_multi_instance": {
+    "both": {
+      "files": 28,
+      "sha256": "f5f4adb4ab0c48a14d1cbaed2a2811d6fe70d79ed93c4dc55bad117057d194ec"
+    }
+  },
+  "constraint_non_numerical": {
+    "both": {
+      "refusal": "Code generation failed: Constraint name-safety violation: constraint_id='constraint_non_numerical__the_host__positive_value__9219eba6b0563fb2', usage_qualified_name='constraint_non_numerical::MixedPurposeHost::positive_value': scope='predicate', kind='generated_binding_overlap', final_binding='value' collides with generated binding 'value'; identities=[raw_name='value', qualified_name='constraint_non_numerical::MixedPurposeHost::value']"
+    }
+  },
+  "constraint_occurrence_demand_overrides_d5": {
+    "both": {
+      "files": 27,
+      "sha256": "042e98c4123822c79fe99ec22ec503eb5f5107b0988afd8c99f69cd386c876af"
+    }
+  },
+  "d38_caret": {
+    "0.11.0": {
+      "refusal": "SysML parsing failed: Failed to load SysML models: root-0/library.sysml:34:23: (namespace-distinguishability) Member name 'result' shadows Performances::Evaluation::result"
+    },
+    "0.8.4": {
+      "files": 29,
+      "sha256": "39a44cf5d71d7de0a7797e95b808acba4c7b24934710c1fbb56d2d5d09123e2f"
+    },
+    "after_rename_both": {
+      "files": 29,
+      "sha256": "18ac8bc3f65ec818942bf59138cbcb52043706ceddd6cec503d33da15394412d"
+    }
+  },
+  "dc3": {
+    "both": {
+      "files": 320,
+      "sha256": "3014696da05834d27dd0e2f01eea16fa40b5ca674f192459e57ad88ddee97926"
+    }
+  },
+  "dc3_hourly_mix": {
+    "both": {
+      "files": 21,
+      "sha256": "a7268c553522fc0db5eef66d664f38b1c61dc91b9e1370568bee85fcb695468e"
+    }
+  },
+  "dc3_hourly_step": {
+    "both": {
+      "files": 31,
+      "sha256": "bb59bd1756300320d5815a4f85f1559ca67f922439cdc9b9457ebc96f9d4537a"
+    }
+  },
+  "dc3_hourly_study": {
+    "both": {
+      "files": 335,
+      "sha256": "7883d3016dd0dbe128c8253b3724def9ac209c1520811c1b3634f268dbc270ee"
+    }
+  },
+  "dc3_mixed_step": {
+    "both": {
+      "files": 28,
+      "sha256": "716041e013310c009a4a84522afa3d72a494350d66b0f6be1b44d5e9db3e440b"
+    }
+  },
+  "dc3_service_study": {
+    "both": {
+      "files": 54,
+      "sha256": "b172160e270205586a874e55b48f1b24fedf7731488bcfea988306d441eccfcc"
+    }
+  },
+  "dc3_storage_contract": {
+    "both": {
+      "files": 33,
+      "sha256": "a325152863a28e20d4928d7d13bcf868ad9d852321337b7afc7f791b243903cd"
+    }
+  },
+  "fusion": {
+    "both": {
+      "refusal": "Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: distinct aliases render as 'compressor_2'/'temperature_out': reference='aries_nominal_brayton__compressor_2__temperature_out' [root-0/designs/aries_cs_transfer/nominal_brayton.sysml:60]"
+    }
+  },
+  "fusion_tea": {
+    "both": {
+      "files": 50,
+      "sha256": "b82762a92d4b25c201dfcc8ee170c2b7dff189d61e9710b3b52c43af899e2eac"
+    }
+  },
+  "gate_a_d5": {
+    "both": {
+      "files": 26,
+      "sha256": "15c1da0a80b278bc3a7bde4783cd2096d0852d895c8742ac3bf87c72e2a9b225"
+    }
+  },
+  "modeled_default_fidelity": {
+    "both": {
+      "files": 28,
+      "sha256": "78904416bc0830613b423696c4c78de55d5eab09e743a343584bdfe32f65d2c3"
+    }
+  },
+  "nested_occurrence_override_probe": {
+    "both": {
+      "files": 26,
+      "sha256": "9bc472f9226950257a03bc3d60589ac9415d34655e69abc0b90edede163579df"
+    }
+  },
+  "quoted_owner_formula": {
+    "0.11.0": {
+      "refusal": "SysML parsing failed: Failed to load SysML models: root-0/library.sysml:9:23: (namespace-distinguishability) Member name 'result' shadows Performances::Evaluation::result"
+    },
+    "0.8.4": {
+      "files": 25,
+      "sha256": "df5615a9a5a8e4c5601cafc85e794f5f18749807aeb61c50e3d85d1ff2a61202"
+    },
+    "after_rename_both": {
+      "files": 25,
+      "sha256": "df5615a9a5a8e4c5601cafc85e794f5f18749807aeb61c50e3d85d1ff2a61202"
+    }
+  },
+  "retype_model": {
+    "both": {
+      "files": 25,
+      "sha256": "eaaea80b768237db5159a507f188d2c1e5ccbb6e5c3e19aa8089c107de33a1f2"
+    }
+  },
+  "sample_model": {
+    "0.11.0": {
+      "refusal": "SysML parsing failed: Failed to load SysML models: root-0/simple_calc.sysml:14:23: (namespace-distinguishability) Member name 'result' shadows Performances::Evaluation::result"
+    },
+    "0.8.4": {
+      "files": 15,
+      "sha256": "97675e0d7f622e95d858a26144c0522a328655a732243d89342d45e40f002d0e"
+    },
+    "after_rename_both": {
+      "files": 15,
+      "sha256": "97675e0d7f622e95d858a26144c0522a328655a732243d89342d45e40f002d0e"
+    }
+  },
+  "shadowed_reference": {
+    "both": {
+      "files": 21,
+      "sha256": "530d6c59d30d924eba22d5f5991f5b03e54a2136de7347c957fe1589fb9f96d3"
+    }
+  },
+  "solar_battery_d5": {
+    "both": {
+      "files": 144,
+      "sha256": "986ef8830cda9180a94bda8d952b8149021b9ab7866125d4cb79c4769359bcb5"
+    }
+  },
+  "unresolvable_attr_probe": {
+    "0.11.0": {
+      "refusal": "SysML parsing failed: Failed to load SysML models: root-0/library.sysml:7:23: (namespace-distinguishability) Member name 'result' shadows Performances::Evaluation::result"
+    },
+    "0.8.4": {
+      "files": 43,
+      "sha256": "cf45f36c1d019bc885aa82510e69a2d91e83742c3dd7faaa4abbdbf4ee28b1cf"
+    },
+    "after_rename_both": {
+      "files": 43,
+      "sha256": "5114c687ba07acbd13b497525cd5a1ba595da8442c4e200f11729e5381fdfa48"
+    }
+  },
+  "wi014_toy": {
+    "both": {
+      "files": 29,
+      "sha256": "0c59b8bde974415a5927701c96088db94d0ff77a6dd19372cbd28a6bbaabca6a"
+    }
+  }
+}
