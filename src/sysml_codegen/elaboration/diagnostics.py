@@ -102,6 +102,7 @@ class SiteReason(StrEnum):
     ELABORATION_COUNT_WRITER_DISAGREES = "elaboration_count_writer_disagrees"
     ELABORATION_MEMBERSHIP_LIST_UNREAD = "elaboration_membership_list_unread"
     ELABORATION_CALC_USAGE_RESULT_EXPRESSION = "elaboration_calc_usage_result_expression"
+    ELABORATION_CONSTRAINT_INPUT_FORMAL_REPEATED = "elaboration_constraint_input_formal_repeated"
     ELABORATION_CALC_INPUT_FORMAL_REPEATED = "elaboration_calc_input_formal_repeated"
     ELABORATION_CALC_INPUT_PAST_LAST_FORMAL = "elaboration_calc_input_past_last_formal"
     ELABORATION_CALC_INPUT_NAME_NOT_FORMAL = "elaboration_calc_input_name_not_formal"

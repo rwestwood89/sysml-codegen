@@ -1,8 +1,10 @@
 # Current Work
 
-Updated 31 December 2026.
+Updated 1 January 2027.
 
 ## Integration work
+
+- [Constraint operand checks](research/20261231-calculation-coverage.md) compare admitted assertions to the resolved graph. A second binding of a constraint formal now identifies both conflicting names. Inline checks validate every referenced producer, including repeated references.
 
 - The [cardinality check](research/20261231-calculation-coverage.md) blocks non-singleton scalar fields before generation and snapshot capture. Literal singleton inputs still work and part expansion is unchanged. Use a manual time loop with a sealed data source for hourly studies until a series interface exists.
 
