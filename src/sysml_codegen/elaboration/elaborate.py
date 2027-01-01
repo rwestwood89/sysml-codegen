@@ -658,6 +658,38 @@ class _ExactElaborator:
                     reason=SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED,
                 )
 
+    @staticmethod
+    def _structural_port_binding(binding: Any) -> bool:
+        """Recognize a whole port at each end, without any scalar feature to solve.
+
+        A dotted endpoint is a synthetic Feature. Only its final segment
+        identifies the bound thing. In particular, a port prefix does not
+        authorize a binding between the attributes of two ports.
+        """
+        ends = list(getattr(binding, "related_features", None) or ())
+        if len(ends) != 2:
+            return False
+        for end in ends:
+            chain = list(getattr(end, "chaining_features", None) or ())
+            if any(not SysideAdapter.is_instance(f, "PartUsage") for f in chain[:-1]):
+                return False
+            port = chain[-1] if chain else end
+            # PortUsage is absent from the adapter type registry. Admit only the
+            # exact SysIDE metatype, never a name or a dotted spelling in the model.
+            if type(port).__name__ != "PortUsage":
+                return False
+            if getattr(port, "feature_value_expression", None) is not None:
+                return False
+            # Include inherited features of the port definition. Only topology
+            # can be omitted. A value inside a bound port could be constrained.
+            if any(
+                SysideAdapter.is_instance(feature, kind)
+                for feature in port.features
+                for kind in ("AttributeUsage", "CalculationUsage", "ConstraintUsage")
+            ):
+                return False
+        return True
+
     def _screen_connectors(self) -> None:
         """An explicit equality does not select a source or authorize a default."""
         # In SysIDE 0.8.4 a SysML binding usage is invisible in a KerML
@@ -675,6 +707,14 @@ class _ExactElaborator:
                 context, _ = authored_site(owner)
                 if self._attachment(owner)[1] == "owner_has_no_occurrences":
                     logger.warning("inactive_binding_connector %s at %s", context, location)
+                    continue
+                if self._structural_port_binding(binding):
+                    logger.warning(
+                        "structural_port_binding %s at %s describes whole ports only. "
+                        "No flow is solved by the scalar pipeline.",
+                        context,
+                        f"{location[0]}:{location[1]}" if location else "<unknown>",
+                    )
                     continue
                 self._diagnose(
                     ElaborationCode.SI_BINDING_CONNECTOR_UNSUPPORTED,

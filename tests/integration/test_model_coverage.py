@@ -1,6 +1,7 @@
 """Explicit connectors and behavior must not vanish without a diagnostic."""
 
 import pytest
+
 from tests.conftest import requires_license
 from tests.integration.test_real_functions import cli
 
@@ -45,4 +46,55 @@ def test_action_state_and_nested_calculation_are_reported(tmp_path):
         ), result.stdout
     assert not any(
         "behavior_omitted" in line and "scale" in line for line in result.stdout.splitlines()
+    )
+
+
+PORT_SITE = """package Ports {
+    private import ScalarValues::*;
+    item def Power;
+    port def Socket { in item flowIn : Power; EXTRA }
+    part def Switch { port socket : Socket; }
+    part plant {
+        port supply : Socket;
+        part box { part breaker : Switch; }
+        attribute amount : Real = 42.0;
+        calc scale : Twice { in x = amount; }
+        BINDING
+    }
+    calc def Twice { in x : Real; return r : Real = x * 2; }
+}"""
+
+
+@pytest.mark.parametrize("mode", ["generate", "check", "snapshot"])
+@pytest.mark.parametrize("ends", ["supply = box.breaker.socket", "box.breaker.socket = supply"])
+def test_structural_port_binding_is_visible(tmp_path, mode, ends):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "plant.sysml").write_text(
+        PORT_SITE.replace("EXTRA", "").replace("BINDING", f"bind {ends};")
+    )
+    dst = tmp_path / "result"
+    extra = [] if mode == "check" else ["--output", dst]
+    result = cli(mode, "--models", src, *extra)
+    assert result.returncode == 0, result.stdout
+    assert "structural_port_binding" in result.stdout and "Ports::plant" in result.stdout
+    assert "plant.sysml:11" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "binding",
+    [
+        "bind supply = box.breaker.socket;",
+        "bind supply.level = box.breaker.socket.level;",
+        "bind supply.level = amount;",
+    ],
+)
+def test_binding_valued_port_refused(tmp_path, binding):
+    src = PORT_SITE.replace("EXTRA", "attribute level : Real default 2.0;").replace(
+        "BINDING", binding
+    )
+    (tmp_path / "plant.sysml").write_text(src)
+    result = cli("check", "--models", tmp_path)
+    assert result.returncode != 0 and "SI_BINDING_CONNECTOR_UNSUPPORTED" in result.stdout, (
+        result.stdout
     )
