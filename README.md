@@ -57,6 +57,8 @@ Use `--calculation-members` for `attribute-writes/5`. It adds the [calculation m
 
 The [live calculation check](.project/research/20261231-calculation-coverage.md#check-the-authored-calculation-before-compilation) includes named, typed reference locals with values. Write each result expression once on its declaration and use separate input and output ports. Rebuild older snapshots from source to apply this check.
 
+Use standalone calculation definitions. [Explicit calculation specialization](.project/research/20261231-calculation-coverage.md#explicit-calculation-specialization) can hide inherited outputs, so live generation refuses it. Parts can still inherit a calculation usage.
+
 Use `sysml-codegen constraint-inputs --models PATH` to trace checks. The [constraint report](.project/research/20261231-calculation-coverage.md#constraint-inputs) lists every constraint usage, including those with no instances, and connects each assessed input to its source and any declared default. Repeat `--target OUTPUT` to mark a selection.
 
 Use `uv run sysml-codegen membership-lists --models tests/fixtures/membership_list/list_with_subsets` to see which server occurrences correspond to a written list. The [live membership report](.project/research/20261231-calculation-coverage.md#membership-lists) shows the source and effective declaration, including replacements and lists without instances. Any unmatched entry stops the command before it prints JSON.

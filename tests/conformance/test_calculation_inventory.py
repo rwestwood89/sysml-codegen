@@ -103,3 +103,35 @@ def test_changed_inventory(tmp_path, monkeypatch, fault):
         elaborate_model_paths([tmp_path])
     text = str(caught.value)
     assert "SI_INTERNAL_DEFECT" in text and "Gross" in text
+
+
+def specialized(path, child):
+    (path / "case.sysml").write_text(f"""package Balance {{
+    private import ScalarValues::*;
+    calc def Gross {{
+        in amount : Real default 3.0;
+        attribute fee : Real = amount * 2.0;
+        out cost : Real default amount * 2.0;
+        out tax : Real = amount * 0.1;
+    }}
+    calc def Net :> Gross {{ {child} }}
+    part site {{ calc bill : Net; }}
+}}""")
+
+
+@pytest.mark.parametrize(
+    "child",
+    [
+        "in x : Real default 2.0; out y : Real = x + 5.0;",
+        "in x : Real; out y : Real = x + 7.0;",
+        "in x : Real default 2.0; out y : Real = x + fee;",
+    ],
+)
+def test_inherited_calculation_requires_effective_ports(tmp_path, child):
+    specialized(tmp_path, child)
+    with pytest.raises(ElaborationDiagnosticError) as caught:
+        elaborate_model_paths([tmp_path])
+    text = str(caught.value)
+    assert "SI_EVIDENCE_INCOMPLETE" in text and "Gross" in text and "Net" in text
+    assert "case.sysml:9" in text
+    assert "specialization" in text
