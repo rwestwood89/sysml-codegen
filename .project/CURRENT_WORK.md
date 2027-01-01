@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Study input checks](../tests/study/test_invalid_study_inputs.py) name a missing store before opening any database. Gate 4 distinguishes malformed census input from a valid census that differs from the live package. Gate 7 reports a missing baseline store identifier at the route that produced it.
+
 - [Parts in items](research/20261231-calculation-coverage.md) remain unsupported. The message now names the part, owner and line. Use the companion agentic-mbse adapter with ItemDefinition and ItemUsage.
 
 - Typing errors now identify the SysML usage, for example `fx::Site::c2`. Two licensed examples check that the refusal still points at the original source line.

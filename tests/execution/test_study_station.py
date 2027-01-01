@@ -426,3 +426,15 @@ def test_sealed_identity_is_the_executable_fingerprint() -> None:
     assert block["allowed_modified_files"] == []
     assert block["adapter_sources"] == []
     assert document["glue_ledger"] == []
+
+
+def test_verify_refuses_a_missing_database_without_creating_it(
+    tmp_path: Path, simkit_root: Path
+) -> None:
+    store = tmp_path / "missing.db"
+    out = tmp_path / "verification.json"
+    done = run_verify(store, out, simkit_root)
+    assert done.returncode == 1
+    assert str(store) in done.stderr and "Traceback" not in done.stderr
+    assert not done.stdout
+    assert not store.exists() and not out.exists()

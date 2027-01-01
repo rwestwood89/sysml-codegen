@@ -1173,6 +1173,37 @@ def rederived_census(package_root: Path) -> dict:
     }
 
 
+def read_declared_census(path: Path) -> dict:
+    """Separate malformed census fields from a well-formed but stale census."""
+    try:
+        doc = common.read_json(path, "entry-point census")
+        if not isinstance(doc, dict):
+            raise common.ToolError("expected an object")
+        fingerprint = doc.get("derived_against_semantic_fingerprint")
+        if not isinstance(fingerprint, str) or not fingerprint.strip():
+            raise common.ToolError("expected a nonempty derived_against_semantic_fingerprint")
+        count = doc.get("entry_points")
+        if type(count) is not int or count < 0:
+            raise common.ToolError("expected a nonnegative integer entry_points")
+        groups = doc.get("by_entry_type")
+        if not isinstance(groups, dict) or not all(
+            isinstance(names, list) and all(isinstance(name, str) for name in names)
+            for names in groups.values()
+        ):
+            raise common.ToolError("expected by_entry_type to map entry types to lists of names")
+        return doc
+    except common.ToolError as exc:
+        raise SeamBlocker(
+            gate=GATES[4].name,
+            producer=GATES[4].producer,
+            scope=GATES[4].scope,
+            mode=COULD_NOT_RUN,
+            condition="input-invalid",
+            detail=f"invalid --census-file {manifest_mod.repo_relative_posix(path)}: {exc}",
+            evidence=(manifest_mod.repo_relative_posix(path),),
+        ) from exc
+
+
 def gate_census_snapshot(request: Request, env: dict[str, str],
                          state: SequenceState) -> GateOutcome:
     """Gate 4: the snapshot recaptures byte-identically and the census re-derives exactly.
@@ -1203,7 +1234,7 @@ def gate_census_snapshot(request: Request, env: dict[str, str],
             "--census-file was not supplied, so the entry-point census could not be checked "
             "against the sealed package; it reaches this gate and no other",
         )
-    declared = common.read_json(request.census, "entry-point census")
+    declared = read_declared_census(request.census)
     live = rederived_census(request.package)
     live_semantic = manifest_mod.read_semantic_fingerprint(request.package)
     drifted = []
@@ -1295,7 +1326,13 @@ def resolve_store(baseline_result: Path, out_dir: Path) -> Path:
     nothing raises rather than being guessed at.
     """
     document = common.read_json(baseline_result, "baseline result document")
-    store_id = document["executed_under"]["store_id"]
+    execution = document.get("executed_under") if isinstance(document, dict) else None
+    store_id = execution.get("store_id") if isinstance(execution, dict) else None
+    if not isinstance(store_id, str) or not store_id.strip() or "\x00" in store_id:
+        raise common.ToolError(
+            f"baseline result {manifest_mod.repo_relative_posix(baseline_result)} "
+            "must name a file in executed_under.store_id"
+        )
     for candidate in (manifest_mod.repo_root() / store_id, out_dir / "_work" / Path(store_id).name):
         if candidate.is_file():
             return candidate.resolve()

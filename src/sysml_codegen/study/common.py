@@ -127,7 +127,7 @@ def read_json(path: Path | str, what: str) -> object:
         ) from exc
     try:
         return json.loads(raw)
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise ToolError(
             f"{what} at {manifest_mod.repo_relative_posix(path)} is not valid JSON: {exc}"
         ) from exc
