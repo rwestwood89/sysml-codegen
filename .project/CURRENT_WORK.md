@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Constraint evidence](research/20261231-calculation-coverage.md) is checked before sealing. A changed assertion, operand, coverage total or report headline now fails generation even when the written files match the template render.
+
 - [Study verification](../src/sysml_codegen/study/verify.py) checks the store's executable identity before sampling. With TEAx `4f020401` or newer it reads the study through `StudyReader` and checks evidence digests during the query. Earlier TEAx readers can detect absent or malformed evidence but can accept a changed, well-formed artifact.
 
 - [Study execution](../src/sysml_codegen/assets/skills/run-study/runbook.md) now records how to resume a stopped draft or make a successor after commit. For a prepared sweep, use `sysml-codegen study check-points --plan FILE --store FILE` to check every selected point against the closed TEAx store before sampling outputs.

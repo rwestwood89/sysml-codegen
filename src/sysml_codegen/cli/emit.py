@@ -103,7 +103,7 @@ def _write_package(prepared: Prepared, config: GenerationConfig) -> Refused | No
         # Seal over the final on-disk state, live and from-snapshot paths alike.
         logger.info("Sealing package...")
         try:
-            _seal_package(graph, config)
+            _seal_package(graph, config, prepared.constraint_plan)
         except (PackageSealError, OSError) as error:
             return _logged(
                 Refused(
@@ -517,6 +517,7 @@ def _generate_tests(
 def _seal_package(
     graph: ComputationGraph,
     config: GenerationConfig,
+    plan: ConstraintGenerationPlan | None = None,
 ) -> None:
     """Step 9: seal the generated package (D1).
 
@@ -524,6 +525,7 @@ def _seal_package(
     final on disk before ``seal_package`` runs, and ``package_contract.json`` is written
     last, never in its own coverage.
     """
+    from sysml_codegen.cli.constraint_values import check_constraint_values
     from sysml_codegen.cli.package_values import check_package_values
     from sysml_codegen.cli.registry_values import check_registry_values
     from sysml_codegen.cli.schema_values import check_schema_values
@@ -540,6 +542,7 @@ def _seal_package(
     check_package_values(graph, config)
     check_schema_values(graph, config.output_path)
     check_registry_values(graph, config)
+    check_constraint_values(graph, config, plan)
     contracts_dir = config.output_path / "contracts"
     contracts_dir.mkdir(parents=True, exist_ok=True)
 
