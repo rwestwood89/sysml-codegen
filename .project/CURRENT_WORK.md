@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Generated equations](research/20261231-calculation-coverage.md) are checked before sealing. This covers wrapper argument order, result unpacking, emitted assignments and returns. Preserved owner implementations remain outside the body check.
+
 - [Selected outputs](research/20261231-calculation-coverage.md) now keep a constraint report even when no assessment can run. Both full and selected projections check parameter values and wiring against the instance graph before generation.
 
 - [Constraint evidence](research/20261231-calculation-coverage.md) is checked before sealing. A changed assertion, operand, coverage total or report headline now fails generation even when the written files match the template render.

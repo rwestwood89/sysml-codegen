@@ -83,7 +83,7 @@ def _write_package(prepared: Prepared, config: GenerationConfig) -> Refused | No
         _generate_modules(graph, config, template_env, prepared.constraint_plan)
 
         logger.info("Generating implementation stencils...")
-        _generate_stencils(graph, config, template_env)
+        preserved = _generate_stencils(graph, config, template_env)
 
         logger.info("Generating pipeline configuration...")
         _generate_pipeline(graph, config, template_env)
@@ -103,7 +103,7 @@ def _write_package(prepared: Prepared, config: GenerationConfig) -> Refused | No
         # Seal over the final on-disk state, live and from-snapshot paths alike.
         logger.info("Sealing package...")
         try:
-            _seal_package(graph, config, prepared.constraint_plan)
+            _seal_package(graph, config, prepared.constraint_plan, preserved)
         except (PackageSealError, OSError) as error:
             return _logged(
                 Refused(
@@ -303,8 +303,8 @@ def _generate_stencils(
     graph: ComputationGraph,
     config: GenerationConfig,
     template_env: jinja2.Environment,
-) -> None:
-    """Generate implementation stencils for all module types (ADR-003 namespacing)."""
+) -> set[Path]:
+    """Return only paths left untouched by this run, including repeated uses of a class."""
     from sysml_codegen.generation import (
         backup_implementation,
         generate_implementation,
@@ -315,6 +315,8 @@ def _generate_stencils(
     handwritten_dir = config.output_path / "handwritten"
     backup_dir = handwritten_dir / "backup"
 
+    written: set[Path] = set()
+    preserved: set[Path] = set()
     stats = {"new": 0, "preserved": 0, "regenerated": 0}
 
     # One stencil per generated class, beside the class file it implements.
@@ -351,6 +353,7 @@ def _generate_stencils(
                 if code:
                     output_path.write_text(code)
                 stats["regenerated"] += 1
+                written.add(output_path)
                 logger.debug(f"Regenerated stencil ({reason}): {output_path.name}")
             else:
                 # Smart-regen: signature unchanged. Check if stub can be upgraded.
@@ -368,12 +371,15 @@ def _generate_stencils(
                     if code:
                         output_path.write_text(code)
                     stats["regenerated"] += 1
+                    written.add(output_path)
                     logger.debug(f"Upgraded stub to auto-impl: {output_path.name}")
                 else:
                     stats["preserved"] += 1
+                    preserved.add(output_path)
                     logger.debug(f"Preserved stencil ({reason}): {output_path.name}")
         elif config.preserve_handwritten and output_path.exists():
             stats["preserved"] += 1
+            preserved.add(output_path)
             logger.debug(f"Preserved existing stencil: {output_path.name}")
         else:
             code = generate_implementation(
@@ -384,6 +390,7 @@ def _generate_stencils(
             )
             if code:
                 output_path.write_text(code)
+            written.add(output_path)
             stats["new"] += 1
 
     if config.smart_regen:
@@ -394,6 +401,7 @@ def _generate_stencils(
         )
     else:
         logger.info(f"Generated {stats['new']} implementation stencils")
+    return preserved - written
 
 
 def _generate_pipeline(
@@ -518,6 +526,7 @@ def _seal_package(
     graph: ComputationGraph,
     config: GenerationConfig,
     plan: ConstraintGenerationPlan | None = None,
+    preserved: set[Path] | None = None,
 ) -> None:
     """Step 9: seal the generated package (D1).
 
@@ -526,6 +535,7 @@ def _seal_package(
     last, never in its own coverage.
     """
     from sysml_codegen.cli.constraint_values import check_constraint_values
+    from sysml_codegen.cli.equation_values import check_equation_values
     from sysml_codegen.cli.package_values import check_package_values
     from sysml_codegen.cli.registry_values import check_registry_values
     from sysml_codegen.cli.schema_values import check_schema_values
@@ -543,6 +553,7 @@ def _seal_package(
     check_schema_values(graph, config.output_path)
     check_registry_values(graph, config)
     check_constraint_values(graph, config, plan)
+    check_equation_values(graph, config, preserved or set())
     contracts_dir = config.output_path / "contracts"
     contracts_dir.mkdir(parents=True, exist_ok=True)
 

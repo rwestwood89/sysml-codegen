@@ -13,3 +13,23 @@ def scalar_call(qualified: list[str] | None, arity: int) -> str | None:
         if _SCALARS.get(qualified[1]) == arity:
             return qualified[1]
     return None
+
+
+# Shared by the automatic implementation writer and its on-disk syntax check.
+REAL_RUNTIME = '''def _sysml_real(name, *arguments):
+    """Standard scalar real functions on finite inputs."""
+    import math
+
+    if any(type(x) not in (int, float) or not math.isfinite(x) for x in arguments):
+        raise ValueError(f"RealFunctions::{name} requires finite real operands")
+    if name == "sqrt":
+        if arguments[0] < 0:
+            raise ValueError("RealFunctions::sqrt requires a nonnegative argument")
+        return math.sqrt(arguments[0])
+    if name == "floor":
+        return math.floor(arguments[0])
+    if name == "max":
+        return max(*arguments)
+    if name == "min":
+        return min(*arguments)
+    raise ValueError(f"unknown scalar function {name!r}")'''

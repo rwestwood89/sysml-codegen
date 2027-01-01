@@ -115,3 +115,13 @@ Compare the finished calculation, gate and report modules against the resolved i
 The [saved-model tests](../../tests/conformance/test_projected_values.py) include exchanging the feeds of adjacent cells. Both source names still exist in the package and every wire has a valid type. The wrong occurrence is what makes this an error.
 
 This check shares public naming conventions, including constraint identities and the mapping from a requested spelling to its owner. It cannot detect a shared defect there. It checks attached ports. It cannot account for an unused declaration that never reached a port, verify the arithmetic in an implementation or recover a missing report from an old package. Regenerate selected packages from the same snapshot to include the report.
+
+## Generated equations on 1 January 2027
+
+Changing the panel area implementation from multiplication to addition used to produce a sealed package. Exchanging the two fields of a returned tuple could also pass. The registry still imported the right class and all the upstream wires were intact.
+
+Read each generated wrapper from disk and compare its argument forwarding, validation, implementation import, call and returned fields against the projected module. A shared class can receive the same named arguments in different orders at different occurrences. Its own positional call must agree with its own signature. A tuple of results must arrive in schema order.
+
+Check each newly written implementation against the compiler's ordered steps, outputs and scalar helper. A newly written manual stub must still raise the missing implementation error. Preserving an existing implementation leaves the owner responsible for its body. If several occurrences share one file, a later decision to preserve a class already written in this run does not exempt it from checking.
+
+The [tests](../../tests/conformance/test_generated_equations.py) alter files after rendering and also change the writer's output directly. None of these checks executes generated code or proves the expression compiler, shared scalar helper or manually retained body correct. A directory re-seal cannot reconstruct the compiler inputs. Run fresh generation for these checks.
