@@ -98,3 +98,24 @@ def test_binding_valued_port_refused(tmp_path, binding):
     assert result.returncode != 0 and "SI_BINDING_CONNECTOR_UNSUPPORTED" in result.stdout, (
         result.stdout
     )
+
+
+@pytest.mark.parametrize(
+    "extra,item",
+    [
+        ("in watts : Real default 3.0;", "item def Power;"),
+        ("in watts : Real;", "item def Power;"),
+        ("", "item def Power { attribute watts : Real default 3.0; }"),
+    ],
+)
+def test_binding_carried_scalar_refused(tmp_path, extra, item):
+    src = (
+        PORT_SITE.replace("EXTRA", extra)
+        .replace("item def Power;", item)
+        .replace("BINDING", "bind supply = box.breaker.socket;")
+    )
+    (tmp_path / "plant.sysml").write_text(src)
+    result = cli("check", "--models", tmp_path)
+    assert result.returncode != 0 and "SI_BINDING_CONNECTOR_UNSUPPORTED" in result.stdout, (
+        result.stdout
+    )

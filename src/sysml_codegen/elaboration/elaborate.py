@@ -658,8 +658,7 @@ class _ExactElaborator:
                     reason=SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED,
                 )
 
-    @staticmethod
-    def _structural_port_binding(binding: Any) -> bool:
+    def _structural_port_binding(self, binding: Any) -> bool:
         """Recognize a whole port at each end, without any scalar feature to solve.
 
         A dotted endpoint is a synthetic Feature. Only its final segment
@@ -674,20 +673,25 @@ class _ExactElaborator:
             if any(not SysideAdapter.is_instance(f, "PartUsage") for f in chain[:-1]):
                 return False
             port = chain[-1] if chain else end
-            # PortUsage is absent from the adapter type registry. Admit only the
-            # exact SysIDE metatype, never a name or a dotted spelling in the model.
-            if type(port).__name__ != "PortUsage":
+            if not SysideAdapter.is_instance(port, "PortUsage"):
                 return False
-            if getattr(port, "feature_value_expression", None) is not None:
+            if port.feature_value_expression is not None:
                 return False
-            # Include inherited features of the port definition. Only topology
-            # can be omitted. A value inside a bound port could be constrained.
-            if any(
-                SysideAdapter.is_instance(feature, kind)
-                for feature in port.features
-                for kind in ("AttributeUsage", "CalculationUsage", "ConstraintUsage")
-            ):
-                return False
+            # SysIDE includes library features such as self on every port.
+            # Inspect all model features, including inherited and unnamed ones.
+            # Only empty items may travel over these structural connections.
+            for feature in port.features:
+                if SysideAdapter.element_id(feature) not in self._model_features:
+                    continue
+                if (
+                    not SysideAdapter.is_instance(feature, "ItemUsage")
+                    or feature.feature_value_expression is not None
+                    or any(
+                        SysideAdapter.element_id(nested) in self._model_features
+                        for nested in feature.features
+                    )
+                ):
+                    return False
         return True
 
     def _screen_connectors(self) -> None:
@@ -796,6 +800,7 @@ class _ExactElaborator:
                 for occurrence in self._occurrences.occurrences()
             }
         )
+        self._model_features: set[UUID] = set()
         self._elements = self._stable_elements()
         self._scope_display: dict[ScopeId, str] = {
             occurrence.occurrence_id: occurrence.display_path
@@ -988,6 +993,7 @@ class _ExactElaborator:
         for element in SysideAdapter.elements_of_type(
             self._model, "Feature", include_subtypes=True
         ):
+            self._model_features.add(SysideAdapter.element_id(element))
             if getattr(element, "qualified_name", None) is None:
                 continue
             result[declaration_id_for(element)] = element

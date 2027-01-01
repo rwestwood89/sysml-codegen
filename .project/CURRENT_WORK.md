@@ -4,11 +4,13 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Whole-port bindings](research/20261231-calculation-coverage.md) with only empty items now report omitted flow and allow generation. Scalar port contents still stop generation. Use the companion agentic-mbse adapter with PortUsage and ItemUsage.
+
 - [Constraint operand checks](research/20261231-calculation-coverage.md) compare admitted assertions to the resolved graph. A second binding of a constraint formal now identifies both conflicting names. Inline checks validate every referenced producer, including repeated references.
 
 - The [cardinality check](research/20261231-calculation-coverage.md) blocks non-singleton scalar fields before generation and snapshot capture. Literal singleton inputs still work and part expansion is unchanged. Use a manual time loop with a sealed data source for hourly studies until a series interface exists.
 
-- [Connector coverage](research/20261231-calculation-coverage.md) blocks an active explicit binding before generation or capture can silently keep a different default. Source checks report omitted actions, states and their nested calculations. The companion agentic-mbse adapter exposes the corresponding SysIDE element types.
+- [Connector coverage](research/20261231-calculation-coverage.md) blocks an active scalar or unresolved binding before generation or capture can silently keep a different default. Source checks report omitted actions, states and their nested calculations. The companion agentic-mbse adapter exposes the corresponding SysIDE element types.
 
 - Effective calculation inputs are reconciled with the completed graph, including renamed formals, typed literals, producer occurrence and unbound defaults. The source and package boundaries still share readers. See [coverage limits](research/20261231-calculation-coverage.md).
 
