@@ -545,3 +545,34 @@ def test_a_package_in_no_work_tree_fails_closed_naming_the_cause(observed_route,
     assert receipt['reads'] == [] and receipt['declarations'] == []
     assert not (observed_route.out / 'ran').exists()
     assert not coverage.valid_receipt(receipt, 'test-token', allow_route_error=True)
+
+
+@pytest.mark.parametrize("stale", ["route", "dependency"])
+@pytest.mark.parametrize("initial", [False, True])
+def test_recompile_records_both_inputs_without_replacing_the_cache(observed_route, stale, initial):
+    """Obsolete bytecode is observed. The first run already uses the new source."""
+    body = "assert 10 * 2 == 20"
+    if stale == "route":
+        source = observed_route.route / "probe_route.py"
+        observed_route.write("raise RuntimeError('obsolete')")
+    else:
+        source = observed_route.route / "stale.py"
+        source.write_text("VALUE = 0\n")
+        body = "import stale\nassert stale.VALUE == 1000"
+    cache = Path(py_compile.compile(str(source), doraise=True))
+    original = coverage.digest(cache)
+    # Different file lengths invalidate timestamp caches even within one second.
+    if stale == "dependency":
+        source.write_text("VALUE = 1000\n")
+    env = observed_route.env()
+    env.pop("PYTHONDONTWRITEBYTECODE", None)
+    if initial:
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+    driver = integrate.ROUTE_DRIVER_SOURCE + f"\nassert sys.dont_write_bytecode is {initial}\n"
+    done, receipt = observed_route.run(body, env=env, driver=driver)
+    assert done.returncode == 0, done.stderr
+    assert receipt["outcome"] == "pass"
+    seen = {r["path"]: r for r in receipt["reads"]}
+    assert seen[str(cache)]["category"] == "bytecode"
+    assert seen[str(cache)]["sha256"] == original == coverage.digest(cache)
+    assert seen[str(source)]["sha256"] == coverage.digest(source)
