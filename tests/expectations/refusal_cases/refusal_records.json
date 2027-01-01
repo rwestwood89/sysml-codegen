@@ -2828,6 +2828,31 @@
     }
    }
   ],
+  "case:integer-precision__inexact_default": [
+   {
+    "constraint_name_safety": null,
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Code generation failed: exact graph projection failed: SI_RENDERING_COLLISION: integer default 9007199254740993 on 'fx__plant__result__u' cannot be represented exactly as a float: reference='fx__plant__result' [root-0/model.sysml:3]",
+    "refusal": {
+     "items": [
+      {
+       "code": "GenerationCode.PROJECTION_FAILED",
+       "reason": null,
+       "source_file": null,
+       "source_line": null
+      },
+      {
+       "code": "ElaborationCode.SI_RENDERING_COLLISION",
+       "reason": "SiteReason.PROJECTION_INEXACT_INTEGER",
+       "source_file": "root-0/model.sysml",
+       "source_line": 3
+      }
+     ],
+     "kind": "RefusalKind.GENERATION"
+    }
+   }
+  ],
   "case:invocation-callable__unsupported_callable__attribute_value": [
    {
     "level": "ERROR",

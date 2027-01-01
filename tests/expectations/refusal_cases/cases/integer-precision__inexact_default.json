@@ -1,0 +1,24 @@
+{
+  "id": "integer-precision__inexact_default",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      3,
+      7
+    ],
+    "description": "The calculation takes its default integer. Converting it to a float would change the difference from one to zero."
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "PROJECTION_FAILED",
+      "SI_RENDERING_COLLISION"
+    ],
+    "reasons": [
+      "projection_inexact_integer"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/project.py::_exact_integer::coded::SI_RENDERING_COLLISION::1"
+    ]
+  }
+}

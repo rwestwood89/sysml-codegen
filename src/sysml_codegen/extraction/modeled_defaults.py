@@ -31,7 +31,7 @@ class ModeledDefault:
     was simply no default IR at all — an absence is not an unsupported node.
     """
 
-    value: float | None = None
+    value: float | int | None = None
     unit_text: str | None = None
     unresolved_node_kind: str | None = None
 
@@ -45,10 +45,16 @@ def _resolve_default_node(node: ExpressionIR) -> ModeledDefault:
     counts, the unit text is carried, and nothing is converted.
     """
     if isinstance(node, LiteralNode):
+        raw = node.literal.value
+        # Preserve the exact value up to projection. Otherwise the source audit
+        # and the entry point both compare the same rounded integer.
         try:
-            return ModeledDefault(value=float(node.literal.value))
-        except (TypeError, ValueError):
+            numeric = float(raw)
+        except (OverflowError, TypeError, ValueError):
+            if type(raw) is int:
+                return ModeledDefault(value=raw)
             return ModeledDefault(unresolved_node_kind=node.kind)
+        return ModeledDefault(value=raw if type(raw) is int and raw != numeric else numeric)
 
     if isinstance(node, UnitAnnotationNode):
         annotated, unit_text = annotated_ir_value(node)

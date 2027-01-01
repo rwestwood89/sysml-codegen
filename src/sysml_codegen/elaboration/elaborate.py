@@ -24,7 +24,7 @@ from agentic_mbse.sysml.executable_profile import (
     evaluate_identified_profile,
 )
 from agentic_mbse.sysml.expression import is_literal_node
-from agentic_mbse.sysml.expression_ir import serialize_expression
+from agentic_mbse.sysml.expression_ir import LiteralNode, serialize_expression
 from agentic_mbse.sysml.reference_use import (
     ExactReferenceUse,
     ExactSemanticPath,
@@ -39,6 +39,7 @@ from sysml_codegen.core.type_mapping import QUALIFIED_SYSML_TO_PYTHON
 from sysml_codegen.elaboration.attribute_writes import (
     AttributeWrite,
     CalculationInput,
+    DefinitionDefault,
     Membership,
     WriteSite,
 )
@@ -475,6 +476,7 @@ def _build_instance_graph(
     source_referents: Mapping[str, str] | None = None,
     writes: list[AttributeWrite] | None = None,
     calculation_inputs: list[CalculationInput] | None = None,
+    definition_defaults: dict[DeclarationId, DefinitionDefault] | None = None,
     memberships: list[Membership] | None = None,
 ) -> InstanceGraph:
     """Resolve a live model into one typed instance graph without public conversion.
@@ -497,6 +499,7 @@ def _build_instance_graph(
         source_referents=source_referents,
         writes=writes,
         calculation_inputs=calculation_inputs,
+        definition_defaults=definition_defaults,
         memberships=memberships,
     ).run()
 
@@ -775,10 +778,12 @@ class _ExactElaborator:
         source_referents: Mapping[str, str] | None = None,
         writes: list[AttributeWrite] | None = None,
         calculation_inputs: list[CalculationInput] | None = None,
+        definition_defaults: dict[DeclarationId, DefinitionDefault] | None = None,
         memberships: list[Membership] | None = None,
     ) -> None:
         self._writes = writes
         self._input_report = calculation_inputs
+        self._default_report = definition_defaults
         self._memberships = memberships
         self._model = model
         self._inventory = inventory
@@ -3798,8 +3803,26 @@ class _ExactElaborator:
                 continue
             pending.consumer.inputs[pending.port] = edge
 
+    def _collect_definition_defaults(self) -> None:
+        """Enumerate declarations before visiting usages, including types with no instances."""
+        if self._default_report is None:
+            return
+        for definition in SysideAdapter.elements_of_type(self._model, "CalculationDefinition"):
+            for member in self._own_inputs(definition):
+                raw = getattr(member, "feature_value_expression", None)
+                if raw is None:
+                    continue
+                ir = extract_expression_ir(raw)
+                literal = ir.literal.value if isinstance(ir, LiteralNode) else None
+                self._default_report[declaration_id_for(member)] = DefinitionDefault(
+                    self._write_site(member),
+                    ir.kind if ir is not None else "unavailable",
+                    literal if isinstance(literal, (float, int)) else None,
+                )
+
     def _audit_calculation_inputs(self) -> None:
         """Check the selected usage before trusting its otherwise valid input bindings."""
+        self._collect_definition_defaults()
         candidates: dict[tuple[ScopeId, FeatureSlotId], list[Any]] = defaultdict(list)
         for usage in SysideAdapter.elements_of_type(self._model, "CalculationUsage"):
             slot = self._slots.slot_of(declaration_id_for(usage))
@@ -3877,6 +3900,8 @@ class _ExactElaborator:
             if self._input_report is not None:
                 declared = self._feature(formal)
                 default = getattr(declared, "feature_value_expression", None) is not None
+                if self._default_report is not None and default != (formal in self._default_report):
+                    self._unaccounted_input(declared, scope, "inconsistent default declaration")
                 if member is not None:
                     status = "binding" if raw is not None else "blank"
                 else:
@@ -3890,6 +3915,7 @@ class _ExactElaborator:
                         name,
                         self._write_site(declared),
                         default,
+                        formal,
                     )
                 )
             if member is None or raw is None:

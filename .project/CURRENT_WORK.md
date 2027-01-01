@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Calculation defaults](research/20261231-calculation-coverage.md#defaults-on-calculation-definitions) now include unused definitions and per-occurrence overrides. Use `attribute-writes --models PATH --definition-defaults`. Integer input defaults that lose precision during conversion stop generation. Rebuild affected snapshots from source.
+
 - [Membership lists](research/20261231-calculation-coverage.md#membership-lists) now require one bare reference per member. A reference count alone let extra literals through. Use `membership-lists --models PATH` to see matched, inactive and superseded lists.
 
 - [Calculation inputs](research/20261231-calculation-coverage.md#calculation-input-sources) now identify the winning usage before checking each port. Use `attribute-writes --models PATH --calculation-inputs` to trace defaults, bindings and inputs on replaced or inactive usages.
