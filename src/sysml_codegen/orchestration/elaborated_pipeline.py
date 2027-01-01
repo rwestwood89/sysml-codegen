@@ -403,6 +403,13 @@ def _require_accounted(report: dict[str, Any]) -> None:
                 )
     for missing in results["missing"]:
         problems.append(("missing", "constraint", missing, None, None))
+    # Prefer the authored declaration when the same loss is visible from
+    # both sides. Inspection includes all errors from both comparisons.
+    if not problems:
+        problems.extend(
+            (issue["problem"], "effective writer", issue["name"], issue["file"], issue["line"])
+            for issue in report["targets"]["issues"]
+        )
     if problems:
         raise ElaborationDiagnosticError(
             tuple(

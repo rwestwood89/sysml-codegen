@@ -185,8 +185,12 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
     print(document)
     if args.command == "source-values":
         results = result["results"]
-        if results["missing"] or any(
-            section["unaccounted"] or section["inconsistent"] for section in (result, results)
+        if (
+            result["targets"]["issues"]
+            or results["missing"]
+            or any(
+                section["unaccounted"] or section["inconsistent"] for section in (result, results)
+            )
         ):
             return 1
     return 0

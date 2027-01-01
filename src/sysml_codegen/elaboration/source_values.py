@@ -17,8 +17,8 @@ from sysml_codegen.elaboration.attribute_writes import (
     dotted_name,
 )
 from sysml_codegen.elaboration.calculation_members import Body
-from sysml_codegen.elaboration.graph import InstanceGraph
-from sysml_codegen.elaboration.identity import DeclarationId
+from sysml_codegen.elaboration.graph import InstanceGraph, ValueSite
+from sysml_codegen.elaboration.identity import DeclarationId, NodeId
 from sysml_codegen.elaboration.occurrence import authored_site, semantic_owner
 from sysml_codegen.elaboration.source_results import explain_results
 
@@ -91,6 +91,55 @@ def _excluded_member(feature: Any, bodies: Mapping[DeclarationId, Body]) -> dict
                 output=feature.declared_name,
             )
     return None
+
+
+def _targets(
+    graph: InstanceGraph, writes: Sequence[AttributeWrite], features: Mapping[UUID, Any]
+) -> dict[str, Any]:
+    """Join from graph to active writers. Repeated declarations have distinct targets."""
+    expected = {
+        k
+        for k, attr in graph.attrs.items()
+        if attr.value_site != ValueSite.NONE or attr.value is not None or attr.is_alias
+    }
+    expected.update(k for k, calc in graph.calcs.items() if calc.is_computed)
+    active: dict[NodeId | None, list[AttributeWrite]] = defaultdict(list)
+    for write in writes:
+        if write.status == "effective":
+            active[write.target].append(write)
+    issues = []
+    for key in expected | active.keys():
+        candidates = active.get(key, [])
+        if key not in expected:
+            problem = "unexpected"
+        elif not candidates:
+            problem = "missing"
+        elif len(candidates) != 1:
+            problem = "duplicate"
+        else:
+            item = candidates[0]
+            if item.source.live_id not in features:
+                problem = "unknown source"
+            elif item.effective is None or item.effective.live_id != item.source.live_id:
+                problem = "different winner"
+            else:
+                continue
+        node = (graph.attrs.get(key) or graph.calcs.get(key)) if key is not None else None
+        issues.append(
+            dict(
+                problem=problem,
+                node=key.to_wire() if key is not None else None,
+                name=node.display_path if node is not None else candidates[0].source.name,
+                file=node.source_file if node is not None else None,
+                line=node.source_line if node is not None else None,
+                writers=len(candidates),
+            )
+        )
+    return dict(
+        expected=len(expected),
+        effective=sum(map(len, active.values())),
+        issues=sorted(issues, key=lambda item: (item["name"], item["node"] or "")),
+    )
 
 
 def explain_values(
@@ -226,6 +275,7 @@ def explain_values(
     return dict(
         format="source-values/1",
         results=explain_results(model, graph, portable),
+        targets=_targets(graph, writes, features),
         relationships=sum(map(len, relationships.values())),
         operands=operands,
         recorded=counts["recorded"],

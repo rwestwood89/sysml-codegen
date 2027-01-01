@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Attribute occurrences](research/20261231-calculation-coverage.md#check-each-effective-attribute-occurrence) now have a reverse check from each valued target to its effective writer. A single missing cell capacity record fails the comparison even if other cells keep the shared declaration visible.
+
 - [Live source checks](research/20261231-calculation-coverage.md#apply-the-comparison-before-accepting-a-graph) now stop generation and new snapshots when an assignment or predicate has no explanation. One formerly accepted fixture silently lost an unnamed attribute. It now reports line 5. Existing snapshots need a fresh capture to get this check.
 
 - [Result expressions](research/20261231-calculation-coverage.md#reconcile-result-expressions) now have their own section in `source-values`. It joins authored predicates to live constraint occurrences. In dc3, 14 definitions supply 216 checks. A trailing calculation result with no extracted output now gets a specific repair instruction.
