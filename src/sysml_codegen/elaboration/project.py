@@ -58,6 +58,7 @@ from sysml_codegen.elaboration.identity import (
     OutputPortId,
     PackageScopeId,
 )
+from sysml_codegen.elaboration.projected_values import projection_mismatch
 from sysml_codegen.extraction.expression_compiler import Compilability
 from sysml_codegen.resolution.models import (
     ComputationGraph,
@@ -309,7 +310,7 @@ class _Projection:
         semantics: set[NodeId | str] = {
             node_id for node_id in selected if node_id in self.modules_by_semantic
         }
-        if any(node_id in self.graph.constraints for node_id in semantics):
+        if self.graph.constraint_usages:
             semantics.add("constraint-report-aggregator")
 
         modules = [
@@ -1510,6 +1511,16 @@ def project(graph: InstanceGraph, targets: Sequence[str] | None = None) -> Compu
     """
     projection = _Projection(graph)
     complete = projection.run()
-    if targets is None:
-        return complete
-    return projection.select(_requested_targets(targets))
+    issue = projection_mismatch(graph, complete, projection._constraint_identity)
+    result = complete
+    if not issue and targets is not None:
+        requested = _requested_targets(targets)
+        result = projection.select(requested)
+        index = _output_index(projection)
+        roots = {graph.calcs[index[target]].display_path.lower() for target in requested}
+        issue = projection_mismatch(
+            graph, result, projection._constraint_identity, selection=(complete, roots)
+        )
+    if issue:
+        _fail(ElaborationCode.SI_INTERNAL_DEFECT, f"projection disagrees with model: {issue}")
+    return result

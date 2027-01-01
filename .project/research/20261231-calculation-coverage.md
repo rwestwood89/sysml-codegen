@@ -105,3 +105,13 @@ Before writing the manifest, compile the generated evidence files without import
 The report takes its input names from the pipeline, its fingerprint from the catalog and its counts from the prepared coverage account. This keeps occurrence names distinct from usage counts. Compare the headline precedence and the output fields too. A model with authored constraints and no assessments still gets a report. The evidence schemas are checked for bases, fields, types, defaults and the coverage validator registration.
 
 The check recognizes the current generated syntax. A change to the wrapper or report template may need a corresponding review here. This verifies assembly of the compiled functions. A defect in the predicate compiler, the coverage calculation or the body of the schema validator still needs its own behavioral tests. This does not revalidate directories sealed by earlier releases. See [mutation tests](../../tests/conformance/test_constraint_values.py).
+
+## Selected outputs on 1 January 2027
+
+The saved MassBudget model sizes a rig and has no executable assessment. On 15e54f19 a complete projection included a zero-input constraint report. Asking for the sizer output dropped the report while retaining the same catalog. Selection had required at least one executable constraint to keep the report. The model already has an independent record of every authored usage. Use that same record for both routes.
+
+Compare the finished calculation, gate and report modules against the resolved instance graph. Follow each typed port to its producer channel or to the parameter with the modeled name, classification, value, type and units. Check repeated references against one public input and distinguish positions of plural operands. Verify the output fields, aliases and execution order. Check the whole graph first. For a selected output, also follow the public wires backwards from the requested modules and every assessment. This checks the typed selection against the actual dependencies and retains the report even when there are no assessments.
+
+The [saved-model tests](../../tests/conformance/test_projected_values.py) include exchanging the feeds of adjacent cells. Both source names still exist in the package and every wire has a valid type. The wrong occurrence is what makes this an error.
+
+This check shares public naming conventions, including constraint identities and the mapping from a requested spelling to its owner. It cannot detect a shared defect there. It checks attached ports. It cannot account for an unused declaration that never reached a port, verify the arithmetic in an implementation or recover a missing report from an old package. Regenerate selected packages from the same snapshot to include the report.
