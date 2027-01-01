@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Live source checks](research/20261231-calculation-coverage.md#apply-the-comparison-before-accepting-a-graph) now stop generation and new snapshots when an assignment or predicate has no explanation. One formerly accepted fixture silently lost an unnamed attribute. It now reports line 5. Existing snapshots need a fresh capture to get this check.
+
 - [Result expressions](research/20261231-calculation-coverage.md#reconcile-result-expressions) now have their own section in `source-values`. It joins authored predicates to live constraint occurrences. In dc3, 14 definitions supply 216 checks. A trailing calculation result with no extracted output now gets a specific repair instruction.
 
 - [Numeric constraint inputs](../tests/execution/test_constraint_verdicts_exact_route.py) now preserve the declared integer or real type in both the input class and the wrapper signature. TEAx previously refused a year compared with an integer term before evaluating the constraint. [Entry schemas](../tests/conformance/test_entry_point_generation.py) validate integer and Boolean defaults at construction, including indexed aliases. The public numeric JSON representation and exactness guard are unchanged. Rebuild affected packages from source.
