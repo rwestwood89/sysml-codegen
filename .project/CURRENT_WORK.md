@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Package value checks](research/20261231-calculation-coverage.md) compare JSON defaults and pipeline wiring against the prepared graph before sealing. Regenerate packages with Boolean-like port names such as on and yes because their unquoted YAML keys could collapse to a single input.
+
 - [Whole-port bindings](research/20261231-calculation-coverage.md) with only empty items now report omitted flow and allow generation. Scalar port contents still stop generation. Use the companion agentic-mbse adapter with PortUsage and ItemUsage.
 
 - [Constraint operand checks](research/20261231-calculation-coverage.md) compare admitted assertions to the resolved graph. A second binding of a constraint formal now identifies both conflicting names. Inline checks validate every referenced producer, including repeated references.

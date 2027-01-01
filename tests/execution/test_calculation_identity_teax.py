@@ -57,3 +57,26 @@ def test_keyword_member_calculates(tmp_path):
         / "fixtures/refusal_cases/calc-def-output-stub__python_keyword_member"
     )
     assert evaluate(src, tmp_path, "keyword_calc") == {"fx__gen__t__r": 5.0}
+
+
+def test_boolean_like_names_keep_both_inputs(tmp_path):
+    """The runtime used to load one Boolean key instead of the two named ports."""
+    models = tmp_path / "models"
+    models.mkdir()
+    (models / "choice.sysml").write_text("""
+        package Example {
+            private import ScalarValues::*;
+            calc def Difference {
+                in 'yes' : Real;
+                in 'on' : Real;
+                return result : Real = yes - on;
+            }
+            part plant {
+                calc useBoth : Difference {
+                    in 'yes' = 3.0;
+                    in 'on' = 7.0;
+                }
+            }
+        }
+        """)
+    assert evaluate(models, tmp_path, "boolean_names") == {"Example__plant__useBoth__result": -4.0}

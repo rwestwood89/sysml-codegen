@@ -9,6 +9,9 @@ Key Design:
 - Handles entry points (JSON loading), modules, and exit points
 """
 
+import json
+import re
+
 from jinja2 import Environment
 
 # UPDATED: Import from sysml_codegen package
@@ -22,6 +25,26 @@ from sysml_codegen.resolution.models import (
     ParameterGroup,
     PipelineModule,
 )
+
+
+def _yaml_key(name: str) -> str:
+    """Preserve identifiers that a YAML 1.1 reader would resolve as non-strings."""
+    if (
+        re.sub(r"\[[0-9]+\]", "", name).isidentifier()
+        and not name.startswith("[")
+        and name.lower()
+        not in {
+            "on",
+            "off",
+            "yes",
+            "no",
+            "null",
+            "true",
+            "false",
+        }
+    ):
+        return name
+    return json.dumps(name, ensure_ascii=False)
 
 
 def generate_pipeline_yaml(
@@ -77,7 +100,7 @@ def generate_pipeline_yaml(
 
     # Render template
     template = template_env.get_template("pipeline_yaml.jinja2")
-    return template.render(**context)
+    return template.render(yaml_key=_yaml_key, **context)
 
 
 def _build_entry_points(groups: list[ParameterGroup]) -> list[dict]:

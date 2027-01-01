@@ -14,7 +14,7 @@ modules:
     module_type: EntryPoint
     inputs:
 {% for entry in entry_points %}
-      {{ entry.name }}: {{ entry.type }} {{ entry.source }}
+      {{ yaml_key(entry.name) }}: {{ entry.type }} {{ entry.source }}
 {% endfor %}
 
 {% else %}
@@ -26,18 +26,18 @@ modules:
 
 {% for module in modules %}
   # {{ module.name }}
-  {{ module.instance_name }}:
+  {{ yaml_key(module.instance_name) }}:
     module_type: {{ module.type }}
 {% if module.inputs %}
     inputs:
 {% for input in module.inputs %}
-      {{ input.name }}: {{ input.type }} {{ input.source }}
+      {{ yaml_key(input.name) }}: {{ input.type }} {{ input.source }}
 {% endfor %}
 {% endif %}
 {% if module.outputs %}
     outputs:
 {% for output in module.outputs %}
-      {{ output.name }}: {{ output.type }} {{ output.channel }}
+      {{ yaml_key(output.name) }}: {{ output.type }} {{ output.channel }}
 {% endfor %}
 {% endif %}
 
@@ -49,6 +49,6 @@ modules:
     module_type: ExitPoint
     outputs:
 {% for exit in exit_points %}
-      {{ exit.name }}: {{ exit.type }} {{ exit.filename }}
+      {{ yaml_key(exit.name) }}: {{ exit.type }} {{ exit.filename }}
 {% endfor %}
 {% endif %}
