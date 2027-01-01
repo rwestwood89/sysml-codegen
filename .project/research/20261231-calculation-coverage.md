@@ -245,3 +245,21 @@ On 1 January the parent calculation in the [regression test](../../tests/conform
 Reject an explicit specialization on a calculation definition during the live inventory check. Report the child location and the parent. Generating only owned ports loses obligations. Appending the parent's ports would duplicate the ones redefined by position. To support this shape we need effective parameter identity, replacement of inherited defaults and local references in the child's context. The automatic library base remains supported. A part that inherits a calculation usage remains subject to the existing occurrence rules.
 
 Rebuild old snapshots from source. The member check cannot recover an inheritance edge omitted from serialized evidence.
+
+## Reconcile feature values
+
+On 1 January 2027 the first comparison of the parser's feature values with generator records found 56 unexplained assignments under one unused part definition in the fusion-tea library. Each of 14 structured economic parameters carries a value, two bounds and a sensitivity. Each loaded design carried these declarations even without building the part. An unused part gives them no target.
+
+The [small active example](../../tests/fixtures/refusal_cases/attribute-member__nested-value/model.sysml) exposed a separate problem. A part gives the nested member a value of 7. The generator could finish without preserving that value. Referring to that member from another expression already stopped elaboration. A standalone assignment needs the same protection. Refuse a value inside a structured attribute on an active part or package. Follow a local redefinition back to the attribute using the feature slot, since SysIDE represents the local declaration as a reference usage. Keep the nested write on an uninstantiated part as inactive. Supporting it would require a slot and a writer decision for each nested member.
+
+Use `source-values --models PATH` for the [independent comparison](../../src/sysml_codegen/elaboration/source_values.py). It reads the FeatureValue relationships and the value expressions visible on Features in one live model. The join uses parser identity within that load. Dotted features do not require stable UUIDs across runs. The report publishes the path and source location, with the target occurrence where available.
+
+* A feature must have one value relationship and the visible expression must agree with it. Otherwise its status is `inconsistent`.
+* Anonymous argument features of invocations count as operands. A named value, a usage or an anonymous dotted override stays in the comparison.
+* An assignment can have several records. One default can supply one part and be superseded in another. The declaration alone counts even with no instances. Calculation outputs and intermediate assignments carry the compilation status. For dependencies from the outputs, use the calculation member report.
+* An action or state the live generator warned about can account for an omitted value. The omission is explicit. Effective descriptive strings carry a metadata flag using the same alias walk as the build. No string contents are included.
+* An assignment with no explanation is `unaccounted`. Any such value or parser disagreement makes this command exit 1 after writing its report. A rejected model supplies no report.
+
+The dc3 comparison found 3,101 relationships. Of these, 1,863 represent invocation operands. The other 1,238 assignments comprise 420 attribute writes, 380 calculation bindings, 344 constraint bindings and 94 calculation outputs. The eleven fusion-tea designs were checked with the library and their required design imports. Each included the 56 inactive writes above.
+
+Scope remains live feature values. A recorded value can be unused, overridden, metadata or part of a manual calculation. A result expression without a FeatureValue has no row here. This check cannot prove that the parser captured all source text, or that a handwritten solver uses every input. The general check is still open. Rebuild existing snapshots from source to apply the new nested assignment refusal.

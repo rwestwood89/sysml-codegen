@@ -43,6 +43,7 @@ from sysml_codegen.elaboration.attribute_writes import (
     FormalInput,
     Membership,
     WriteSite,
+    dotted_name,
 )
 from sysml_codegen.elaboration.calculation_members import Body, Member
 from sysml_codegen.elaboration.diagnostics import (
@@ -86,6 +87,7 @@ from sysml_codegen.elaboration.identity import (
     DeclarationId,
     ExpressionPortId,
     FeatureSlotId,
+    IdentityBoundaryError,
     NodeId,
     NodeKind,
     OccurrenceId,
@@ -716,6 +718,54 @@ class _ExactElaborator:
                     return False
         return True
 
+    def _screen_attribute_members(self) -> None:
+        """Values inside a structured attribute have no separate scalar slot."""
+        for link in SysideAdapter.elements_of_type(
+            self._model, "FeatureValue", include_subtypes=True
+        ):
+            feature = link.feature_with_value
+            parent = semantic_owner(feature)
+            if parent is None or not self._attribute_container(parent):
+                continue
+            while parent is not None and self._attribute_container(parent):
+                parent = semantic_owner(parent)
+            scopes, reason = self._attachment(parent)
+            if reason == "owner_has_no_occurrences":
+                if self._writes is not None:
+                    self._writes.append(AttributeWrite(self._write_site(feature), "inactive"))
+            elif scopes:
+                reference, location = authored_site(feature)
+                self._diagnose(
+                    ElaborationCode.SI_ATTRIBUTE_MEMBER_UNSUPPORTED,
+                    None,
+                    reference or "<attribute member>",
+                    None,
+                    "A scalar attribute cannot preserve a value on a nested member. "
+                    "Move the member to a separate attribute on the owning part.",
+                    reference=reference,
+                    location=location,
+                    reason=SiteReason.ATTRIBUTE_MEMBER_UNSUPPORTED,
+                )
+
+    def _attribute_container(self, parent: Any) -> bool:
+        if SysideAdapter.is_instance(parent, "AttributeUsage"):
+            return True
+        # A locally redefined attribute can be a ReferenceUsage. Resolve the
+        # same exact family as the scalar writer check, never just its name.
+        if not SysideAdapter.is_instance(parent, "ReferenceUsage"):
+            return False
+        try:
+            slot = self._slots.slot_of(declaration_id_for(parent))
+        except IdentityBoundaryError as exc:
+            if exc.reason == SiteReason.IDENTITY_QUALIFIED_NAME_MISSING:
+                # An anonymous wrapper cannot occupy a projected feature slot.
+                return False
+            raise
+        except KeyError:
+            return False
+        base = self._elements.get(slot.root_declaration)
+        return base is not None and SysideAdapter.is_instance(base, "AttributeUsage")
+
     def _screen_connectors(self) -> None:
         """An explicit equality does not select a source or authorize a default."""
         # In SysIDE 0.8.4 a SysML binding usage is invisible in a KerML
@@ -1047,6 +1097,7 @@ class _ExactElaborator:
         self._finish_readiness()
         if not self._graph.diagnostics:
             self._screen_value_cardinality()
+            self._screen_attribute_members()
         self._graph.validate()
         if self._strict and self._graph.diagnostics:
             raise GraphValidationError(list(self._graph.diagnostics))
@@ -1767,15 +1818,13 @@ class _ExactElaborator:
         name = getattr(feature, "qualified_name", None)
         dotted = name is None
         if dotted:
-            paths = []
-            for relationship in feature.owned_redefinitions:
-                endpoint = getattr(relationship, "redefined_feature", None)
-                if endpoint is not None and relationship_has_path(endpoint):
-                    path = exact_path_from_relationship(endpoint)
-                    paths.append(".".join([path.root.element_name, *path.resolved_member_names]))
-            name = ", ".join(sorted(paths))
+            name = dotted_name(feature)
         return WriteSite(
-            *self._source_location(feature), str(owner.qualified_name), str(name), dotted
+            *self._source_location(feature),
+            str(owner.qualified_name),
+            str(name),
+            dotted,
+            SysideAdapter.element_id(feature),
         )
 
     def _audit_dotted_targets(self, dotted: dict[NodeId, list[_DottedWriter]]) -> None:

@@ -4,6 +4,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
+from uuid import UUID
 
 from sysml_codegen.core.qualified_names import sanitize_name
 from sysml_codegen.elaboration.graph import (
@@ -16,6 +17,21 @@ from sysml_codegen.elaboration.graph import (
 )
 from sysml_codegen.elaboration.identity import DeclarationId, NodeId
 from sysml_codegen.elaboration.project import project_with_origins
+from sysml_codegen.extraction.binding_source import (
+    exact_path_from_relationship,
+    relationship_has_path,
+)
+
+
+def dotted_name(feature: Any) -> str:
+    """Recover a dotted spelling even when no effective writer reached the graph."""
+    paths = []
+    for relationship in getattr(feature, "owned_redefinitions", ()) or ():
+        endpoint = getattr(relationship, "redefined_feature", None)
+        if endpoint is not None and relationship_has_path(endpoint):
+            path = exact_path_from_relationship(endpoint)
+            paths.append(".".join([path.root.element_name, *path.resolved_member_names]))
+    return ", ".join(sorted(paths))
 
 
 @dataclass(frozen=True)
@@ -25,6 +41,8 @@ class WriteSite:
     owner: str
     name: str
     dotted: bool
+    # Exact identity for joins in this live load. Never serialize an anonymous UUID.
+    live_id: UUID = field(compare=False, repr=False)
 
 
 @dataclass(frozen=True)

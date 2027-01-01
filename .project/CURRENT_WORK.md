@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Feature value comparison](research/20261231-calculation-coverage.md#reconcile-feature-values) joins live feature assignments to elaboration records, including overridden and inactive values. Run `source-values --models PATH`. Live generation now rejects active assignments inside structured attributes.
+
 - [Calculation inheritance](research/20261231-calculation-coverage.md#explicit-calculation-specialization) now stops live generation for explicit calculation specialization. The previous projection lost inherited outputs. Part inheritance remains supported.
 
 - [Authored calculation bodies](research/20261231-calculation-coverage.md#check-the-authored-calculation-before-compilation) are checked against the loaded feature index. Named reference locals enter the member report. A two-way port or second assignment on a valued result now stops live generation with a source location.

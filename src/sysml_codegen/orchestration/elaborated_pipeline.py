@@ -65,6 +65,7 @@ from sysml_codegen.elaboration.graph import (
     InstanceGraph,
 )
 from sysml_codegen.elaboration.identity import DeclarationId
+from sysml_codegen.elaboration.source_values import explain_values
 from sysml_codegen.extraction.errors import ExactTypeError
 from sysml_codegen.extraction.extractor import SysMLDataExtractor
 from sysml_codegen.extraction.source_manifest import SourceAdmission, syside_source_path
@@ -78,6 +79,7 @@ __all__ = [
     "LiveLoad",
     "LoadFailureKind",
     "attribute_writes",
+    "source_values",
     "constraint_inputs",
     "membership_lists",
     "build_elaborated_pipeline",
@@ -362,6 +364,39 @@ def constraint_inputs(
     )
     return explain_constraints(
         graph, report, lambda raw: _lookup_referent(raw, loaded.source_referents), targets
+    )
+
+
+def source_values(loaded: LiveLoad) -> dict[str, Any]:
+    """Reconcile source value sites in one strict live elaboration."""
+    writes: list[AttributeWrite] = []
+    inputs: list[FormalInput] = []
+    defaults: dict[DeclarationId, DefinitionDefault] = {}
+    bodies: dict[DeclarationId, Body] = {}
+    constraints = ConstraintInputs()
+    memberships: list[Membership] = []
+    graph = elaborate_loaded_extractor(
+        loaded.extractor,
+        model_paths=loaded.model_paths,
+        source_referents=loaded.source_referents,
+        strict=True,
+        writes=writes,
+        calculation_inputs=inputs,
+        definition_defaults=defaults,
+        calculation_members=bodies,
+        constraint_inputs=constraints,
+        memberships=memberships,
+    )
+    return explain_values(
+        loaded.extractor.model,
+        graph,
+        lambda raw: _lookup_referent(raw, loaded.source_referents),
+        writes,
+        inputs,
+        defaults,
+        bodies,
+        constraints,
+        memberships,
     )
 
 

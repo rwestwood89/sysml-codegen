@@ -1048,6 +1048,15 @@ class InstanceGraph:
             records.append(current)
         return tuple(reversed(records))
 
+    def has_string_value(self, node: AttrNode) -> bool:
+        """Recognize descriptive strings through the same aliases as generation."""
+        source = node
+        seen = set()
+        while isinstance(source.alias_target, NodeRef) and source.node_id not in seen:
+            seen.add(source.node_id)
+            source = self.attrs[source.alias_target.target]
+        return isinstance(source.value, str)
+
     def attr_by_display_path(self, path: str) -> AttrNode:
         return self._unique_display(self.attrs, path)
 
