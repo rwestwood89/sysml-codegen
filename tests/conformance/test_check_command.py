@@ -150,11 +150,11 @@ def test_a_refused_model_with_a_symlinked_destination_logs_only_the_model(
 def test_generate_prints_its_answer_before_writing(monkeypatch, tmp_path, caplog):
     """D16: the generator's answer, then the writing."""
     caplog.set_level(logging.INFO, logger="sysml_codegen")
-    output = tmp_path / "pkg"
+    output = tmp_path / "sealed-results"
     assert _main(monkeypatch, "generate", "--models", _models(BUILDS_CASE), "-o", output) == 0
     infos = _messages(caplog, logging.INFO)
     builds = next(i for i, m in enumerate(infos) if m.startswith("Generator: builds ("))
-    sealed = [i for i, m in enumerate(infos) if "seal" in m.lower()]
+    sealed = [i for i, m in enumerate(infos) if m == "Sealing package..."]
     assert sealed and all(builds < i for i in sealed), infos
 
 

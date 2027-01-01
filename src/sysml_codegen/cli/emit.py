@@ -525,6 +525,7 @@ def _seal_package(
     last, never in its own coverage.
     """
     from sysml_codegen.cli.package_values import check_package_values
+    from sysml_codegen.cli.registry_values import check_registry_values
     from sysml_codegen.cli.schema_values import check_schema_values
     from sysml_codegen.contracts import (
         DEFAULT_COVERAGE_POLICY,
@@ -538,6 +539,7 @@ def _seal_package(
     ensure_package_tree_is_link_free(config.output_path)
     check_package_values(graph, config)
     check_schema_values(graph, config.output_path)
+    check_registry_values(graph, config)
     contracts_dir = config.output_path / "contracts"
     contracts_dir.mkdir(parents=True, exist_ok=True)
 
