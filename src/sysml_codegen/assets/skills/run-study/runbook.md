@@ -147,36 +147,31 @@ Every number in the report traces to a committed artifact. A number that cannot 
 
 Collect every finding the study produced — the model-development findings from step 4, and whatever the run and the reviews turned up — into the record's findings register, each with an id, a kind, a disposition, and a home. `Home` is never blank; `unrouted` is a stated state. Then append one log row per finding, joined to the record by the same `<study-id>#<n>` id. The executor is the sole writer of first-sighting rows. A goal round may later append a joined disposition row under the same `<study-id>#<n>` id; it never edits a first-sighting row and never mints a new id (the installed goal runbook, § The discovery log; in a project without the goal layer, the same rule binds whoever dispositions a finding). This happens before the record is committed, so § 15 is filled when step 15 freezes it.
 
-**Calls:** none
+**Calls:** `sysml-codegen study check-record --findings-only`
 **Deposits:** record.md § 15 Findings + `<studies-dir>/DISCOVERY_LOG.md`
 **Fails closed when:** a § 15 finding has no row, or a row names an id that is not in § 15
 **Annex:** none
-**Check:** from the record directory, run the command below and record it, with what it printed, in record.md § 14. It prints `[]` when every § 15 id has a discovery-log row and every log row for this study names a § 15 id.
+**Check:** run this from the directory named for the study. Record the command and its JSON counts in § 14. It compares the IDs in column one of the record tables and column three of the parent discovery log. Later log entries for an existing ID are allowed. This check works before snapshot creation.
 
 ```bash
-python3 -c "import sys; sid = sys.argv[1] + '#'; bar = chr(124); ids = lambda path, col: {c for line in open(path) if line.startswith(bar) for c in [line.split(bar)[col].strip().strip(chr(96))] if c.startswith(sid)}; print(sorted(ids('record.md', 1) ^ ids('../DISCOVERY_LOG.md', 3)))" <study-id>
+sysml-codegen study check-record --findings-only
 ```
 
 ### 15. Resolve the snapshot and commit the record
 
 Every snapshot value is resolved at this moment and copied in. Nothing in the record cites a live file for content: deleting or editing the manifest, the route, or the package must not change what the committed record says. State the cross-fingerprint correlation or its nil, and state what the record does not contain — gaps in the record itself, plainly, rather than left to inference. Then commit. From here the evidence is immutable: corrections are addenda, and `snapshot.json`, `indicators.json`, and `results/` are never edited.
 
-**Calls:** none
+**Calls:** `sysml-codegen study check-record`
 **Deposits:** `snapshot.json` + record.md § 12 Cross-fingerprint correlation + § 16 Snapshot + § 17 What this record does not contain
-**Fails closed when:** an unreplaced `<...>` placeholder remains in `record.md` (the § 15 findings register from step 14 included); a name under `manifest.content_used.fingerprint_names` has no key under `fingerprints`; an `arms[].store_id` does not resolve into `stores[]`; a result artifact has no digest
+**Fails closed when:** the finding IDs differ, an opening angle bracket remains in the record, a named fingerprint is absent, a store reference is ambiguous or unresolved, or an artifact has no valid SHA-256.
 **Annex:** none
-**Check:** from the record directory, run each command below and record it, with what it printed, in record.md § 14. The commands avoid a literal `<` so that recording them leaves the first check true.
+**Check:** from the record directory, run the command below and record the command and counts in § 14. Repeat it after adding the counts. Fix each reported problem before freezing. The command reads the record, snapshot and parent discovery log without opening a store or executing a package.
 
 ```bash
-# 0: no unreplaced placeholder (chr(60) is the opening angle bracket)
-python3 -c "print(open('record.md').read().count(chr(60)))"
-# []: every fingerprint name has a key under fingerprints
-python3 -c "import json; s = json.load(open('snapshot.json')); print(sorted(set(s['manifest']['content_used']['fingerprint_names']) - set(s['fingerprints'])))"
-# []: every arm's store id resolves into stores[]
-python3 -c "import json; s = json.load(open('snapshot.json')); print(sorted({a['store_id'] for a in s['arms']} - {t['store_id'] for t in s['stores']}))"
-# []: every result artifact has a digest
-python3 -c "import json; s = json.load(open('snapshot.json')); print([f['path'] for a in s['arms'] for f in a['artifacts'] if not f.get('sha256')])"
+sysml-codegen study check-record
 ```
+
+Use `--check-files` while the listed files are present to verify the actual bytes as well. Shared files are counted once. For archived results, restore the files at their record-relative paths in a separate working copy before checking bytes. Missing files fail this mode. The default check validates references and digest declarations only. Neither mode proves the study's physical assumptions or numerical conclusions.
 
 ---
 
@@ -221,7 +216,7 @@ One file per package, in its studies directory: `<studies-dir>/DISCOVERY_LOG.md`
 
 ## The tools
 
-The study tools ship with sysml-codegen. Run each as `sysml-codegen study <tool>`; `python -m sysml_codegen.study.<tool>` is the same command.
+The study tools ship with sysml-codegen. Run each as `sysml-codegen study <tool>`; `python -m sysml_codegen.study.<tool>` is the same command. For `check-record` use the module name `check_record`.
 
 | Used at | Command |
 |---|---|
@@ -230,6 +225,7 @@ The study tools ship with sysml-codegen. Run each as `sysml-codegen study <tool>
 | step 6 | `sysml-codegen study preflight gates --package DIR --manifest FILE --groups FILE --identity FILE --baseline-result FILE [--out FILE]` |
 | any time | `sysml-codegen study preflight clean --package DIR [--out FILE]` |
 | step 10 | `sysml-codegen study verify --package DIR --manifest FILE --identity FILE --store FILE... [--sample-size N] [--seed HEX] [--out FILE]` |
+| steps 14 and 15 | `sysml-codegen study check-record [DIRECTORY] [--findings-only or --check-files]` |
 | before a study cites a package | `sysml-codegen study integrate`, documented in `integration-guide.md` beside this file |
 
 Each tool either writes its one document and exits 0, or exits non-zero and writes nothing. `integrate` is the exception: once it starts, it writes a return on every exit. `--group` narrows an indicator run for debugging and marks the report `subset: true`; no record uses such a run.

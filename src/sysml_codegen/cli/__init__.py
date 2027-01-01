@@ -423,7 +423,7 @@ def main() -> None:
 
     # Study subcommand — run one installed study tool; everything after the tool name is its own
     study_parser = subparsers.add_parser(
-        "study", help="Run a study tool: indicators, preflight, verify or integrate"
+        "study", help="Run a study tool or check a frozen record"
     )
     study_parser.add_argument("tool", choices=STUDY_TOOLS, help="The study tool to run")
     study_parser.add_argument(
