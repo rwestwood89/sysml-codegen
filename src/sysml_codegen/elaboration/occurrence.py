@@ -1649,6 +1649,22 @@ def build_occurrence_index(model: Any, slots: FeatureSlotIndex) -> OccurrenceInd
                     package_display = display_qualified_name(
                         str(getattr(owner, "qualified_name", None) or "")
                     )
+                elif owner is not None and (
+                    SysideAdapter.is_instance(owner, "ItemUsage")
+                    or SysideAdapter.is_instance(owner, "ItemDefinition")
+                ):
+                    # A declared root can expand to zero occurrences. Report
+                    # unsupported containment only for a materialized part.
+                    reference, location = authored_site(usage)
+                    enclosing, _ = authored_site(owner)
+                    raise ElaborationInvariantError(
+                        ElaborationCode.SI_PART_OWNER_UNSUPPORTED,
+                        f"Cannot expand a part inside {enclosing or '<unnamed>'}. "
+                        "A part occurrence requires a package or part owner.",
+                        reference=reference,
+                        location=location,
+                        reason=SiteReason.PART_OWNER_UNSUPPORTED,
+                    )
                 rendered = (
                     f"{package_display}__{display_segment}"
                     if package_display

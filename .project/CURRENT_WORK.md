@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Parts in items](research/20261231-calculation-coverage.md) remain unsupported. The message now names the part, owner and line. Use the companion agentic-mbse adapter with ItemDefinition and ItemUsage.
+
 - Typing errors now identify the SysML usage, for example `fx::Site::c2`. Two licensed examples check that the refusal still points at the original source line.
 
 - [Registry verification](research/20261231-calculation-coverage.md) checks the class behind each pipeline type and each registered schema before writing the manifest. A swapped import now stops generation even if the full set of classes and type names survives.

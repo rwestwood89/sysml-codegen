@@ -616,12 +616,10 @@ class InstanceGraph:
                 failures.append(self._graph_failure("occurrence display segment is empty"))
             if record.parent_id is None:
                 if len(occurrence_id.steps) != 1:
-                    failures.append(
-                        self._graph_failure("non-root occurrence has no parent record")
-                    )
+                    failures.append(self._graph_failure("non-root occurrence has no parent record"))
                 if not record.package_display:
-                    # Reached by a valid model: a part usage owned by an item usage becomes a
-                    # root occurrence with no package (RG1-12).
+                    # Keep checking decoded records independently of the live
+                    # ownership check in build_occurrence_index.
                     failures.append(
                         Diagnostic(
                             code=ElaborationCode.SI_EDGE_DANGLING,

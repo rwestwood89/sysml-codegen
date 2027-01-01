@@ -12,7 +12,7 @@ Keep a generated numerical package usable without silently changing the inputs. 
 | 8, keyword identifiers | Compile them. Use the same sanitizer on both ends, including when collecting references for ordering. The fixture now computes 2 × 2 + 1. |
 | 10, mutually dependent members | Keep a named manual calculation for the entire definition. A coupled calculation can have a deliberate external solve. Do not invent an iteration or a starting value. Cycles between pipeline modules remain blocked. |
 | 11, output without an expression | Keep the manual interface. The declared inputs and outputs are useful even when a solver supplies the implementation. |
-| 12, parts within items | Keep refusal pending a model of item ownership. Silently omitting a nested part can remove its calculations and costs. The current internal diagnostic should name the unsupported ownership. |
+| 12, parts within items | Keep refusal pending a model of item ownership. Silently omitting a nested part can remove its calculations and costs. Identify a part owned by an item at its declaration, before graph validation. |
 
 Two calculations with equal short names in separate libraries need separate registrations. Use the full module type to share classes. Keep the existing collision check for names that still cannot be distinguished after aliasing.
 
@@ -89,3 +89,9 @@ Two calculations can accept identical inputs and have different equations. A pip
 Read and compile the package initializer from disk before writing the manifest. Resolve each local name through its import to the original module path and class. Compare the registered classes, the type overrides and the parameter, constraint and primitive schema list with the prepared graph. Accept different local class aliases. Reject shadowed imports, missing or repeated entries, a changed TEAx factory call or additional statements. This check recognizes the generated syntax and never imports a generated package.
 
 This comparison shares the class owner selection, module path convention and root wrapper table with generation. It guards the final registration step. It cannot establish the correctness of those shared inputs, the bodies of the imported classes, or a consumer's own runtime registry. The existing live and snapshot registry tests separately follow imports to their wrapper inputs. Directory-only verification of old seals remains unchanged.
+
+## Parts declared in items on 1 January 2027
+
+A source model declared a rack in a shipping item and read its capacity. Previously the generator interpreted the rack as a package root and reported missing metadata on the resulting graph. The occurrence builder can expand parts owned by packages or other parts. It has no rule for spelling the price or identity of an occurrence reached through an item. Keep the refusal until that rule exists.
+
+Use the companion agentic-mbse adapter to distinguish item definitions and usages. Report the exact part name, enclosing item and source line when constructing such a root. Leave calculation outputs to their existing checks. A wider ownership test changed the diagnostic for a part returned from a calculation. Comparing all 223 refusal records caught that change. Graph validation still checks root metadata when reading snapshots. No class or occurrence is dropped to make a package build.

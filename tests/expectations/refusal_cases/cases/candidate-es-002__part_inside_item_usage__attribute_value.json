@@ -11,13 +11,13 @@
   "generator": {
     "outcome": "refused",
     "codes": [
-      "SI_EDGE_DANGLING"
+      "SI_PART_OWNER_UNSUPPORTED"
     ],
     "reasons": [
-      "graph_root_occurrence_package_missing"
+      "part_owner_unsupported"
     ],
     "witnesses": [
-      "sysml_codegen/elaboration/graph.py::InstanceGraph._validate_occurrences::coded::SI_EDGE_DANGLING::1"
+      "sysml_codegen/elaboration/occurrence.py::build_occurrence_index.add_usage::coded::SI_PART_OWNER_UNSUPPORTED::1"
     ]
   }
 }
