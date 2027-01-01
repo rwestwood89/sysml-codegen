@@ -82,6 +82,7 @@ class SiteReason(StrEnum):
     ELABORATION_OWNER_ADDRESS_TARGET_MISSING = "elaboration_owner_address_target_missing"
     ELABORATION_CALCULATION_OUTPUT_UNPRODUCED = "elaboration_calculation_output_unproduced"
     ELABORATION_FEATURE_DECLARATION_UNINDEXED = "elaboration_feature_declaration_unindexed"
+    PROJECTION_INEXACT_INTEGER = "projection_inexact_integer"
     PROJECTION_DEFAULT_NON_NUMERIC = "projection_default_non_numeric"
     PROJECTION_SUM_ARGUMENT_COUNT = "projection_sum_argument_count"
     EXTRACTION_CALC_DEF_NO_OUTPUT = "extraction_calc_def_no_output"

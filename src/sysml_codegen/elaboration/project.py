@@ -209,6 +209,7 @@ def _predicate_source_key(node: ConstraintNode) -> str:
 def _float_default(
     value: object,
     *,
+    parameter: str | None = None,
     string_default: str | None = None,
     reference: str | None = None,
     location: tuple[str, int] | None = None,
@@ -217,11 +218,13 @@ def _float_default(
         detail = (
             f"String default on {string_default!r} cannot be represented by a numeric entry point"
         )
+    elif value is None:
+        return None
+    elif isinstance(value, (int, float)):
+        if type(value) is int:
+            return _exact_integer(value, parameter, reference, location)
+        return float(value)
     else:
-        if value is None:
-            return None
-        if isinstance(value, (int, float)):
-            return float(value)
         detail = f"the public EntryPoint seam cannot carry non-numeric default {value!r}"
     _fail(
         ElaborationCode.SI_RENDERING_COLLISION,
@@ -229,6 +232,24 @@ def _float_default(
         reference=reference,
         location=location,
         reason=SiteReason.PROJECTION_DEFAULT_NON_NUMERIC,
+    )
+
+
+def _exact_integer(
+    value: int, parameter: str | None, reference: str | None, location: tuple[str, int] | None
+) -> float:
+    try:
+        converted = float(value)
+    except OverflowError:
+        converted = None
+    if converted is not None and converted == value:
+        return converted
+    _fail(
+        ElaborationCode.SI_RENDERING_COLLISION,
+        f"integer default {value} on {parameter!r} cannot be represented exactly as a float",
+        reference=reference,
+        location=location,
+        reason=SiteReason.PROJECTION_INEXACT_INTEGER,
     )
 
 
@@ -507,6 +528,7 @@ class _Projection:
             entry_type=entry_type,
             default_value=_float_default(
                 default_value,
+                parameter=qualified_name,
                 string_default=(
                     qualified_name
                     if entry_type is EntryPointType.LIBRARY_DEFAULT

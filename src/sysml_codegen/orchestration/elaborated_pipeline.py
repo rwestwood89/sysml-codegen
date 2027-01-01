@@ -37,6 +37,7 @@ from sysml_codegen.elaboration import (
 from sysml_codegen.elaboration.attribute_writes import (
     AttributeWrite,
     CalculationInput,
+    DefinitionDefault,
     Membership,
     explain,
     explain_inputs,
@@ -60,6 +61,7 @@ from sysml_codegen.elaboration.graph import (
     ConstraintUsageRecord,
     InstanceGraph,
 )
+from sysml_codegen.elaboration.identity import DeclarationId
 from sysml_codegen.extraction.errors import ExactTypeError
 from sysml_codegen.extraction.extractor import SysMLDataExtractor
 from sysml_codegen.extraction.source_manifest import SourceAdmission, syside_source_path
@@ -345,12 +347,16 @@ def attribute_writes(
     loaded: LiveLoad,
     *,
     calculation_inputs: bool = False,
+    definition_defaults: bool = False,
     projected: bool = False,
     targets: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     """Use the ordinary live route. Publish nothing until strict validation finishes."""
     writes: list[AttributeWrite] = []
-    records: list[CalculationInput] | None = [] if calculation_inputs else None
+    records: list[CalculationInput] | None = (
+        [] if calculation_inputs or definition_defaults else None
+    )
+    defaults: dict[DeclarationId, DefinitionDefault] | None = {} if definition_defaults else None
     graph = elaborate_loaded_extractor(
         loaded.extractor,
         model_paths=loaded.model_paths,
@@ -358,13 +364,14 @@ def attribute_writes(
         strict=True,
         writes=writes,
         calculation_inputs=records,
+        definition_defaults=defaults,
     )
     document = explain(graph, writes, lambda raw: _lookup_referent(raw, loaded.source_referents))
     if projected or targets is not None or records is not None:
         document = explain_projection(document, graph, targets)
     if records is not None:
         return explain_inputs(
-            document, records, lambda raw: _lookup_referent(raw, loaded.source_referents)
+            document, records, lambda raw: _lookup_referent(raw, loaded.source_referents), defaults
         )
     return document
 
@@ -377,6 +384,7 @@ def elaborate_loaded_extractor(
     strict: bool,
     writes: list[AttributeWrite] | None = None,
     calculation_inputs: list[CalculationInput] | None = None,
+    definition_defaults: dict[DeclarationId, DefinitionDefault] | None = None,
     memberships: list[Membership] | None = None,
 ) -> InstanceGraph:
     """Extract and elaborate one loaded model through the sole evidence bridge."""
@@ -398,6 +406,7 @@ def elaborate_loaded_extractor(
             validation_diagnostics=extractor.diagnostics.validation,
             writes=writes,
             calculation_inputs=calculation_inputs,
+            definition_defaults=definition_defaults,
             memberships=memberships,
             strict=strict,
             source_referents=source_referents,

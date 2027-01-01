@@ -14,7 +14,7 @@ from sysml_codegen.elaboration.graph import (
     NodeRef,
     ProducerRef,
 )
-from sysml_codegen.elaboration.identity import NodeId
+from sysml_codegen.elaboration.identity import DeclarationId, NodeId
 from sysml_codegen.elaboration.project import project_with_origins
 
 
@@ -205,16 +205,28 @@ class CalculationInput:
     port: str | None = None
     formal: WriteSite | None = None
     default_written: bool = False
+    formal_id: DeclarationId | None = None
+
+
+@dataclass(frozen=True)
+class DefinitionDefault:
+    source: WriteSite
+    expression: str
+    literal: float | int | bool | None
 
 
 def explain_inputs(
-    document: dict[str, Any], records: Iterable[CalculationInput], portable: Callable[[str], str]
+    document: dict[str, Any],
+    records: Iterable[CalculationInput],
+    portable: Callable[[str], str],
+    defaults: dict[DeclarationId, DefinitionDefault] | None = None,
 ) -> dict[str, Any]:
     """Only effective ports join to projected inputs. Replacements can have other formals."""
 
     def site(value: WriteSite) -> dict[str, Any]:
         return dict(file=portable(value.file), line=value.line, owner=value.owner, name=value.name)
 
+    uses: dict[DeclarationId, list[dict[str, Any]]] = defaultdict(list)
     modules = {m["node"]: m for m in document["modules"] if m["node"] is not None}
     rows = []
     for item in records:
@@ -234,6 +246,16 @@ def explain_inputs(
                 row.update(
                     formal=site(item.formal), default_written=item.default_written, binding=binding
                 )
+                if defaults is not None and item.formal_id is not None and item.default_written:
+                    state = item.status
+                    if state == "default":
+                        state = "unresolved" if binding["default"] is None else "projected"
+                    elif state == "binding":
+                        state = "overridden"
+                    row["default_id"] = item.formal_id.to_wire()
+                    uses[item.formal_id].append(
+                        dict(node=key, port=name, status=state, selected=module["selected"])
+                    )
         rows.append(row)
     rows.sort(
         key=lambda r: (
@@ -244,7 +266,27 @@ def explain_inputs(
             r["status"],
         )
     )
-    return dict(document, format="attribute-writes/3", calculation_inputs=rows)
+    if defaults is None:
+        return dict(document, format="attribute-writes/3", calculation_inputs=rows)
+    declarations = []
+    for identity, declaration in sorted(defaults.items()):
+        ports = sorted(uses[identity], key=lambda r: (r["node"], r["port"]))
+        declarations.append(
+            dict(
+                default_id=identity.to_wire(),
+                source=site(declaration.source),
+                expression=declaration.expression,
+                literal=declaration.literal,
+                active=bool(ports),
+                uses=ports,
+            )
+        )
+    return dict(
+        document,
+        format="attribute-writes/4",
+        calculation_inputs=rows,
+        definition_defaults=declarations,
+    )
 
 
 @dataclass(frozen=True)

@@ -164,6 +164,7 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
                 else attribute_writes(
                     loaded,
                     calculation_inputs=args.calculation_inputs,
+                    definition_defaults=args.definition_defaults,
                     projected=args.project,
                     targets=args.target,
                 ),
@@ -441,6 +442,11 @@ def main() -> None:
         "--calculation-inputs",
         action="store_true",
         help="Include definition defaults and usage bindings. Implies --project",
+    )
+    writers.add_argument(
+        "--definition-defaults",
+        action="store_true",
+        help="Trace defaults on all definitions. Implies --calculation-inputs",
     )
     writers.set_defaults(func=cmd_attribute_writes)
     lists = subparsers.add_parser(
