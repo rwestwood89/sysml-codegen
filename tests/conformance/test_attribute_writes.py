@@ -104,3 +104,151 @@ def test_report_portable_with_anonymous_and_unused_writers(tmp_path, monkeypatch
 def test_no_partial_report_when_refused(tmp_path, monkeypatch, capsys, source):
     (tmp_path / "bad.sysml").write_text(source)
     report(tmp_path, monkeypatch, capsys, False)
+
+
+def projected(folder, monkeypatch, capsys, *options, success=True):
+    monkeypatch.setattr(
+        sys, "argv", ["sysml-codegen", "attribute-writes", "-m", str(folder), *options]
+    )
+    with pytest.raises(SystemExit) as caught:
+        cli.main()
+    assert caught.value.code == int(not success)
+    raw = capsys.readouterr().out
+    if not success:
+        assert raw == ""
+        return
+    assert str(folder) not in raw
+    data = json.loads(raw)
+    assert data["format"] == "attribute-writes/2"
+    return data
+
+
+def test_projection_separates_counts_from_runtime_values(monkeypatch, capsys):
+    doc = projected(COUNTS, monkeypatch, capsys, "--project")
+    assert doc["targets"] is None
+    (module,) = doc["modules"]
+    rows = doc["writes"]
+    assert module["selected"]
+    assert all("projection" not in row for row in rows if row["status"] != "effective")
+    (count,) = [r for r in rows if r.get("sets_count")]
+    assert count["projection"] == dict(role="no_parameter", selected=False)
+    keys = {r["projection"]["parameter"] for r in rows if r.get("value") == 3.2}
+    assert len(keys) == 3
+    assert keys == {p["parameter"] for p in module["inputs"]}
+    (alias,) = [r for r in rows if r.get("kind") == "alias"]
+    assert alias["projection"] == dict(
+        role="output_alias", selected=True, channel=module["outputs"][0]
+    )
+    (total,) = [r for r in rows if r.get("kind") == "computed"]
+    assert total["node"] == module["node"] and total["projection"]["module"] == module["module"]
+
+
+@pytest.fixture
+def branches(tmp_path):
+    (tmp_path / "branches.sysml").write_text("""
+package Branches {
+    private import ScalarValues::*;
+    calc def Scale {
+        in attribute x : Real;
+        in attribute multiplier : Real default := 2.0;
+        out attribute y : Real = x * multiplier;
+    }
+    attribute used : Real = 7.0;
+    attribute linked : Real = used;
+    attribute ignored : Real = 9.0;
+    attribute spare : Real = 11.0;
+    attribute check_only : Real = 10.0;
+    assert constraint enough { check_only >= 1.0 }
+    calc lhs : Scale { in x = linked; }
+    calc rhs : Scale { in x = spare; in multiplier = 5.0; }
+    attribute right : Real = rhs.y;
+    attribute doubled : Real = lhs.y * 2.0;
+}
+""")
+    return tmp_path
+
+
+def test_selection_tracks_inputs_and_keeps_unrelated_checks(branches, monkeypatch, capsys):
+    output = "Branches__doubled__doubled"
+    doc = projected(branches, monkeypatch, capsys, "--target", output)
+    assert doc["targets"] == [output]
+    rows = {r["target"].split("__")[-1]: r for r in doc["writes"]}
+    p = {name: r["projection"] for name, r in rows.items()}
+    assert p["used"] == dict(role="parameter", selected=True, parameter="Branches__used")
+    assert p["linked"] == dict(
+        role="input_alias",
+        alias_of=rows["used"]["node"],
+        target_selected=True,
+        parameter="Branches__used",
+    )
+    assert p["ignored"] == dict(role="no_parameter", selected=False)
+    assert p["spare"] == dict(role="parameter", selected=False, parameter="Branches__spare")
+    assert p["check_only"]["selected"]
+    assert p["right"] == dict(role="output_alias", selected=False, channel="Branches__rhs__y")
+    assert p["doubled"]["selected"]
+    modules = {m["module"]: m for m in doc["modules"]}
+    assert {k for k, m in modules.items() if not m["selected"]} == {"branches__rhs"}
+    assert {m["kind"] for m in modules.values()} == {
+        "calculation",
+        "formula",
+        "constraint",
+        "report_aggregator",
+    }
+    assert {m["kind"] for m in modules.values() if m["node"] is None} == {"report_aggregator"}
+    for name, src, expected in (("lhs", "library_default", 2.0), ("rhs", "usage_literal", 5.0)):
+        (port,) = [i for i in modules["branches__" + name]["inputs"] if i["port"] == "multiplier"]
+        assert (port["source"], port["default"], port["group"]) == (
+            src,
+            expected,
+            "branches_params",
+        )
+    assert modules["branches__doubled"]["inputs"] == [
+        dict(source="module_output", channel="Branches__lhs__y", port="y")
+    ]
+    right = "branches__rhs.root"
+    both = projected(
+        branches, monkeypatch, capsys, "--target", right, "--target", output, "--target", right
+    )
+    assert both["targets"] == sorted([output, right])
+    assert all(m["selected"] for m in both["modules"])
+    assert next(r for r in both["writes"] if r["target"] == "Branches__right")["projection"][
+        "selected"
+    ]
+
+
+@pytest.mark.parametrize("name,expected", [("bad.output", "SI_EDGE_DANGLING"), ("  ", "nonempty")])
+def test_bad_target_produces_no_report(branches, monkeypatch, capsys, caplog, name, expected):
+    projected(branches, monkeypatch, capsys, "--target", name, success=False)
+    assert expected in caplog.text
+    assert "SI_INTERNAL_DEFECT" not in caplog.text
+
+
+def test_incomplete_selection_produces_no_report(branches, monkeypatch, capsys):
+    from sysml_codegen.elaboration.project import _Projection
+
+    original = _Projection.select
+
+    def omit(self, targets):
+        result = original(self, targets)
+        result.entry_point_groups.clear()
+        return result
+
+    monkeypatch.setattr(_Projection, "select", omit)
+    projected(branches, monkeypatch, capsys, "--target", "branches__rhs.y", success=False)
+
+
+def test_report_does_not_depend_on_mutable_mint_tables(branches, monkeypatch, capsys):
+    from sysml_codegen.elaboration.project import _Projection
+
+    expected = projected(branches, monkeypatch, capsys, "--project")
+    original = _Projection.run
+
+    def forget(self):
+        result = original(self)
+        self.public_module_names.clear()
+        self.output_channels.clear()
+        self.entry_semantics.clear()
+        return result
+
+    monkeypatch.setattr(_Projection, "run", forget)
+    assert expected == projected(branches, monkeypatch, capsys, "--project")

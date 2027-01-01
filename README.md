@@ -36,7 +36,18 @@ uv run sysml-codegen attribute-writes --models tests/fixtures/default_count/c_do
 
 The [example model](tests/fixtures/default_count/c_dotted_count/model.sysml) declares a default count of two. The car replaces it with three. The JSON on standard output links each superseded write to the source that wins for that occurrence. Look for `sets_count` and the three distinct cell capacities. The command needs live source and SysIDE. A failed model produces diagnostics on standard error and exits with status 1.
 
-Each row names a source file, line, owner and attribute. A write from a part with no instances is `inactive`. An `effective` row lists the graph node, literal value where applicable and immediate readers. A `superseded` row shares the target node with its effective writer. A result can have no readers. This command covers package and part attributes through elaboration. Run `check` separately for projection and package readiness.
+Each row names a source file, line, owner and attribute. A write from a part with no instances is `inactive`. An `effective` row lists the graph node, literal value where applicable and immediate readers. A `superseded` row shares the target node with its effective writer. A result can have no readers. Without options the command returns `attribute-writes/1` and stops at elaboration.
+
+## Which values reach a selected output?
+
+```bash
+uv run sysml-codegen attribute-writes --models tests/fixtures/default_count/c_dotted_count --project
+uv run sysml-codegen attribute-writes --models tests/fixtures/default_count/c_dotted_count --target cdc__car__pack__total__total
+```
+
+Both forms return `attribute-writes/2`. Find a channel in `modules[].outputs`, then pass it as a target. Repeat `--target` to combine selections. Each module lists its inputs, including literal bindings and library defaults, and whether it belongs to the selection. The generator includes the checks needed for the constraint report even if they use other calculations.
+
+On effective writes, `projection` shows what the value becomes. The three capacities are selected parameters. The count controls how many cells exist, so it has `sets_count: true` and `role: no_parameter`. The energy alias names an output. Input aliases share their target's parameter and report whether that target is selected. See [report limits](.project/research/20261231-calculation-coverage.md#trace-a-selection). Run `check` separately for package readiness.
 
 ## The study layer
 

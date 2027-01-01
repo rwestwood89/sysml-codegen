@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Projection tracing](research/20261231-calculation-coverage.md#trace-a-selection) shows which attribute values, aliases and port defaults reach a package. Use `attribute-writes --models PATH --project` to list outputs and `--target OUTPUT` for a selection.
+
 - The [attribute report](research/20261231-calculation-coverage.md) shows which default or override wins per occurrence. Live elaboration checks that dotted writes reach every intended slot, including arrays. Use `sysml-codegen attribute-writes --models PATH` for the JSON report.
 
 - [Generated equations](research/20261231-calculation-coverage.md) are checked before sealing. This covers wrapper argument order, result unpacking, emitted assignments and returns. Preserved owner implementations remain outside the body check.
