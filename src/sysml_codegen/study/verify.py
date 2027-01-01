@@ -44,8 +44,10 @@ import json
 import math
 import operator
 import random
+import sqlite3
 import sys
 from collections.abc import Callable
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -103,9 +105,7 @@ def load_oracle(loaded: manifest_mod.LoadedManifest):
         raise VerifyError(f"unsupported oracle kind {block['kind']!r}")
     sys_path = manifest_mod.repo_root() / block["sys_path"]
     if not sys_path.is_dir():
-        raise VerifyError(
-            f"the manifest's oracle sys_path does not exist: {block['sys_path']}"
-        )
+        raise VerifyError(f"the manifest's oracle sys_path does not exist: {block['sys_path']}")
     if str(sys_path) not in sys.path:
         sys.path.insert(0, str(sys_path))
     try:
@@ -149,8 +149,9 @@ def feature_refs(node) -> list[dict]:
     return found
 
 
-def resolve_operand(constraint_id: str, operand: dict, bindings: dict,
-                    case_inputs, package_inputs, channels) -> float:
+def resolve_operand(
+    constraint_id: str, operand: dict, bindings: dict, case_inputs, package_inputs, channels
+) -> float:
     """One operand's value, through the published binding. Fails closed, naming both."""
     name = operand["reference"]["source_name"]
     table = bindings.get(constraint_id)
@@ -160,9 +161,7 @@ def resolve_operand(constraint_id: str, operand: dict, bindings: dict,
         )
     binding = table.get(name)
     if binding is None:
-        raise VerifyError(
-            f"{constraint_id}: operand {name!r} has no published binding"
-        )
+        raise VerifyError(f"{constraint_id}: operand {name!r} has no published binding")
     kind, key = binding.get("kind"), binding.get("key")
     if kind == "input":
         if key in case_inputs:
@@ -244,8 +243,9 @@ def evaluate_operand(
     return value, count
 
 
-def derive_verdict(constraint_id: str, entry: dict, bindings: dict,
-                   case_inputs, package_inputs, channels) -> tuple[bool, int]:
+def derive_verdict(
+    constraint_id: str, entry: dict, bindings: dict, case_inputs, package_inputs, channels
+) -> tuple[bool, int]:
     """Re-derive one constraint from its own IR. Returns (satisfied, operands resolved)."""
     ir = json.loads(entry["predicate_ir"])
     if ir.get("kind") == "operator" and ir.get("operator") in ("and", "or"):
@@ -256,9 +256,17 @@ def derive_verdict(constraint_id: str, entry: dict, bindings: dict,
             raise VerifyError(f"{constraint_id}: {name} requires exactly two operands")
         # Evaluate both branches even when the logical result is known: missing independent
         # evidence must refuse verification rather than hide behind short circuit.
-        evaluated = [derive_verdict(constraint_id,
-                     {"predicate_ir": json.dumps(child), "is_negated": False},
-                     bindings, case_inputs, package_inputs, channels) for child in children]
+        evaluated = [
+            derive_verdict(
+                constraint_id,
+                {"predicate_ir": json.dumps(child), "is_negated": False},
+                bindings,
+                case_inputs,
+                package_inputs,
+                channels,
+            )
+            for child in children
+        ]
         result = (all if logical == "and" else any)(value for value, _ in evaluated)
         if entry.get("is_negated"):
             result = not result
@@ -345,8 +353,16 @@ def objective_channels(loaded: manifest_mod.LoadedManifest) -> dict[str, str]:
     return {e["channel"]: e["name"] for e in loaded.data["objective_catalog"]}
 
 
-def check_case(case, evaluate, bindings, catalog_entries, objectives,
-               package_inputs, identity_digest, absolute_tolerances=None):
+def check_case(
+    case,
+    evaluate,
+    bindings,
+    catalog_entries,
+    objectives,
+    package_inputs,
+    identity_digest,
+    absolute_tolerances=None,
+):
     """One sampled case: channels, verdicts, and identity continuity."""
     if case.executable_fingerprint != identity_digest:
         raise VerifyError(
@@ -355,9 +371,7 @@ def check_case(case, evaluate, bindings, catalog_entries, objectives,
         )
     channels = evaluate(case.inputs)
     if not isinstance(channels, dict) or not channels:
-        raise VerifyError(
-            f"the oracle returned no channels for case {case.candidate_id}"
-        )
+        raise VerifyError(f"the oracle returned no channels for case {case.candidate_id}")
 
     binding_channels = {
         binding["key"]
@@ -371,12 +385,12 @@ def check_case(case, evaluate, bindings, catalog_entries, objectives,
     if unused:
         raise VerifyError(f"absolute tolerances name unchecked channels: {sorted(unused)}")
     missing_store = sorted(
-        channel for channel in wanted
+        channel
+        for channel in wanted
         if channel not in case.outputs or case.outputs[channel] is None
     )
     missing_oracle = sorted(
-        channel for channel in wanted
-        if channel not in channels or channels[channel] is None
+        channel for channel in wanted if channel not in channels or channels[channel] is None
     )
     if missing_store or missing_oracle:
         raise VerifyError(
@@ -419,19 +433,23 @@ def check_case(case, evaluate, bindings, catalog_entries, objectives,
             constraint_id, entry, bindings, case.inputs, package_inputs, channels
         )
         expected = "satisfied" if satisfied else "violated"
-        rederived.append({
-            "constraint_id": constraint_id,
-            "source_local_identity": entry["source_local_identity"],
-            "operands_resolved": resolved,
-        })
-        if recorded != expected:
-            mismatches.append({
-                "case_id": case.candidate_id,
+        rederived.append(
+            {
                 "constraint_id": constraint_id,
                 "source_local_identity": entry["source_local_identity"],
-                "recorded": recorded,
-                "rederived": expected,
-            })
+                "operands_resolved": resolved,
+            }
+        )
+        if recorded != expected:
+            mismatches.append(
+                {
+                    "case_id": case.candidate_id,
+                    "constraint_id": constraint_id,
+                    "source_local_identity": entry["source_local_identity"],
+                    "recorded": recorded,
+                    "rederived": expected,
+                }
+            )
     if mismatches:
         first = mismatches[0]
         raise VerifyError(
@@ -442,19 +460,39 @@ def check_case(case, evaluate, bindings, catalog_entries, objectives,
     return worst, compared, rederived, channels
 
 
-def verify_store(store_path: Path, package_root: Path, loaded, identity_doc,
-                 evaluate, bindings, catalog_entries, sample_size, explicit_seed):
+def verify_store(
+    store_path: Path,
+    package_root: Path,
+    loaded,
+    identity_doc,
+    evaluate,
+    bindings,
+    catalog_entries,
+    sample_size,
+    explicit_seed,
+):
+    from simkit.study import store as storage
     from simkit.study.query import StudyQuery
-    from simkit.study.store import StudyStore
 
-    store = StudyStore(store_path)
     try:
-        digest, fields = compatibility_digest(store)
-        study_id = fields["study_id"]
-        seed = explicit_seed if explicit_seed is not None else derive_seed(study_id, digest)
-        cases = StudyQuery(store, package_root).cases()
-    finally:
-        store.close()
+        reader = getattr(storage, "StudyReader", None)
+        if reader is None:
+            # Earlier TEAx releases set journal_mode=WAL on open. Never convert
+            # an unrelated database during verification.
+            uri = store_path.resolve().as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(uri, uri=True)) as probe:
+                if probe.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
+                    raise VerifyError(f"{store_path}: expected a TEAx WAL study database")
+            reader = storage.StudyStore
+        with closing(reader(store_path)) as store:
+            digest, fields = compatibility_digest(store)
+            study_id = fields["study_id"]
+            if fields["executable_fingerprint"] != identity_doc["identity"]["digest"]:
+                raise VerifyError(f"{store_path}: store fingerprint is not the gated identity")
+            seed = explicit_seed if explicit_seed is not None else derive_seed(study_id, digest)
+            cases = StudyQuery(store, package_root).cases()
+    except (sqlite3.Error, OSError, KeyError, ValueError, TypeError, IndexError) as exc:
+        raise VerifyError(f"cannot read study evidence from {store_path}: {exc}") from exc
 
     completed = [c for c in cases if c.state == "completed"]
     if not completed:
@@ -472,10 +510,17 @@ def verify_store(store_path: Path, package_root: Path, loaded, identity_doc,
     rederived_by_id: dict[str, dict] = {}
     for case in sample:
         case_worst, compared, rederived, channels = check_case(
-            case, evaluate, bindings, catalog_entries, objectives,
-            package_inputs, identity_digest,
-            {entry["channel"]: entry["value"]
-             for entry in loaded.data.get("absolute_tolerances", [])},
+            case,
+            evaluate,
+            bindings,
+            catalog_entries,
+            objectives,
+            package_inputs,
+            identity_digest,
+            {
+                entry["channel"]: entry["value"]
+                for entry in loaded.data.get("absolute_tolerances", [])
+            },
         )
         compared_channels |= set(compared)
         for entry in rederived:
@@ -490,27 +535,32 @@ def verify_store(store_path: Path, package_root: Path, loaded, identity_doc,
             "verdicts_rederived cannot be claimed: " + ", ".join(missing)
         )
 
-    return {
-        "path": manifest_mod.repo_relative_posix(store_path),
-        "study_id": study_id,
-        "compatibility": {"digest": digest, **{k: v for k, v in sorted(fields.items())}},
-        "cases_total": len(cases),
-        "cases_completed": len(completed),
-        "sampling": {
-            "scheme": SAMPLING_SCHEME,
-            "seed": f"{seed:x}",
-            "seed_source": "explicit" if explicit_seed is not None else "derived",
-            "sample_size_requested": sample_size,
-            "strata_observed": strata,
-            "sampled_rows": len(sample),
-            "sampled_case_ids": [c.candidate_id for c in sample],
+    return (
+        {
+            "path": manifest_mod.repo_relative_posix(store_path),
+            "study_id": study_id,
+            "compatibility": {"digest": digest, **{k: v for k, v in sorted(fields.items())}},
+            "cases_total": len(cases),
+            "cases_completed": len(completed),
+            "sampling": {
+                "scheme": SAMPLING_SCHEME,
+                "seed": f"{seed:x}",
+                "seed_source": "explicit" if explicit_seed is not None else "derived",
+                "sample_size_requested": sample_size,
+                "strata_observed": strata,
+                "sampled_rows": len(sample),
+                "sampled_case_ids": [c.candidate_id for c in sample],
+            },
+            "worst_channel_rel_dev": worst[0],
+            "worst_at": (
+                {"case_id": worst[1], "channel": worst[2], "value": worst[3]}
+                if worst[1] is not None
+                else None
+            ),
         },
-        "worst_channel_rel_dev": worst[0],
-        "worst_at": (
-            {"case_id": worst[1], "channel": worst[2], "value": worst[3]}
-            if worst[1] is not None else None
-        ),
-    }, sorted(compared_channels), list(rederived_by_id.values())
+        sorted(compared_channels),
+        list(rederived_by_id.values()),
+    )
 
 
 # ----------------------------------------------------------------- the summary
@@ -528,8 +578,17 @@ def _import_simkit() -> Any:
     return simkit
 
 
-def build_summary(package_root: Path, manifest_path: Path, identity_path: Path,
-                  store_paths: list[Path], sample_size: int, explicit_seed, argv) -> dict:
+def build_summary(
+    package_root: Path,
+    manifest_path: Path,
+    identity_path: Path,
+    store_paths: list[Path],
+    sample_size: int,
+    explicit_seed,
+    argv,
+) -> dict:
+    if type(sample_size) is not int or sample_size < 1:
+        raise VerifyError("--sample-size must be a positive integer")
     simkit = _import_simkit()
     # Validate the entire list before opening the first SQLite database.
     for store_path in store_paths:
@@ -552,8 +611,15 @@ def build_summary(package_root: Path, manifest_path: Path, identity_path: Path,
     stores, channels, rederived = [], set(), {}
     for path in store_paths:
         summary, compared, per_constraint = verify_store(
-            path, package_root, loaded, identity_doc, evaluate, bindings,
-            catalog_entries, sample_size, explicit_seed,
+            path,
+            package_root,
+            loaded,
+            identity_doc,
+            evaluate,
+            bindings,
+            catalog_entries,
+            sample_size,
+            explicit_seed,
         )
         stores.append(summary)
         channels |= set(compared)
@@ -630,8 +696,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--package", required=True, metavar="DIR")
     parser.add_argument("--manifest", required=True, metavar="FILE")
     parser.add_argument("--identity", required=True, metavar="FILE")
-    parser.add_argument("--store", required=True, action="append", metavar="FILE",
-                        help="a study store to sample (repeatable)")
+    parser.add_argument(
+        "--store",
+        required=True,
+        action="append",
+        metavar="FILE",
+        help="a study store to sample (repeatable)",
+    )
     parser.add_argument("--sample-size", type=int, default=DEFAULT_SAMPLE_SIZE, metavar="N")
     parser.add_argument("--seed", metavar="HEX", help="override the derived seed")
     parser.add_argument("--out", metavar="FILE", help="write the summary here")
@@ -640,13 +711,24 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.sample_size < 1:
+        parser.error("--sample-size must be a positive integer")
+    try:
+        seed = int(args.seed, 16) if args.seed is not None else None
+    except ValueError:
+        parser.error("--seed must be a hexadecimal integer")
     roots.require_project_root("verify", Path(args.package))
-    seed = int(args.seed, 16) if args.seed else None
     try:
         summary = build_summary(
-            Path(args.package), Path(args.manifest), Path(args.identity),
-            [Path(p) for p in args.store], args.sample_size, seed, argv,
+            Path(args.package),
+            Path(args.manifest),
+            Path(args.identity),
+            [Path(p) for p in args.store],
+            args.sample_size,
+            seed,
+            argv,
         )
     except (common.ToolError, manifest_mod.ManifestError) as exc:
         print(str(exc), file=sys.stderr)
@@ -654,7 +736,9 @@ def main(argv: list[str] | None = None) -> int:
 
     comparison_rule = f"rel < {TOLERANCE:g}"
     if summary.get("absolute_tolerances"):
-        comparison_rule += f" or declared absolute tolerance ({len(summary['absolute_tolerances'])} channels)"
+        comparison_rule += (
+            f" or declared absolute tolerance ({len(summary['absolute_tolerances'])} channels)"
+        )
     print(
         f"[verify] {len(summary['stores'])} store(s), "
         f"{sum(s['sampling']['sampled_rows'] for s in summary['stores'])} sampled rows, "
@@ -664,8 +748,9 @@ def main(argv: list[str] | None = None) -> int:
         file=sys.stderr,
     )
     for rung in summary["not_independently_verified"]:
-        print(f"[verify] NOT independently verified — {rung['rung']}: {rung['note']}",
-              file=sys.stderr)
+        print(
+            f"[verify] NOT independently verified — {rung['rung']}: {rung['note']}", file=sys.stderr
+        )
     if args.out:
         common.write_document(summary, Path(args.out))
     else:

@@ -125,6 +125,8 @@ sysml-codegen study check-points --plan results/points.json --store _work/study.
 
 ### 10. Verify a sample against the package-owned oracle
 
+Use a positive sample size. The optional seed is a hexadecimal integer. Verification checks the executable identity of each store before selecting cases. With a TEAx release providing `StudyReader`, the query also checks the digest and executable identity of each saved evidence file before filtering. Record the TEAx revision. Older releases use the original reader and require a WAL database. With those releases, check the artifact digests separately before relying on the results.
+
 Sample stratified by verdict combination, so the sample cannot miss a verdict the study produced. Re-derive the verdicts from the oracle's own operands rather than comparing the package's verdicts to themselves. Record the outcome, and record what verification did **not** cover — a value identical by construction on both sides is not independently verified, and saying so is part of the outcome.
 
 **Calls:** `sysml-codegen study verify`

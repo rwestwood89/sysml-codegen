@@ -468,3 +468,40 @@ def test_check_points_distinguishes_the_chosen_window_from_a_fixed_grid(
     plan.write_text(json.dumps(dict(proposal, points=[{}, *points[1:]])))
     with pytest.raises(ValueError, match="point 1"):
         check_points.check(plan, store)
+
+
+@pytest.mark.parametrize("damage", ["absent", "bad-json", "database", "identity", "changed-bytes"])
+def test_unreadable_study_does_not_publish_a_summary(
+    grid: Path, simkit_root: Path, tmp_path: Path, damage: str
+) -> None:
+    import sqlite3
+    from contextlib import closing
+
+    work = tmp_path / "study"
+    shutil.copytree(grid.parent, work)
+    db = work / grid.name
+    if damage == "database":
+        db.write_bytes(b"unreadable")
+    elif damage == "identity":
+        with closing(sqlite3.connect(db)) as conn:
+            conn.execute("UPDATE compatibility SET executable_fingerprint = 'wrong'")
+            conn.commit()
+    else:
+        artifact = next((work / "artifacts").glob("*.json"))
+        if damage == "absent":
+            artifact.unlink()
+        elif damage == "changed-bytes":
+            from simkit.study import store as storage
+
+            if not hasattr(storage, "StudyReader"):
+                pytest.skip("The legacy TEAx reader does not check the digest.")
+            artifact.write_bytes(artifact.read_bytes() + b" ")
+        else:
+            artifact.write_bytes(b"broken json")
+    before = db.read_bytes()
+    out = tmp_path / "summary.json"
+    done = run_verify(db, out, simkit_root)
+    assert done.returncode == 1
+    assert db.name in done.stderr and "Traceback" not in done.stderr
+    assert not done.stdout and not out.exists()
+    assert before == db.read_bytes()

@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Study verification](../src/sysml_codegen/study/verify.py) checks the store's executable identity before sampling. With TEAx `4f020401` or newer it reads the study through `StudyReader` and checks evidence digests during the query. Earlier TEAx readers can detect absent or malformed evidence but can accept a changed, well-formed artifact.
+
 - [Study execution](../src/sysml_codegen/assets/skills/run-study/runbook.md) now records how to resume a stopped draft or make a successor after commit. For a prepared sweep, use `sysml-codegen study check-points --plan FILE --store FILE` to check every selected point against the closed TEAx store before sampling outputs.
 
 - Run `sysml-codegen study check-record DIRECTORY` to reconcile findings and snapshot references. Add `--check-files` for the result bytes. The [runbook](../src/sysml_codegen/assets/skills/run-study/runbook.md) also covers checking the findings before a snapshot exists.
