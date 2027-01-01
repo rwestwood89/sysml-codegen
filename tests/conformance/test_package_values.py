@@ -69,7 +69,8 @@ def test_refuse_changed_writer_output(
     monkeypatch.setattr(emit, "_generate_entry_points", tamper)
     failure = emit.emit_package(prepared, config)
     assert failure is not None
-    assert failure.refusal.kind is RefusalKind.PACKAGE_WRITE
+    assert failure.refusal.kind is RefusalKind.DIAGNOSTIC
+    assert failure.refusal.items[0].code.value == "SI_INTERNAL_DEFECT"
     assert f"value_mismatch({file})" in failure.message
     assert expected in failure.message
     assert not (config.output_path / "contracts/package_contract.json").exists()

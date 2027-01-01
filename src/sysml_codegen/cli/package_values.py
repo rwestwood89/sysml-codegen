@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
-from sysml_codegen.contracts.seal import PackageSealError
 from sysml_codegen.core.qualified_names import params_field_name
 
 if TYPE_CHECKING:
@@ -119,5 +118,5 @@ def check_package_values(graph: ComputationGraph, config: GenerationConfig) -> N
             )
             expected = _unique([(p.qualified_name, p.default_value) for p in group.parameters])
             _match(group.name, expected, actual)
-    except (OSError, ValueError, yaml.YAMLError) as error:
-        raise PackageSealError(kind="value_mismatch", path=relative, message=str(error)) from error
+    except (ValueError, yaml.YAMLError) as error:
+        raise ValueError(f"value_mismatch({relative}): {error}") from error
