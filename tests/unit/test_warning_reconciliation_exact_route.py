@@ -61,10 +61,10 @@ def test_a_clean_model_generates_with_no_warning(fixture: str, tmp_path: Path, c
 
 
 @requires_license
-def test_the_costed_hierarchy_warns_only_about_its_module_class_collision(
+def test_costed_hierarchy_reports_six_shared_outputs_and_one_class_collision(
     tmp_path: Path, caplog
 ) -> None:
-    """The cost hierarchy has one class collision."""
+    """The frame exposes its two children’s three cost fields under additional names."""
     with caplog.at_level(logging.WARNING):
         assert run_codegen(
             GenerationConfig(
@@ -75,9 +75,22 @@ def test_the_costed_hierarchy_warns_only_about_its_module_class_collision(
             )
         )
     messages = _warnings(caplog)
-    assert len(messages) == 1, messages
-    assert messages[0].startswith("Module class name collisions detected:")
-    assert "Generating aliased imports" in messages[0]
+    parent = "cart_plant__frame_assembly"
+    expected = []
+    for child, prefix in (("cross_brace", "brace"), ("frame_rail", "rail")):
+        for port, selected, nested in (
+            ("fab_cost", "fabrication", "fabrication_cost"),
+            ("material_cost", "material", "raw_material_cost"),
+            ("total_cost", "capital", "capital_cost"),
+        ):
+            expected.append(
+                f"Output channel 'CostedCartDesign__{parent}__{child}__cost_model__{port}' "
+                f"has multiple names. The pipeline uses '{parent}__{prefix}_{selected}.json'. "
+                f"No separate files are written for '{parent}__{child}__{nested}.json'."
+            )
+    assert messages[:-1] == expected
+    assert messages[-1].startswith("Module class name collisions detected:")
+    assert "Generating aliased imports" in messages[-1]
 
 
 def test_snapshot_replay_reports_only_the_six_descriptive_strings(tmp_path: Path, caplog) -> None:
