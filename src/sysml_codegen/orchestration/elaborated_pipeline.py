@@ -34,7 +34,13 @@ from sysml_codegen.elaboration import (
     GraphValidationError,
     project,
 )
-from sysml_codegen.elaboration.attribute_writes import AttributeWrite, explain, explain_projection
+from sysml_codegen.elaboration.attribute_writes import (
+    AttributeWrite,
+    CalculationInput,
+    explain,
+    explain_inputs,
+    explain_projection,
+)
 from sysml_codegen.elaboration.diagnostics import ElaborationInvariantError, SiteReason
 from sysml_codegen.elaboration.elaborate import (
     _build_instance_graph,
@@ -321,20 +327,30 @@ def _elaborate_admitted_sources(
 
 
 def attribute_writes(
-    loaded: LiveLoad, *, projected: bool = False, targets: Sequence[str] | None = None
+    loaded: LiveLoad,
+    *,
+    calculation_inputs: bool = False,
+    projected: bool = False,
+    targets: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     """Use the ordinary live route. Publish nothing until strict validation finishes."""
     writes: list[AttributeWrite] = []
+    records: list[CalculationInput] | None = [] if calculation_inputs else None
     graph = elaborate_loaded_extractor(
         loaded.extractor,
         model_paths=loaded.model_paths,
         source_referents=loaded.source_referents,
         strict=True,
         writes=writes,
+        calculation_inputs=records,
     )
     document = explain(graph, writes, lambda raw: _lookup_referent(raw, loaded.source_referents))
-    if projected or targets is not None:
-        return explain_projection(document, graph, targets)
+    if projected or targets is not None or records is not None:
+        document = explain_projection(document, graph, targets)
+    if records is not None:
+        return explain_inputs(
+            document, records, lambda raw: _lookup_referent(raw, loaded.source_referents)
+        )
     return document
 
 
@@ -345,6 +361,7 @@ def elaborate_loaded_extractor(
     source_referents: Mapping[str, str],
     strict: bool,
     writes: list[AttributeWrite] | None = None,
+    calculation_inputs: list[CalculationInput] | None = None,
 ) -> InstanceGraph:
     """Extract and elaborate one loaded model through the sole evidence bridge."""
     if extractor.diagnostics is None:
@@ -364,6 +381,7 @@ def elaborate_loaded_extractor(
             inventory=inventory,
             validation_diagnostics=extractor.diagnostics.validation,
             writes=writes,
+            calculation_inputs=calculation_inputs,
             strict=strict,
             source_referents=source_referents,
         )
