@@ -39,5 +39,5 @@ def test_model_prose_in_python_literals(tmp_path: Path):
             if isinstance(n, ast.keyword) and n.arg == "description"
         ]
     outputs = execute_sealed_package(package, name, tmp_path / "runner")["result"].outputs
-    assert outputs["Meter__test__meter__full_kw"].root == 12.0
-    assert outputs["Meter__test__meter__half_kw"].root == 6.0
+    assert outputs["Meter__test__meter__full_kw"] == 12.0
+    assert outputs["Meter__test__meter__half_kw"] == 6.0
