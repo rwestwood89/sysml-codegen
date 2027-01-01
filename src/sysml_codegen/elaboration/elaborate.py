@@ -1316,7 +1316,7 @@ class _ExactElaborator:
             None,
             reference,
             None,
-            f"{problem}Declare each memberDeclare each member beside the "
+            f"{problem}Declare each member beside the "
             f"collection as a part that subsets it, `part {member} : {type_name} :> "
             f"{collection_name} {{ ... }}`. A list is accepted only on the collection's own "
             "declaration, naming exactly those parts once each by their bare names, with no "
