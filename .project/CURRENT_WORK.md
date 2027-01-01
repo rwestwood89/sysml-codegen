@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Parameter schema names](../docs/architecture/reference/20-module-registry-generation.md) must remain distinct in the registry. A pair of input files such as `case1.sysml` and `case_1.sysml` is refused before writing when both require `Case1Params`. Both `check` and `generate` also name the selected file when multiple aliases expose one output.
+
 - [Python schema checks](research/20261231-calculation-coverage.md) catch a changed field, alias, type or default before sealing. Quoted descriptions and Windows paths round-trip through generated Python.
 
 - [SysIDE comparison](research/20270101-parser-trial.md) retains 0.8.4. Version 0.11.0 reproduced all seven dc3 packages but refused five existing fixtures that use the output name result.

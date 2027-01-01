@@ -65,11 +65,22 @@ def residual_class_name_collision_error(
     from sysml_codegen.core.errors import GenerationCode
     from sysml_codegen.generation import CodeGenerationError
 
+    details = "; ".join(f"{name!r} <- {sorted(mts)}" for name, mts in sorted(residual.items()))
+    if any(source.startswith("schemas/") for sources in residual.values() for source in sources):
+        message = (
+            f"REGISTRY_CLASS_NAME_COLLISION: an input schema shares its runtime name. {details}. "
+            "Rename a design file so its parameter class has a distinct name. "
+            "For model.sysml, change the declaring package name."
+        )
+    else:
+        message = (
+            "REGISTRY_CLASS_NAME_COLLISION: module class name collision survives aliasing "
+            "(grandparent collision): "
+            + details
+            + ". The parent-segment alias cannot disambiguate these; rename one scope."
+        )
     return CodeGenerationError(
-        "REGISTRY_CLASS_NAME_COLLISION: module class name collision survives aliasing "
-        "(grandparent collision): "
-        + "; ".join(f"{name!r} <- {sorted(mts)}" for name, mts in sorted(residual.items()))
-        + ". The parent-segment alias cannot disambiguate these; rename one scope.",
+        message,
         code=GenerationCode.REGISTRY_CLASS_NAME_COLLISION,
         reason=reason,
     )
