@@ -14,8 +14,8 @@ from {{ predicates_import_path }} import _finalize_assertion, {{ predicate_fn_na
 
 class {{ input_class_name }}(BaseModel):
     """Exact input schema: one field per resolved formal."""
-{% for name in input_names %}
-    {{ name }}: float
+{% for name, kind in input_types.items() %}
+    {{ name }}: {{ kind }}
 {% endfor %}
 
 

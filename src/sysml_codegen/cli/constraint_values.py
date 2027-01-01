@@ -127,7 +127,7 @@ def _interfaces(nodes: list[ast.stmt], name: str, inputs: str, output: str) -> l
 def _assertion(
     nodes: list[ast.stmt],
     name: str,
-    inputs: list[str],
+    inputs: dict[str, str],
     package: str,
     entry: ConstraintCatalogEntry,
     plan: ConstraintGenerationPlan,
@@ -139,7 +139,7 @@ def _assertion(
         f"""from {package}.schemas.constraint_types import ConstraintEvaluation
 from {package}.modules.constraints.predicates import _finalize_assertion, {fn}""",
     )
-    fields = [f"{p}: float" for p in inputs]
+    fields = [f"{p}: {kind}" for p, kind in inputs.items()]
     body = _interfaces(nodes[2:], name, "\n".join(fields), "evaluation: ConstraintEvaluation")
     stem = name.removesuffix("Module")
     validate = ", ".join(f"{p}={p}" for p in inputs)
@@ -260,7 +260,8 @@ from simkit.core.base import ModuleBase, ModuleResult""",
             name = module.module_type.split(".")[-1]
             inputs = [inp.param_name for inp in module.inputs]
             if module.module_kind is ModuleKind.CONSTRAINT:
-                _assertion(nodes[3:], name, inputs, config.package_name, entries[module.name], plan)
+                types = {inp.param_name: inp.python_type for inp in module.inputs}
+                _assertion(nodes[3:], name, types, config.package_name, entries[module.name], plan)
             else:
                 _report(nodes[3:], name, inputs, config.package_name, catalog.fingerprint, plan)
     except (KeyError, SyntaxError, ValueError) as error:
