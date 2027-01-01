@@ -1102,7 +1102,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_TYPE_INVALID: <model>: syside.core.QualifiedName(['fx', 'Site', 'c2']) has 0 exact CalculationDefinition typings [root-0/model.sysml:7] (reason: elaboration_usage_definition_typing_count)",
+    "message": "Model failed exact-route validation: SI_TYPE_INVALID: <model>: fx::Site::c2 has 0 exact CalculationDefinition typings [root-0/model.sysml:7] (reason: elaboration_usage_definition_typing_count)",
     "refusal": {
      "items": [
       {
@@ -1120,7 +1120,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_TYPE_INVALID: <model>: syside.core.QualifiedName(['fx', 'Site', 'c']) has 0 exact CalculationDefinition typings [root-0/model.sysml:6] (reason: elaboration_usage_definition_typing_count)",
+    "message": "Model failed exact-route validation: SI_TYPE_INVALID: <model>: fx::Site::c has 0 exact CalculationDefinition typings [root-0/model.sysml:6] (reason: elaboration_usage_definition_typing_count)",
     "refusal": {
      "items": [
       {
