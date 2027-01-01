@@ -1408,14 +1408,14 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EDGE_DANGLING: <instance-graph>: root occurrence has no package display metadata (reason: graph_root_occurrence_package_missing)",
+    "message": "Model failed exact-route validation: SI_PART_OWNER_UNSUPPORTED: <model>: reference='fx::Site::it::rk': Cannot expand a part inside fx::Site::it. A part occurrence requires a package or part owner. [root-0/model.sysml:6] (reason: part_owner_unsupported)",
     "refusal": {
      "items": [
       {
-       "code": "ElaborationCode.SI_EDGE_DANGLING",
-       "reason": "SiteReason.GRAPH_ROOT_OCCURRENCE_PACKAGE_MISSING",
-       "source_file": null,
-       "source_line": null
+       "code": "ElaborationCode.SI_PART_OWNER_UNSUPPORTED",
+       "reason": "SiteReason.PART_OWNER_UNSUPPORTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 6
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"

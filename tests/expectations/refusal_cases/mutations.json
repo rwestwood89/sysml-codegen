@@ -307,7 +307,7 @@
     "sysml_codegen/elaboration/graph.py::InstanceGraph._expression_reference_count::unrecognized::UnsupportedExpressionIRError::1": [
       "push-down-sum-shape__sequence_argument"
     ],
-    "sysml_codegen/elaboration/graph.py::InstanceGraph._validate_occurrences::coded::SI_EDGE_DANGLING::1": [
+    "sysml_codegen/elaboration/occurrence.py::build_occurrence_index.add_usage::coded::SI_PART_OWNER_UNSUPPORTED::1": [
       "candidate-es-002__part_inside_item_usage__attribute_value"
     ],
     "sysml_codegen/elaboration/identity.py::declaration_id_for::coded-fixed::SI_ID_MISSING|SI_ID_UNSTABLE::1": [
