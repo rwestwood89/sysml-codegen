@@ -33,7 +33,7 @@ from tests.helpers.refusal_cases import cases
 pytestmark = requires_license
 
 #: A case the generator builds.
-BUILDS_CASE = "anonymous-declaration__attribute_usage"
+BUILDS_CASE = "anonymous-declaration__item_usage"
 #: A case refused by ``prepare``'s last step.
 REFUSED_CASE = "output-naming__param_field_collision"
 BASE = refusal_records.load()

@@ -368,36 +368,58 @@ def constraint_inputs(
 
 
 def source_values(loaded: LiveLoad) -> dict[str, Any]:
-    """Reconcile source value sites in one strict live elaboration."""
-    writes: list[AttributeWrite] = []
-    inputs: list[FormalInput] = []
-    defaults: dict[DeclarationId, DefinitionDefault] = {}
-    bodies: dict[DeclarationId, Body] = {}
-    constraints = ConstraintInputs()
-    memberships: list[Membership] = []
-    graph = elaborate_loaded_extractor(
-        loaded.extractor,
-        model_paths=loaded.model_paths,
-        source_referents=loaded.source_referents,
-        strict=True,
-        writes=writes,
-        calculation_inputs=inputs,
-        definition_defaults=defaults,
-        calculation_members=bodies,
-        constraint_inputs=constraints,
-        memberships=memberships,
-    )
-    return explain_values(
-        loaded.extractor.model,
-        graph,
-        lambda raw: _lookup_referent(raw, loaded.source_referents),
-        writes,
-        inputs,
-        defaults,
-        bodies,
-        constraints,
-        memberships,
-    )
+    """Return the comparison even if it stops construction of the graph."""
+    report: dict[str, Any] = {}
+    try:
+        elaborate_loaded_extractor(
+            loaded.extractor,
+            model_paths=loaded.model_paths,
+            source_referents=loaded.source_referents,
+            strict=True,
+            source_report=report,
+        )
+    except ElaborationDiagnosticError:
+        # The bridge supplies this report only after the ordinary graph checks.
+        if not report:
+            raise
+    return report
+
+
+def _require_accounted(report: dict[str, Any]) -> None:
+    """The report already carries portable names and locations from this load."""
+    results = report["results"]
+    problems = []
+    for kind, section in (("assignment", report), ("result", results)):
+        for row in section["values"]:
+            if row["status"] in {"inconsistent", "unaccounted"}:
+                problems.append(
+                    (
+                        row["status"],
+                        kind if row["name"] else f"anonymous {row.get('kind', kind)} {kind}",
+                        row["name"] or row.get("owner"),
+                        row["file"],
+                        row["line"],
+                    )
+                )
+    for missing in results["missing"]:
+        problems.append(("missing", "constraint", missing, None, None))
+    if problems:
+        raise ElaborationDiagnosticError(
+            tuple(
+                Diagnostic(
+                    code=ElaborationCode.SI_EVIDENCE_INCOMPLETE,
+                    consumer=None,
+                    consumer_display="source-values",
+                    reason=SiteReason.SOURCE_VALUE_UNACCOUNTED,
+                    param_name=None,
+                    detail=f"{status} {kind} for {name or '<anonymous>'}",
+                    reference=name,
+                    source_file=path,
+                    source_line=line,
+                )
+                for status, kind, name, path, line in problems
+            )
+        )
 
 
 def attribute_writes(
@@ -455,6 +477,7 @@ def elaborate_loaded_extractor(
     calculation_members: dict[DeclarationId, Body] | None = None,
     constraint_inputs: ConstraintInputs | None = None,
     memberships: list[Membership] | None = None,
+    source_report: dict[str, Any] | None = None,
 ) -> InstanceGraph:
     """Extract and elaborate one loaded model through the sole evidence bridge."""
     if extractor.diagnostics is None:
@@ -468,6 +491,14 @@ def elaborate_loaded_extractor(
         # occurrence problem.
         inventory = build_expression_evidence_inventory(extractor.model)
         calc_definitions = extractor.extract_calculation_definitions()
+        # Collect all six kinds on this graph. Preserve explicit empty containers
+        # supplied by the more detailed inspection commands.
+        writes = [] if writes is None else writes
+        calculation_inputs = [] if calculation_inputs is None else calculation_inputs
+        calculation_members = {} if calculation_members is None else calculation_members
+        definition_defaults = {} if definition_defaults is None else definition_defaults
+        constraint_inputs = ConstraintInputs() if constraint_inputs is None else constraint_inputs
+        memberships = [] if memberships is None else memberships
         graph = _build_instance_graph(
             extractor.model,
             calc_definitions,
@@ -563,6 +594,24 @@ def elaborate_loaded_extractor(
 
     _rewrite_sources_as_referents(graph, source_referents)
     _rewrite_exclusion_locations(graph)
+    if not strict and graph.diagnostics:
+        # A caller inspecting an already refused partial graph must see its
+        # original diagnostics. Its value records need not be complete.
+        return graph
+    report = explain_values(
+        extractor.model,
+        graph,
+        lambda raw: _lookup_referent(raw, source_referents),
+        writes,
+        calculation_inputs,
+        definition_defaults,
+        calculation_members,
+        constraint_inputs,
+        memberships,
+    )
+    if source_report is not None:
+        source_report.update(report)
+    _require_accounted(report)
     return graph
 
 

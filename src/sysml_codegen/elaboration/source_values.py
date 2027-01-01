@@ -33,6 +33,66 @@ def _operand(feature: Any) -> bool:
     )
 
 
+def _annotation(feature: Any) -> tuple[str | None, str | None] | None:
+    """An assignment directly on a metadata usage belongs to the annotation.
+
+    Data consumers can read it from the live model. It is not a port or a generated
+    calculation. Never exempt an entire subtree underneath metadata.
+    """
+    parent = semantic_owner(feature)
+    if type(parent).__name__ != "MetadataUsage" or feature.owner != parent:
+        return None
+    declarations = [
+        target
+        for relation, target in feature.heritage
+        if SysideAdapter.is_instance(relation, "Redefinition")
+    ]
+    if (
+        len(declarations) != 1
+        or type(semantic_owner(declarations[0])).__name__ != "MetadataDefinition"
+    ):
+        return None
+    name, _ = authored_site(declarations[0])
+    owner, _ = authored_site(semantic_owner(parent))
+    return name, owner
+
+
+def _excluded_member(feature: Any, bodies: Mapping[DeclarationId, Body]) -> dict[str, str] | None:
+    """Identify declaration-only data and statements in existing manual stubs."""
+    parent = semantic_owner(feature)
+    if parent is None or feature.owner != parent:
+        return None
+    kind = type(parent).__name__
+    if (
+        type(feature).__name__ == "AttributeUsage"
+        and feature.declared_name
+        and kind in {"ItemDefinition", "AttributeDefinition", "RequirementDefinition"}
+    ):
+        return dict(role="definition_member", status="not_projected", kind=kind)
+    if (
+        type(feature).__name__ == "ReferenceUsage"
+        and feature.declared_name
+        and feature.qualified_name is None
+        and kind == "CalculationDefinition"
+    ):
+        body = bodies.get(DeclarationId(SysideAdapter.element_id(parent)))
+        if (
+            body is not None
+            and body.compilation.overall_compilability.value == "manual_required"
+            and any(
+                not body.members[k].has_value and body.members[k].name == feature.declared_name
+                for k in body.compilation.declared_output_ids
+            )
+        ):
+            return dict(
+                role="manual_calculation",
+                status="manual_required",
+                kind=kind,
+                output=feature.declared_name,
+            )
+    return None
+
+
 def explain_values(
     model: Any,
     graph: InstanceGraph,
@@ -116,11 +176,18 @@ def explain_values(
     operands = 0
     for uid, feature in features.items():
         links = relationships[uid]
+        annotation = None
         if len(links) != 1 or visible.get(uid) not in links.values():
             status = "inconsistent"
         elif _operand(feature):
             operands += 1
             continue
+        elif uid not in evidence and (annotation := _annotation(feature)) is not None:
+            status = "recorded"
+            evidence[uid].append(dict(role="metadata", status="annotation"))
+        elif uid not in evidence and (excluded := _excluded_member(feature, bodies)) is not None:
+            status = "omitted"
+            evidence[uid].append(excluded)
         elif uid not in evidence:
             status = "unaccounted"
             # Match only exact action and state elements reported by the live route.
@@ -140,6 +207,8 @@ def explain_values(
         counts[status] += 1
         name, place = authored_site(feature)
         owner, _ = authored_site(semantic_owner(feature))
+        if annotation is not None:
+            name, owner = annotation
         if not name:
             name = dotted_name(feature) or None
         rows.append(

@@ -24,7 +24,7 @@ from tests.helpers.refusal_cases import cases
 pytestmark = requires_license
 
 #: The case ``scripts/refusal_records.py`` patched; it builds at the base commit.
-BUILDS_CASE = "anonymous-declaration__attribute_usage"
+BUILDS_CASE = "anonymous-declaration__item_usage"
 
 FAILURES = {
     "CodeGenerationError": CodeGenerationError(

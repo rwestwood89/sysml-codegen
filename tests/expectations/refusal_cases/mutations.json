@@ -427,6 +427,9 @@
     ],
     "sysml_codegen/extraction/calculation_inventory.py::_unsupported::coded-fixed::SI_EVIDENCE_INCOMPLETE::1": [
       "calc-def-member__second_value"
+    ],
+    "sysml_codegen/orchestration/elaborated_pipeline.py::_require_accounted::coded::SI_EVIDENCE_INCOMPLETE::1": [
+      "anonymous-declaration__attribute_usage"
     ]
   },
   "unwitnessed": {

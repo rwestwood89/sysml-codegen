@@ -9,8 +9,15 @@
     "description": "an anonymous attribute usage `attribute : Real = 2.0;`: a kind the generator does not index"
   },
   "generator": {
-    "outcome": "generated",
-    "codes": [],
-    "reasons": []
+    "outcome": "refused",
+    "codes": [
+      "SI_EVIDENCE_INCOMPLETE"
+    ],
+    "reasons": [
+      "source_value_unaccounted"
+    ],
+    "witnesses": [
+      "sysml_codegen/orchestration/elaborated_pipeline.py::_require_accounted::coded::SI_EVIDENCE_INCOMPLETE::1"
+    ]
   }
 }
