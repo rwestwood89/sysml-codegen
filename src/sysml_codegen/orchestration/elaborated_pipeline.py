@@ -34,6 +34,7 @@ from sysml_codegen.elaboration import (
     GraphValidationError,
     project,
 )
+from sysml_codegen.elaboration.attribute_writes import AttributeWrite, explain
 from sysml_codegen.elaboration.diagnostics import ElaborationInvariantError, SiteReason
 from sysml_codegen.elaboration.elaborate import (
     _build_instance_graph,
@@ -63,6 +64,7 @@ __all__ = [
     "FailedLoad",
     "LiveLoad",
     "LoadFailureKind",
+    "attribute_writes",
     "build_elaborated_pipeline",
     "elaborate_admitted_sources",
     "elaborate_live_load",
@@ -318,12 +320,26 @@ def _elaborate_admitted_sources(
     return graph
 
 
+def attribute_writes(loaded: LiveLoad) -> dict[str, Any]:
+    """Use the ordinary live route. Publish nothing until strict validation finishes."""
+    writes: list[AttributeWrite] = []
+    graph = elaborate_loaded_extractor(
+        loaded.extractor,
+        model_paths=loaded.model_paths,
+        source_referents=loaded.source_referents,
+        strict=True,
+        writes=writes,
+    )
+    return explain(graph, writes, lambda raw: _lookup_referent(raw, loaded.source_referents))
+
+
 def elaborate_loaded_extractor(
     extractor: SysMLDataExtractor,
     *,
     model_paths: Sequence[Path],
     source_referents: Mapping[str, str],
     strict: bool,
+    writes: list[AttributeWrite] | None = None,
 ) -> InstanceGraph:
     """Extract and elaborate one loaded model through the sole evidence bridge."""
     if extractor.diagnostics is None:
@@ -342,6 +358,7 @@ def elaborate_loaded_extractor(
             calc_definitions,
             inventory=inventory,
             validation_diagnostics=extractor.diagnostics.validation,
+            writes=writes,
             strict=strict,
             source_referents=source_referents,
         )

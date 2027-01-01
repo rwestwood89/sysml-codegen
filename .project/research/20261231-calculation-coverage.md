@@ -125,3 +125,15 @@ Read each generated wrapper from disk and compare its argument forwarding, valid
 Check each newly written implementation against the compiler's ordered steps, outputs and scalar helper. A newly written manual stub must still raise the missing implementation error. Preserving an existing implementation leaves the owner responsible for its body. If several occurrences share one file, a later decision to preserve a class already written in this run does not exempt it from checking.
 
 The [tests](../../tests/conformance/test_generated_equations.py) alter files after rendering and also change the writer's output directly. None of these checks executes generated code or proves the expression compiler, shared scalar helper or manually retained body correct. A directory re-seal cannot reconstruct the compiler inputs. Run fresh generation for these checks.
+
+## Live attribute writers on 1 January 2027
+
+A three-cell pack and a spare pack both start at 2 W per cell. A single override writes 5 W to every cell of the first pack. The earlier check detected a wrong value at a recorded target. It accepted three injected errors in the list of targets itself. Omitting the entire override, omitting one cell or exchanging one of the targets with a cell of the spare pack all left plausible values.
+
+Before trusting that list, reconstruct its expected members from the anonymous source declarations, the owner occurrences, containment addresses and slots. Match each source, owner and target exactly once. Enumerate the owner scopes before looking at the graph nodes so that a missing graph node cannot shorten the expected list. Keep the existing check of the winner and its expression on top of this. The [target tests](../../tests/conformance/test_writer_audit.py) include an extra duplicate that used to fail later as a conflict.
+
+Run `uv run sysml-codegen attribute-writes --models tests/fixtures/default_count/c_dotted_count` to inspect the result. The count declared on line 6 has a superseding write on line 11. The effective value is 3 and sets the array count. Each of the three capacity values has a separate reader edge to the calculation of total capacity. Its result feeds the energy alias.
+
+The report covers the named attribute slots of packages and parts, their overrides and inactive writes from part owners with no occurrences. It keeps the exact ID for every resolved target and identifies anonymous writers by source location, owner and path. The writer's session-local UUID stays out of the JSON. A strict live elaboration has to succeed before anything is published.
+
+The report stops at the instance graph. A value with no direct reader can be a result, documentation, a count or an unused input. A reference to an alias tells us which alias reads the value. It cannot by itself tell us whether that alias will be used in a selected package. Calculation formals, membership lists and inactive definitions of other kinds need their own records. The address resolver, source classification and occurrence indexes are still shared. A defective shared selector may affect both checks. A v6 snapshot cannot reconstruct losing writers.

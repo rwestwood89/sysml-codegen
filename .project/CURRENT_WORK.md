@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- The [attribute report](research/20261231-calculation-coverage.md) shows which default or override wins per occurrence. Live elaboration checks that dotted writes reach every intended slot, including arrays. Use `sysml-codegen attribute-writes --models PATH` for the JSON report.
+
 - [Generated equations](research/20261231-calculation-coverage.md) are checked before sealing. This covers wrapper argument order, result unpacking, emitted assignments and returns. Preserved owner implementations remain outside the body check.
 
 - [Selected outputs](research/20261231-calculation-coverage.md) now keep a constraint report even when no assessment can run. Both full and selected projections check parameter values and wiring against the instance graph before generation.
