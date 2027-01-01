@@ -36,7 +36,7 @@ from agentic_mbse.sysml.syside_adapter import SysideAdapter
 from sysml_codegen.core.errors import CodeGenerationError, SysMLParsingError
 from sysml_codegen.core.models import AutoImplContext, AutoImplOutput, AutoImplStep
 from sysml_codegen.core.type_mapping import QUALIFIED_SYSML_TO_PYTHON
-from sysml_codegen.elaboration.attribute_writes import AttributeWrite, WriteSite
+from sysml_codegen.elaboration.attribute_writes import AttributeWrite, CalculationInput, WriteSite
 from sysml_codegen.elaboration.diagnostics import (
     ElaborationInvariantError,
     ManualStubNotice,
@@ -469,6 +469,7 @@ def _build_instance_graph(
     strict: bool = True,
     source_referents: Mapping[str, str] | None = None,
     writes: list[AttributeWrite] | None = None,
+    calculation_inputs: list[CalculationInput] | None = None,
 ) -> InstanceGraph:
     """Resolve a live model into one typed instance graph without public conversion.
 
@@ -489,6 +490,7 @@ def _build_instance_graph(
         strict=strict,
         source_referents=source_referents,
         writes=writes,
+        calculation_inputs=calculation_inputs,
     ).run()
 
 
@@ -765,8 +767,10 @@ class _ExactElaborator:
         strict: bool,
         source_referents: Mapping[str, str] | None = None,
         writes: list[AttributeWrite] | None = None,
+        calculation_inputs: list[CalculationInput] | None = None,
     ) -> None:
         self._writes = writes
+        self._input_report = calculation_inputs
         self._model = model
         self._inventory = inventory
         self._strict = strict
@@ -3732,62 +3736,116 @@ class _ExactElaborator:
             pending.consumer.inputs[pending.port] = edge
 
     def _audit_calculation_inputs(self) -> None:
-        """Check the source-to-port relation even if collection lost a whole binding.
-
-        The completed input dictionaries can be mutually consistent even if one
-        authored input disappeared from all three. Start from each live usage
-        instead. A redefined usage is replaced as a whole by the selected usage.
-        """
+        """Check the selected usage before trusting its otherwise valid input bindings."""
+        candidates: dict[tuple[ScopeId, FeatureSlotId], list[Any]] = defaultdict(list)
         for usage in SysideAdapter.elements_of_type(self._model, "CalculationUsage"):
-            usage_id = declaration_id_for(usage)
-            scopes = self._attachment(semantic_owner(usage))[0]
-            for scope in scopes:
-                node = self._calcs.get((scope, usage_id))
-                if node is None or self._graph.calcs.get(node.node_id) is not node:
-                    self._unaccounted_input(usage, scope, "missing calculation")
-                    continue
-                if node.declaration_id != usage_id:
-                    continue
-                definition = self._typed_definition(usage, "CalculationDefinition")
-                expected = {
-                    self._slots.slot_of(declaration_id_for(member)): member
-                    for member in self._own_inputs(usage)
-                }
-                formals = self._effective_input_formals(definition)
-                for slot, formal in formals.items():
-                    member = expected.get(slot)
-                    source = member if member is not None else self._feature(formal)
-                    key = declaration_id_for(source)
-                    port = ConsumerPortId(node.node_id, key)
-                    extracted = self._calculation_input_attribute(node, formal)
-                    name = display_name(
-                        str(extracted.name or getattr(source, "name", None) or "input")
+            slot = self._slots.slot_of(declaration_id_for(usage))
+            scopes, _ = self._attachment(semantic_owner(usage))
+            if not scopes and self._input_report is not None:
+                for member in self._own_inputs(usage):
+                    self._input_report.append(
+                        CalculationInput(self._write_site(member), "inactive")
                     )
-                    metadata = node.input_metadata.get(port)
-                    if (
-                        node.input_names.get(port) != name
-                        or metadata is None
-                        or metadata.python_type != extracted.python_type
-                    ):
-                        self._unaccounted_input(source, scope, "wrong or missing input port")
-                        continue
-                    raw = getattr(source, "feature_value_expression", None)
-                    if member is None or raw is None:
-                        if key not in node.unbound_formals or port in node.inputs:
-                            self._unaccounted_input(source, scope, "missing unbound formal")
-                        if member is None and raw is not None:
-                            ir = extract_expression_ir(raw)
-                            modeled = resolve_modeled_default(
-                                serialize_expression(ir) if ir is not None else None
+            for scope in scopes:
+                candidates[scope, slot].append(usage)
+
+        for (scope, slot), attached in candidates.items():
+            writers = [
+                slot_writer(x, is_root=declaration_id_for(x) == slot.root_declaration)
+                for x in attached
+            ]
+            result = writer_precedence(writers, (), self._writer_scope(scope))
+            if len(result.winners) != 1:
+                self._unaccounted_input(attached[0], scope, "no unique calculation")
+            usage = result.winners[0].element
+            chosen = declaration_id_for(usage)
+            node_id = NodeId(NodeKind.CALCULATION, scope, chosen)
+            node = self._graph.calcs.get(node_id)
+            if (
+                node is None
+                or node.node_id != node_id
+                or node.scope != scope
+                or node.declaration_id != chosen
+            ):
+                self._unaccounted_input(usage, scope, "wrong or missing calculation")
+            definition = self._typed_definition(usage, "CalculationDefinition")
+            if node.calculation_definition_id != declaration_id_for(definition):
+                self._unaccounted_input(usage, scope, "wrong calculation definition")
+            for candidate in attached:
+                declaration = declaration_id_for(candidate)
+                if self._calcs.get((scope, declaration)) is not node:
+                    self._unaccounted_input(candidate, scope, "wrong calculation occurrence")
+                if declaration != chosen and self._input_report is not None:
+                    for member in self._own_inputs(candidate):
+                        self._input_report.append(
+                            CalculationInput(
+                                self._write_site(member),
+                                "superseded",
+                                node_id,
+                                self._write_site(usage),
                             )
-                            if (
-                                metadata.default_value != modeled.value
-                                or metadata.unit != modeled.unit_text
-                                or metadata.unresolved_default_kind != modeled.unresolved_node_kind
-                            ):
-                                self._unaccounted_input(source, scope, "default does not match")
-                        continue
-                    self._audit_bound_input(source, scope, raw, node.inputs.get(port))
+                        )
+            self._audit_selected_inputs(usage, scope, definition, node)
+
+    def _audit_selected_inputs(
+        self, usage: Any, scope: ScopeId, definition: Any, node: CalcNode
+    ) -> None:
+        expected = {
+            self._slots.slot_of(declaration_id_for(member)): member
+            for member in self._own_inputs(usage)
+        }
+        formals = self._effective_input_formals(definition)
+        for slot, formal in formals.items():
+            member = expected.get(slot)
+            source = member if member is not None else self._feature(formal)
+            key = declaration_id_for(source)
+            port = ConsumerPortId(node.node_id, key)
+            extracted = self._calculation_input_attribute(node, formal)
+            name = display_name(str(extracted.name or getattr(source, "name", None) or "input"))
+            metadata = node.input_metadata.get(port)
+            if (
+                node.input_names.get(port) != name
+                or metadata is None
+                or metadata.python_type != extracted.python_type
+            ):
+                self._unaccounted_input(source, scope, "wrong or missing input port")
+                continue
+            raw = getattr(source, "feature_value_expression", None)
+            if self._input_report is not None:
+                declared = self._feature(formal)
+                default = getattr(declared, "feature_value_expression", None) is not None
+                if member is not None:
+                    status = "binding" if raw is not None else "blank"
+                else:
+                    status = "default" if default else "required"
+                self._input_report.append(
+                    CalculationInput(
+                        self._write_site(source),
+                        status,
+                        node.node_id,
+                        self._write_site(usage),
+                        name,
+                        self._write_site(declared),
+                        default,
+                    )
+                )
+            if member is None or raw is None:
+                if key not in node.unbound_formals or port in node.inputs:
+                    self._unaccounted_input(source, scope, "missing unbound formal")
+                if member is None and raw is not None:
+                    ir = extract_expression_ir(raw)
+                    modeled = resolve_modeled_default(
+                        serialize_expression(ir) if ir is not None else None
+                    )
+                    if (
+                        metadata.default_value != modeled.value
+                        or type(metadata.default_value) is not type(modeled.value)
+                        or metadata.unit != modeled.unit_text
+                        or metadata.unresolved_default_kind != modeled.unresolved_node_kind
+                    ):
+                        self._unaccounted_input(source, scope, "default does not match")
+                continue
+            self._audit_bound_input(source, scope, raw, node.inputs.get(port))
 
     def _own_inputs(self, usage: Any) -> list[Any]:
         """The inputs view also lists inherited formals. Retain distinct local writes."""

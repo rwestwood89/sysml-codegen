@@ -47,6 +47,8 @@ uv run sysml-codegen attribute-writes --models tests/fixtures/default_count/c_do
 
 Both forms return `attribute-writes/2`. Find a channel in `modules[].outputs`, then pass it as a target. Repeat `--target` to combine selections. Each module lists its inputs, including literal bindings and library defaults, and whether it belongs to the selection. The generator includes the checks needed for the constraint report even if they use other calculations.
 
+Add `--calculation-inputs` with or without a target for `attribute-writes/3`. Each record in `calculation_inputs` locates the authored input and distinguishes a binding, a definition default, a required input, a blank declaration or an inactive or superseded usage input. An effective row includes the projected binding. A superseded row identifies the replacement usage. See [the source checks and limits](.project/research/20261231-calculation-coverage.md#calculation-input-sources).
+
 On effective writes, `projection` shows what the value becomes. The three capacities are selected parameters. The count controls how many cells exist, so it has `sets_count: true` and `role: no_parameter`. The energy alias names an output. Input aliases share their target's parameter and report whether that target is selected. See [report limits](.project/research/20261231-calculation-coverage.md#trace-a-selection). Run `check` separately for package readiness.
 
 ## The study layer

@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from sysml_codegen.core.qualified_names import sanitize_name
 from sysml_codegen.elaboration.graph import (
     CalcNode,
     ConstraintNode,
@@ -191,3 +192,56 @@ def explain_projection(
         writes=rows,
         modules=bindings,
     )
+
+
+@dataclass(frozen=True)
+class CalculationInput:
+    """A local input or an effective formal, recorded only on live source loads."""
+
+    source: WriteSite
+    status: str
+    target: NodeId | None = None
+    usage: WriteSite | None = None
+    port: str | None = None
+    formal: WriteSite | None = None
+    default_written: bool = False
+
+
+def explain_inputs(
+    document: dict[str, Any], records: Iterable[CalculationInput], portable: Callable[[str], str]
+) -> dict[str, Any]:
+    """Only effective ports join to projected inputs. Replacements can have other formals."""
+
+    def site(value: WriteSite) -> dict[str, Any]:
+        return dict(file=portable(value.file), line=value.line, owner=value.owner, name=value.name)
+
+    modules = {m["node"]: m for m in document["modules"] if m["node"] is not None}
+    rows = []
+    for item in records:
+        row: dict[str, Any] = dict(source=site(item.source), status=item.status)
+        if item.target is not None and item.usage is not None:
+            key = item.target.to_wire()
+            module = modules[key]
+            row.update(
+                node=key,
+                module=module["module"],
+                selected=module["selected"],
+                usage=site(item.usage),
+            )
+            if item.port is not None and item.formal is not None:
+                name = sanitize_name(item.port)
+                (binding,) = (b for b in module["inputs"] if b["port"] == name)
+                row.update(
+                    formal=site(item.formal), default_written=item.default_written, binding=binding
+                )
+        rows.append(row)
+    rows.sort(
+        key=lambda r: (
+            r["source"]["file"],
+            r["source"]["line"],
+            r["source"]["name"],
+            r.get("node", ""),
+            r["status"],
+        )
+    )
+    return dict(document, format="attribute-writes/3", calculation_inputs=rows)

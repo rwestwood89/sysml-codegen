@@ -154,7 +154,12 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
                 prepare.log_refused(prepare.refused_at_construction(loaded.error))
                 return 1
             document = json.dumps(
-                attribute_writes(loaded, projected=args.project, targets=args.target),
+                attribute_writes(
+                    loaded,
+                    calculation_inputs=args.calculation_inputs,
+                    projected=args.project,
+                    targets=args.target,
+                ),
                 sort_keys=True,
                 indent=2,
                 allow_nan=False,
@@ -424,6 +429,11 @@ def main() -> None:
         action="append",
         metavar="OUTPUT",
         help="Trace an output and required checks. Repeat to select more. Implies --project",
+    )
+    writers.add_argument(
+        "--calculation-inputs",
+        action="store_true",
+        help="Include definition defaults and usage bindings. Implies --project",
     )
     writers.set_defaults(func=cmd_attribute_writes)
 
