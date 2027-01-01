@@ -118,3 +118,49 @@ def test_port_consumption(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault
     monkeypatch.setattr(_ExactElaborator, "_resolve_bindings", change)
     with pytest.raises(ElaborationDiagnosticError, match="unaccounted input"):
         elaborate(extractor.model, definitions)
+
+
+@pytest.mark.parametrize("mistake", ["omit", "partial", "duplicate", "redirect"])
+def test_dotted_targets_checked_against_source_not_just_applied_list(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mistake: str
+) -> None:
+    (tmp_path / "model.sysml").write_text("""package SourceTargets {
+        private import ScalarValues::*;
+        part def Cell { attribute power : Real default 2.0; }
+        part def Pack { part cells : Cell[3]; }
+        part pack : Pack { :>> cells.power = 5.0; }
+        part spare : Pack;
+    }""")
+    extractor = SysMLDataExtractor([tmp_path])
+    assert extractor.load_models()
+    definitions = extractor.extract_calculation_definitions()
+    graph = elaborate(extractor.model, definitions)
+    assert sorted(a.value for a in graph.attrs.values()) == [2.0] * 3 + [5.0] * 3
+    apply = _ExactElaborator._apply_dotted_redefinitions
+    resolve = _ExactElaborator._resolve_semantic_reference
+
+    def damage(self):
+        if mistake == "omit":
+            return {}
+        rows = apply(self)
+        if mistake == "duplicate":
+            first = next(iter(rows.values()))
+            first.append(first[0])
+        return rows
+
+    def change(self, *args, **kwargs):
+        edges = resolve(self, *args, **kwargs)
+        if mistake == "partial":
+            return edges[1:]
+        if mistake == "redirect":
+            from sysml_codegen.elaboration.graph import NodeRef
+
+            target = next(a for a in self._graph.attrs.values() if "spare" in a.display_path)
+            return edges[1:] + [NodeRef(target.node_id)]
+        return edges
+
+    monkeypatch.setattr(_ExactElaborator, "_apply_dotted_redefinitions", damage)
+    monkeypatch.setattr(_ExactElaborator, "_resolve_semantic_reference", change)
+    with pytest.raises(ElaborationDiagnosticError, match="dotted target") as caught:
+        elaborate(extractor.model, definitions)
+    assert "power" in str(caught.value)

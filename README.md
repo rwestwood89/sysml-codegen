@@ -28,6 +28,16 @@ uv run sysml-codegen generate --from-snapshot path/to/instance_graph_snapshot.js
 
 The generated package includes schemas, input JSON, module wrappers, implementations, pipeline YAML, and semantic/physical contracts. Preserve completed implementations with `--overwrite --preserve-handwritten`; use `--smart-regen` for signature-aware regeneration. Units written on values remain parser facts; declaration comments are human documentation and do not supply generated units.
 
+## Which attribute value wins?
+
+```bash
+uv run sysml-codegen attribute-writes --models tests/fixtures/default_count/c_dotted_count
+```
+
+The [example model](tests/fixtures/default_count/c_dotted_count/model.sysml) declares a default count of two. The car replaces it with three. The JSON on standard output links each superseded write to the source that wins for that occurrence. Look for `sets_count` and the three distinct cell capacities. The command needs live source and SysIDE. A failed model produces diagnostics on standard error and exits with status 1.
+
+Each row names a source file, line, owner and attribute. A write from a part with no instances is `inactive`. An `effective` row lists the graph node, literal value where applicable and immediate readers. A `superseded` row shares the target node with its effective writer. A result can have no readers. This command covers package and part attributes through elaboration. Run `check` separately for projection and package readiness.
+
 ## The study layer
 
 sysml-codegen also ships the study layer: a `run-study` skill for Claude Code and Codex, a study-policy template, and the tools a study calls. A project that generates a package with sysml-codegen and runs it with teax can run a parameter study on it, from intake to a committed record. For each package it studies, the project writes five pieces: an annex, a study-package manifest, an axis declaration, a route and an oracle (the installed runbook's "What a package annex supplies" says what each holds). Nothing else is copied in.

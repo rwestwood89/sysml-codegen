@@ -13,6 +13,7 @@ import argparse
 import json
 import logging
 import sys
+from contextlib import redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -127,6 +128,35 @@ def run_check(request: CheckRequest) -> prepare.Prepared | prepare.Refused:
         if problem is not None:
             generator = destination.destination_refused(problem)
     return generator
+
+
+def cmd_attribute_writes(args: argparse.Namespace) -> int:
+    """Print the source write report from one live elaboration."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    try:
+        from sysml_codegen.orchestration.elaborated_pipeline import (
+            FailedLoad,
+            attribute_writes,
+            load_live_models,
+        )
+    except ImportError as error:
+        logger.error("Live source inspection needs agentic-mbse and SysIDE. %s", error)
+        return 1
+    # Some SysIDE diagnostics use print. Reserve stdout for the complete document.
+    try:
+        with redirect_stdout(sys.stderr):
+            loaded = load_live_models([args.models])
+            if isinstance(loaded, FailedLoad):
+                prepare.log_refused(prepare.refused_at_construction(loaded.error))
+                return 1
+            document = json.dumps(
+                attribute_writes(loaded), sort_keys=True, indent=2, allow_nan=False
+            )
+    except Exception as error:
+        prepare.log_refused(prepare.refused_at_construction(error))
+        return 1
+    print(document)
+    return 0
 
 
 def cmd_snapshot(args: argparse.Namespace) -> int:
@@ -367,6 +397,15 @@ def main() -> None:
     check_parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose logging")
     check_parser.set_defaults(func=cmd_check)
 
+    writers = subparsers.add_parser(
+        "attribute-writes",
+        help="Show live attribute writers, overrides and direct graph readers as JSON",
+    )
+    writers.add_argument(
+        "--models", "-m", required=True, type=Path, help="Live SysML model directory or file"
+    )
+    writers.set_defaults(func=cmd_attribute_writes)
+
     # Snapshot subcommand — capture a versioned snapshot from live models (D5)
     snap_parser = subparsers.add_parser(
         "snapshot", help="Capture a sealed v6 instance-graph snapshot from live models"
@@ -422,9 +461,7 @@ def main() -> None:
     install_parser.set_defaults(func=cmd_install_commands)
 
     # Study subcommand — run one installed study tool; everything after the tool name is its own
-    study_parser = subparsers.add_parser(
-        "study", help="Run a study tool or check a frozen record"
-    )
+    study_parser = subparsers.add_parser("study", help="Run a study tool or check a frozen record")
     study_parser.add_argument("tool", choices=STUDY_TOOLS, help="The study tool to run")
     study_parser.add_argument(
         "args", nargs=argparse.REMAINDER, help="Arguments passed unchanged to the tool"

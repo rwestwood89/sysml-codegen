@@ -36,6 +36,7 @@ from agentic_mbse.sysml.syside_adapter import SysideAdapter
 from sysml_codegen.core.errors import CodeGenerationError, SysMLParsingError
 from sysml_codegen.core.models import AutoImplContext, AutoImplOutput, AutoImplStep
 from sysml_codegen.core.type_mapping import QUALIFIED_SYSML_TO_PYTHON
+from sysml_codegen.elaboration.attribute_writes import AttributeWrite, WriteSite
 from sysml_codegen.elaboration.diagnostics import (
     ElaborationInvariantError,
     ManualStubNotice,
@@ -467,6 +468,7 @@ def _build_instance_graph(
     validation_diagnostics: Sequence[Any],
     strict: bool = True,
     source_referents: Mapping[str, str] | None = None,
+    writes: list[AttributeWrite] | None = None,
 ) -> InstanceGraph:
     """Resolve a live model into one typed instance graph without public conversion.
 
@@ -486,6 +488,7 @@ def _build_instance_graph(
         inventory=inventory,
         strict=strict,
         source_referents=source_referents,
+        writes=writes,
     ).run()
 
 
@@ -761,7 +764,9 @@ class _ExactElaborator:
         inventory: ExpressionEvidenceInventory,
         strict: bool,
         source_referents: Mapping[str, str] | None = None,
+        writes: list[AttributeWrite] | None = None,
     ) -> None:
+        self._writes = writes
         self._model = model
         self._inventory = inventory
         self._strict = strict
@@ -801,6 +806,7 @@ class _ExactElaborator:
             }
         )
         self._model_features: set[UUID] = set()
+        self._dotted_sources: dict[UUID, Any] = {}
         self._elements = self._stable_elements()
         self._scope_display: dict[ScopeId, str] = {
             occurrence.occurrence_id: occurrence.display_path
@@ -995,6 +1001,8 @@ class _ExactElaborator:
         ):
             self._model_features.add(SysideAdapter.element_id(element))
             if getattr(element, "qualified_name", None) is None:
+                if is_dotted_value_redefinition(element):
+                    self._dotted_sources[SysideAdapter.element_id(element)] = element
                 continue
             result[declaration_id_for(element)] = element
         for type_name in (
@@ -1642,6 +1650,77 @@ class _ExactElaborator:
             self._apply_dotted_writers(self._graph.attrs[node_id], reaching[node_id])
         return reaching
 
+    def _write_site(self, feature: Any) -> WriteSite:
+        owner = semantic_owner(feature)
+        name = getattr(feature, "qualified_name", None)
+        dotted = name is None
+        if dotted:
+            paths = []
+            for relationship in feature.owned_redefinitions:
+                endpoint = getattr(relationship, "redefined_feature", None)
+                if endpoint is not None and relationship_has_path(endpoint):
+                    path = exact_path_from_relationship(endpoint)
+                    paths.append(".".join([path.root.element_name, *path.resolved_member_names]))
+            name = ", ".join(sorted(paths))
+        return WriteSite(
+            *self._source_location(feature), str(owner.qualified_name), str(name), dotted
+        )
+
+    def _audit_dotted_targets(self, dotted: dict[NodeId, list[_DottedWriter]]) -> None:
+        """Reconstruct the required target slots before trusting the application list.
+
+        Look up address scopes directly. Filtering those scopes through existing
+        nodes would conceal a missing member of an array. The resolved address and
+        occurrence index remain shared with the normal reference resolver.
+        """
+        expected: dict[tuple[NodeId, UUID, ScopeId], Any] = {}
+        for uid, feature in self._dotted_sources.items():
+            if uid in self._membership_dotted:
+                continue
+            scopes, reason = self._attachment(semantic_owner(feature))
+            if not scopes:
+                if self._writes is not None and reason == "owner_has_no_occurrences":
+                    self._writes.append(AttributeWrite(self._write_site(feature), "inactive"))
+                continue
+            for relationship in getattr(feature, "owned_redefinitions", ()) or ():
+                endpoint = getattr(relationship, "redefined_feature", None)
+                if endpoint is None or not relationship_has_path(endpoint):
+                    continue
+                ref = self._exact_reference(exact_path_from_relationship(endpoint))
+                leaf = self._elements[ref.leaf_id]
+                slot = self._slots.slot_of(ref.leaf_id)
+                address, offset = self._reference_address(ref, leaf)
+                for owner in scopes:
+                    targets = self._occurrences.resolve_address(
+                        address,
+                        self._domain_for_address(address, owner, explicit=True),
+                        plural=True,
+                        written_from=offset,
+                    )
+                    if not targets:
+                        self._unaccounted_value(owner, leaf, feature, "no dotted target")
+                    for scope in targets:
+                        expected[NodeId(NodeKind.ATTRIBUTE, scope, slot), uid, owner] = feature
+
+        for target, rows in dotted.items():
+            for row in rows:
+                key = (target, SysideAdapter.element_id(row.feature), row.owner_scope)
+                if expected.pop(key, None) is None:
+                    self._unaccounted_value(
+                        target.scope,
+                        self._elements[self._exact_reference(row.path).leaf_id],
+                        row.feature,
+                        "extra dotted target",
+                    )
+        for (target, _, _), feature in expected.items():
+            slot = cast(FeatureSlotId, target.declaration)
+            self._unaccounted_value(
+                target.scope,
+                self._elements[slot.root_declaration],
+                feature,
+                "missing dotted target",
+            )
+
     def _audit_value_writers(self, dotted: dict[NodeId, list[_DottedWriter]]) -> None:
         """Reconcile authored attribute writes against the completed occurrence graph.
 
@@ -1651,6 +1730,7 @@ class _ExactElaborator:
         recorded before the dotted pass changed any node. Only the winner supplies
         a value. Every other attached write is accounted for by that same winner.
         """
+        self._audit_dotted_targets(dotted)
         candidates: dict[tuple[ScopeId, FeatureSlotId], list[Any]] = defaultdict(list)
         for declaration, feature in self._elements.items():
             if getattr(feature, "feature_value_expression", None) is None:
@@ -1662,7 +1742,10 @@ class _ExactElaborator:
             base = self._elements.get(slot.root_declaration)
             if base is None or not SysideAdapter.is_instance(base, "AttributeUsage"):
                 continue
-            for scope in self._attachment(semantic_owner(feature))[0]:
+            scopes, reason = self._attachment(semantic_owner(feature))
+            if self._writes is not None and reason == "owner_has_no_occurrences":
+                self._writes.append(AttributeWrite(self._write_site(feature), "inactive"))
+            for scope in scopes:
                 candidates[scope, slot].append(feature)
         for target in dotted:
             if isinstance(target.declaration, FeatureSlotId):
@@ -1695,6 +1778,23 @@ class _ExactElaborator:
             attr = self._graph.attrs.get(target)
             calc_id = NodeId(NodeKind.CALCULATION, scope, slot)
             calc = self._graph.calcs.get(calc_id)
+            if self._writes is not None:
+                selected = self._write_site(winner)
+                counted = (scope, slot) in self._occurrences.count_writers()
+                for candidate in (*writers, *overrides):
+                    source = candidate.element
+                    if getattr(source, "feature_value_expression", None) is None:
+                        continue
+                    active = SysideAdapter.element_id(source) == SysideAdapter.element_id(winner)
+                    self._writes.append(
+                        AttributeWrite(
+                            self._write_site(source),
+                            "effective" if active else "superseded",
+                            calc_id if calc is not None else target,
+                            selected,
+                            counted,
+                        )
+                    )
             if expression is None or literal is not None or is_literal_node(expression):
                 if literal is None and expression is not None:
                     literal = extract_literal_value(expression)
