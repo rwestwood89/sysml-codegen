@@ -524,6 +524,7 @@ def _seal_package(
     final on disk before ``seal_package`` runs, and ``package_contract.json`` is written
     last, never in its own coverage.
     """
+    from sysml_codegen.cli.package_values import check_package_values
     from sysml_codegen.contracts import (
         DEFAULT_COVERAGE_POLICY,
         build_generation_manifest,
@@ -534,6 +535,7 @@ def _seal_package(
     from sysml_codegen.contracts.serialize import write_contract_json
 
     ensure_package_tree_is_link_free(config.output_path)
+    check_package_values(graph, config)
     contracts_dir = config.output_path / "contracts"
     contracts_dir.mkdir(parents=True, exist_ok=True)
 
