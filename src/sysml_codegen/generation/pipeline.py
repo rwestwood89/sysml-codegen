@@ -275,6 +275,18 @@ def _build_alias_filename_map(output_aliases: list[OutputAlias]) -> dict[str, st
     return filenames
 
 
+def shared_output_files(graph: ComputationGraph) -> list[tuple[str, str, list[str]]]:
+    """Report each shared exit once, using the same choice as the full CLI pipeline."""
+    filenames = _build_alias_filename_map(graph.output_aliases)
+    exits = {out.channel_name for module in graph.modules for out in module.outputs}
+    others: dict[str, set[str]] = {}
+    for alias in graph.output_aliases:
+        channel = alias.canonical_channel
+        if channel in exits and alias.output_filename != filenames[channel]:
+            others.setdefault(channel, set()).add(alias.output_filename)
+    return [(channel, filenames[channel], sorted(others[channel])) for channel in sorted(others)]
+
+
 def _build_exit_points(
     modules: list[PipelineModule],
     alias_filenames: dict[str, str],

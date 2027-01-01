@@ -128,6 +128,16 @@ def log_generator_answer(generator: Prepared | Refused) -> None:
     if isinstance(generator, Refused):
         log_refused(generator)
     else:
+        from sysml_codegen.generation.pipeline import shared_output_files
+
+        for channel, filename, others in shared_output_files(generator.graph):
+            logger.warning(
+                "Output channel %r has multiple names. The pipeline uses %r. "
+                "No separate files are written for %s.",
+                channel,
+                filename,
+                ", ".join(map(repr, others)),
+            )
         logger.info(f"Generator: builds ({len(generator.graph.modules)} modules)")
 
 

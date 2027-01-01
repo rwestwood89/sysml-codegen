@@ -216,6 +216,10 @@ from `graph.output_aliases` (`_build_alias_filename_map`, first-wins over the
 INV-5-sorted list if one channel carries two names — M4) and passes it to
 `_build_exit_points`, which applies the override per channel (both in
 `generation/pipeline.py`).
+When several names expose one channel, `check` and `generate` issue one warning
+that lists the chosen filename and all other distinct candidate filenames. Both
+commands use the same selection as the generated pipeline. All names remain
+available in `graph.output_aliases`.
 The map is policy at the call site; `_build_exit_points` just applies it. Template:
 the exit-point `outputs:` block in `pipeline_yaml.jinja2` renders
 `{{ exit.name }}: {{ exit.type }} {{ exit.filename }}`.
