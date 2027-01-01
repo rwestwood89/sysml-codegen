@@ -531,6 +531,10 @@ def _import_simkit() -> Any:
 def build_summary(package_root: Path, manifest_path: Path, identity_path: Path,
                   store_paths: list[Path], sample_size: int, explicit_seed, argv) -> dict:
     simkit = _import_simkit()
+    # Validate the entire list before opening the first SQLite database.
+    for store_path in store_paths:
+        if not store_path.is_file():
+            raise VerifyError(f"--store must name an existing study database file: {store_path}")
 
     loaded = manifest_mod.load(manifest_path)
     manifest_mod.assert_package_identity(loaded, package_root)

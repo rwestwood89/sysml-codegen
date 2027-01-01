@@ -391,18 +391,13 @@ The shipped runbook (`src/sysml_codegen/assets/skills/run-study/runbook.md`) has
 
 The shipped contract for a package's route names `execute_baseline` and then "whatever runs the study's points" (`runbook.md:261`). A route that fixes its grid in code therefore satisfies the contract and still defeats step 7's rule that the window is chosen after the oracle scan (`runbook.md:83`). Requiring the point runner to take step 7's window would change study semantics, so the decision is not an implementer's. This restates dry-run finding F-DR2, whose recorded cause was wrong: the neutral fixture's route already has a points entry, `run_points` (`tests/fixtures/study_station/studies/study_route.py:44`); the dry run fixed its grid because its brief named only `execute_baseline` and `run_grid` (`evidence/dry-run/brief.md:29`). Source: audit F4.
 
-### [INTEGRATE-CALLER-ERROR-AS-SEAM-FAULT] `integrate` reports two caller mistakes as `seam-internal-error` — unscheduled `[AGENT]`, inherited
+### [INTEGRATE-CALLER-ERROR-AS-SEAM-FAULT] Report caller input errors at the relevant gate
 
-Both paths fail closed, but each says "the seam broke" for a caller's error:
+Completed 2027-01-01. Gate 4 reports `input-invalid` for an unreadable or malformed census. A well-formed census whose entries differ from the package still receives `census-stale`. A missing or unusable `executed_under.store_id` in the baseline result now reaches the existing gate 7 `could_not_run` path with the document and field named. [Regression cases](../../tests/study/test_invalid_study_inputs.py) cover both paths and preserve a genuine drift refusal.
 
-- A `--census-file` that is valid JSON of the wrong shape, or lacks `derived_against_semantic_fingerprint`, raises `KeyError` or `TypeError` in gate 4 (`src/sysml_codegen/study/integrate.py:1206-1221`). The catch-all at `:1621` returns `seam-internal-error`, exit 2.
-- A baseline result without `executed_under.store_id` raises `KeyError` at `:1298`, which escapes the `ToolError`-only handler at `:1350`, also exit 2.
+### [VERIFY-MISSING-STORE-TRACEBACK] Refuse an absent study database
 
-Both are byte-faithful to fusion-tea `b06585709`, so the fix is a behaviour change and was kept out of the move. The audit's proposed mapping: gate 4 `input-invalid` for the census, gate 7 `could_not_run` for the baseline result. The `index` mypy override on `integrate` is what hides them (see the next item). Source: audit F5.
-
-### [VERIFY-MISSING-STORE-TRACEBACK] `verify` crashes on a missing store instead of refusing — unscheduled `[AGENT]`, inherited
-
-Given a `--store` path that does not exist, `verify` lets teax's store open raise an uncaught `sqlite3.OperationalError` rather than refusing with a `ToolError` that names the path. It still fails closed (non-zero exit, no summary written), but the message is a traceback. Found by the Item 3 rehearsal's step 8b (fusion-tea record `20260929-magnet-material-comparison`, whose stores are not committed). Byte-faithful to fusion-tea `b06585709`, so the fix is a behaviour change kept out of the move: check the store path exists before opening it, and refuse naming it.
+Completed 2027-01-01. After checking TEAx availability, `verify` checks every `--store` argument before opening the first file. A missing file or directory argument returns exit 1 and names the path. The [station test](../../tests/execution/test_study_station.py) checks that the command creates neither a database nor a summary.
 
 ### [READ-COVERAGE-STALE-BYTECODE] Gate 7 refuses a route whose bytecode cache is stale — unscheduled `[AGENT]`, inherited
 
@@ -415,7 +410,7 @@ When a route module's `__pycache__/*.pyc` is older than its source, the observed
 - `disallow_untyped_defs = false` (all eight): 29 untyped defs (read_coverage 12, verify 12, preflight 3, integrate 2). Looseness only; checking their bodies found nothing beyond the codes below.
 - `identity` `attr-defined`: `.get` on `object` at `:262`, unreachable because the contract is validated first.
 - `indicators` `arg-type`, `no-any-return`: `arg-type` at `:617` (a `None` key, guarded at `:618`) and `:903`; `no-any-return` at `:134`. Looseness.
-- `integrate` `index`, `no-any-return`: `:1210-1221` and `:1298` hide the two real misreports in [INTEGRATE-CALLER-ERROR-AS-SEAM-FAULT]; `:1169` and `:1388-1389` are looseness over validated documents.
+- `integrate` `index`, `no-any-return`: `:1210-1221` and `:1298` covered historical input errors resolved by [INTEGRATE-CALLER-ERROR-AS-SEAM-FAULT]; `:1169` and `:1388-1389` are looseness over validated documents.
 - `manifest` `no-any-return`: `:402`, over a schema-validated manifest.
 - `preflight` `arg-type`, `assignment`, `attr-defined`: seven guarded `arg-type` sites at `:383-417`, `assignment` at `:313`, and `attr-defined` at `:126` and `:136`. The last two are real but cosmetic: a non-object `model_contract.json` gives an `AttributeError` traceback, still exit 1 with no document.
 - `verify` `index`: `:507`, after the contract is asserted at `:500`.
