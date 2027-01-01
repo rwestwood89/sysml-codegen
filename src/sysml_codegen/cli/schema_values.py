@@ -110,6 +110,8 @@ def check_schema_values(graph: ComputationGraph, root: Path) -> None:
                 options["alias"] = entry.qualified_name
             if entry.default_value is not None:
                 options["default"] = entry.default_value
+                if entry.python_type in {"int", "bool"}:
+                    options["validate_default"] = True
             fields.append((name, dict(annotation=entry.python_type, arguments=(), options=options)))
         check(
             f"schemas/{group.name}.py",

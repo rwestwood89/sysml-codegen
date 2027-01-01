@@ -11,13 +11,13 @@ class {{ class_name }}(BaseModel):
 {% if field.default is none %}
     {{ field.name }}: {{ field.type }} = Field(alias="{{ field.alias }}", description="{{ field.description }}")
 {% else %}
-    {{ field.name }}: {{ field.type }} = Field(default={{ field.default }}, alias="{{ field.alias }}", description="{{ field.description }}")
+    {{ field.name }}: {{ field.type }} = Field(default={{ field.default }}, {% if field.type in ["int", "bool"] %}validate_default=True, {% endif %}alias="{{ field.alias }}", description="{{ field.description }}")
 {% endif %}
 {% else %}
 {% if field.default is none %}
     {{ field.name }}: {{ field.type }} = Field(description="{{ field.description }}")
 {% else %}
-    {{ field.name }}: {{ field.type }} = Field(default={{ field.default }}, description="{{ field.description }}")
+    {{ field.name }}: {{ field.type }} = Field(default={{ field.default }}, {% if field.type in ["int", "bool"] %}validate_default=True, {% endif %}description="{{ field.description }}")
 {% endif %}
 {% endif %}
 {% endfor %}
