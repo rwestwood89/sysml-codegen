@@ -14,6 +14,7 @@ from typing import Any
 import jinja2
 
 from sysml_codegen.core.qualified_names import params_field_name
+from sysml_codegen.generation.python_text import doc_content, string_content
 from sysml_codegen.resolution.models import ParameterGroup
 
 logger = logging.getLogger(__name__)
@@ -89,6 +90,9 @@ def generate_all_derived_schemas(
         # The rows were checked for colliding field names before anything was written
         # (``refuse_param_field_collisions``, the parameter-field step of ``prepare``).
         fields = parameter_field_rows(group)
+        for field in fields:
+            field["alias"] = string_content(field["alias"])
+            field["description"] = string_content(field["description"])
 
         # Build description from source file
         description = f"Parameters from {group.source_file}."
@@ -96,7 +100,7 @@ def generate_all_derived_schemas(
         # Build template context
         context = {
             "class_name": group.class_name,
-            "description": description,
+            "description": doc_content(description),
             "fields": fields,
         }
 

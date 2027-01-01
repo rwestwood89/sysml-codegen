@@ -19,6 +19,7 @@ import jinja2
 
 from sysml_codegen.core.errors import CodeGenerationError, GenerationCode
 from sysml_codegen.generation.module_paths import module_python_path
+from sysml_codegen.generation.python_text import doc_content, string_content
 from sysml_codegen.resolution.models import ComputationGraph, ModuleOutput, PipelineModule
 
 
@@ -139,12 +140,12 @@ def _build_stencil_context_from_graph(
     return {
         "function_name": f"run_{module.calc_def_name.lower()}",
         "calc_name": module.calc_def_name,
-        "sysml_source": f"{module.source_file}:{module.source_line}",
-        "sysml_expressions": calc_expressions,
+        "sysml_source": string_content(f"{module.source_file}:{module.source_line}"),
+        "sysml_expressions": [doc_content(expr) for expr in calc_expressions],
         "input_params": input_params,
         "output_names": output_names,
         "return_type": return_type,
-        "docstring": _build_stub_docstring_from_graph(module),
+        "docstring": doc_content(_build_stub_docstring_from_graph(module)),
         "input_class_name": f"{base_name}Input",
         "module_name": module.calc_def_name.lower(),
         "module_import_path": module_import_path,
