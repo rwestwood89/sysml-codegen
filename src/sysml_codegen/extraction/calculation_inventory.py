@@ -21,7 +21,7 @@ def _unsupported(definition: str, member: Any, issue: str) -> NoReturn:
     name = getattr(member, "name", None) or "<anonymous>"
     raise ExactExtractionError(
         f"Calculation {definition} cannot represent {name!r}: {issue}",
-        reference=f"{definition}::{name}",
+        reference=str(member.qualified_name or f"{definition}::{name}"),
         location=SysideAdapter.get_source_location(member),
         reason=SiteReason.EXTRACTION_CALC_MEMBER_UNSUPPORTED,
     )
@@ -39,6 +39,18 @@ def _mismatch(owner: Any, issue: str) -> NoReturn:
 
 def _check_body(owner: Any, features: list[Any], data: CalculationDefinitionData) -> None:
     definition = str(owner.qualified_name)
+    # A calculation can replace a prefix of its parent's parameters by position.
+    # The remaining parameters, local values and defaults are absent from the
+    # owned-feature payload. Only the implicit SysML library base is supported.
+    for relationship in owner.owned_specializations:
+        if not relationship.is_implied:
+            parent = getattr(relationship.general, "qualified_name", None)
+            _unsupported(
+                definition,
+                owner,
+                f"explicit calculation specialization of {parent} requires inherited "
+                "parameters and defaults. Declare a standalone calculation instead.",
+            )
     names: dict[UUID, str] = {}
     inputs: dict[UUID, str] = {}
     outputs: dict[UUID, str] = {}

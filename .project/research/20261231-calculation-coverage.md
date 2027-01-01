@@ -237,3 +237,11 @@ The [source check](../../src/sysml_codegen/extraction/calculation_inventory.py) 
 Admit a named scalar reference local with a value just like a typed attribute local. It can feed another expression or remain visible as unused. Reject a two-way port because the package cannot preserve both directions. Refuse an assignment that collides with an already valued result. Give the member name and location. Keep the established manual implementation path for a single assignment after a result with no inline expression. The compiler still has no expression for that result and cannot produce an automatic implementation.
 
 The source check covers direct scalar calculation members at live elaboration. It relies on the loaded model's feature and owner views. It does not prove that parsing preserved all text, check inherited bodies, prove handwritten implementations, or reprocess sealed snapshots. Input defaults and occurrence bindings have separate checks. The broader unread-values item remains open.
+
+## Explicit calculation specialization
+
+On 1 January the parent calculation in the [regression test](../../tests/conformance/test_calculation_inventory.py) declares an input, a local and two outputs named cost and tax. The child redeclares one input and one output. The SysIDE parameter sequence for the child is x, y, tax and the library result. Only x and y appeared in the extracted child. Compilation reported success without tax. Another case referencing the parent's fee failed later as a dangling edge.
+
+Reject an explicit specialization on a calculation definition during the live inventory check. Report the child location and the parent. Generating only owned ports loses obligations. Appending the parent's ports would duplicate the ones redefined by position. To support this shape we need effective parameter identity, replacement of inherited defaults and local references in the child's context. The automatic library base remains supported. A part that inherits a calculation usage remains subject to the existing occurrence rules.
+
+Rebuild old snapshots from source. The member check cannot recover an inheritance edge omitted from serialized evidence.

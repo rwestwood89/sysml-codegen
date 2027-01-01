@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Calculation inheritance](research/20261231-calculation-coverage.md#explicit-calculation-specialization) now stops live generation for explicit calculation specialization. The previous projection lost inherited outputs. Part inheritance remains supported.
+
 - [Authored calculation bodies](research/20261231-calculation-coverage.md#check-the-authored-calculation-before-compilation) are checked against the loaded feature index. Named reference locals enter the member report. A two-way port or second assignment on a valued result now stops live generation with a source location.
 
 - [Calculation members](research/20261231-calculation-coverage.md#calculation-members) now show dependencies, unread inputs and intermediate values, assignment and return positions and which checks use the same sources. Use `attribute-writes --models PATH --calculation-members`.
