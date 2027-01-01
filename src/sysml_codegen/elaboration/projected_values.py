@@ -25,7 +25,13 @@ from sysml_codegen.elaboration.graph import (
     NodeRef,
     ProducerRef,
 )
-from sysml_codegen.elaboration.identity import ExpressionPortId, NodeId, OccurrenceId, OutputPortId
+from sysml_codegen.elaboration.identity import (
+    ConsumerPortId,
+    ExpressionPortId,
+    NodeId,
+    OccurrenceId,
+    OutputPortId,
+)
 from sysml_codegen.resolution.models import (
     ComputationGraph,
     EntryPoint,
@@ -83,6 +89,20 @@ def _check_inputs(
             or type(value.default_value) is not type(meta.default_value)
         ):
             return f"missing or changed input {site}"
+        if isinstance(node, ConstraintNode):
+            formal = value.formal_identity
+            provenance = meta.formal_provenance
+            if (
+                not isinstance(port, ConsumerPortId)
+                or provenance is None
+                or provenance.declaration_id != port.formal
+                or formal is None
+                or formal.raw_name != provenance.raw_name
+                or formal.qualified_name != provenance.qualified_name
+            ):
+                return f"changed constraint formal {site}"
+        elif value.formal_identity is not None:
+            return f"unexpected constraint formal {site}"
         edge = node.inputs.get(port)
         if isinstance(edge, ProducerRef):
             channel = _channel(graph, edge.target)

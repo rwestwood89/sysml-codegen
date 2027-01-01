@@ -51,6 +51,8 @@ Add `--calculation-inputs` with or without a target for `attribute-writes/3`. Ea
 
 Use `--definition-defaults` for `attribute-writes/4`. It includes the previous input report and a `definition_defaults` list. Each declared calculation input default links to all effective ports by declaration ID, including overrides. An empty list of uses means it reaches no effective port. See [the report and integer precision checks](.project/research/20261231-calculation-coverage.md#defaults-on-calculation-definitions).
 
+Use `sysml-codegen constraint-inputs --models PATH` to trace checks. The [constraint report](.project/research/20261231-calculation-coverage.md#constraint-inputs) lists every constraint usage, including those with no instances, and connects each assessed input to its source and any declared default. Repeat `--target OUTPUT` to mark a selection.
+
 Use `uv run sysml-codegen membership-lists --models tests/fixtures/membership_list/list_with_subsets` to see which server occurrences correspond to a written list. The [live membership report](.project/research/20261231-calculation-coverage.md#membership-lists) shows the source and effective declaration, including replacements and lists without instances. Any unmatched entry stops the command before it prints JSON.
 
 On effective writes, `projection` shows what the value becomes. The three capacities are selected parameters. The count controls how many cells exist, so it has `sets_count: true` and `role: no_parameter`. The energy alias names an output. Input aliases share their target's parameter and report whether that target is selected. See [report limits](.project/research/20261231-calculation-coverage.md#trace-a-selection). Run `check` separately for package readiness.

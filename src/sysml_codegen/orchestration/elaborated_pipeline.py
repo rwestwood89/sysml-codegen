@@ -36,10 +36,12 @@ from sysml_codegen.elaboration import (
 )
 from sysml_codegen.elaboration.attribute_writes import (
     AttributeWrite,
-    CalculationInput,
+    ConstraintInputs,
     DefinitionDefault,
+    FormalInput,
     Membership,
     explain,
+    explain_constraints,
     explain_inputs,
     explain_memberships,
     explain_projection,
@@ -75,6 +77,7 @@ __all__ = [
     "LiveLoad",
     "LoadFailureKind",
     "attribute_writes",
+    "constraint_inputs",
     "membership_lists",
     "build_elaborated_pipeline",
     "elaborate_admitted_sources",
@@ -343,6 +346,24 @@ def membership_lists(loaded: LiveLoad) -> dict[str, Any]:
     return explain_memberships(records, lambda raw: _lookup_referent(raw, loaded.source_referents))
 
 
+def constraint_inputs(
+    loaded: LiveLoad,
+    *,
+    targets: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    report = ConstraintInputs()
+    graph = elaborate_loaded_extractor(
+        loaded.extractor,
+        model_paths=loaded.model_paths,
+        source_referents=loaded.source_referents,
+        strict=True,
+        constraint_inputs=report,
+    )
+    return explain_constraints(
+        graph, report, lambda raw: _lookup_referent(raw, loaded.source_referents), targets
+    )
+
+
 def attribute_writes(
     loaded: LiveLoad,
     *,
@@ -353,9 +374,7 @@ def attribute_writes(
 ) -> dict[str, Any]:
     """Use the ordinary live route. Publish nothing until strict validation finishes."""
     writes: list[AttributeWrite] = []
-    records: list[CalculationInput] | None = (
-        [] if calculation_inputs or definition_defaults else None
-    )
+    records: list[FormalInput] | None = [] if calculation_inputs or definition_defaults else None
     defaults: dict[DeclarationId, DefinitionDefault] | None = {} if definition_defaults else None
     graph = elaborate_loaded_extractor(
         loaded.extractor,
@@ -383,8 +402,9 @@ def elaborate_loaded_extractor(
     source_referents: Mapping[str, str],
     strict: bool,
     writes: list[AttributeWrite] | None = None,
-    calculation_inputs: list[CalculationInput] | None = None,
+    calculation_inputs: list[FormalInput] | None = None,
     definition_defaults: dict[DeclarationId, DefinitionDefault] | None = None,
+    constraint_inputs: ConstraintInputs | None = None,
     memberships: list[Membership] | None = None,
 ) -> InstanceGraph:
     """Extract and elaborate one loaded model through the sole evidence bridge."""
@@ -407,6 +427,7 @@ def elaborate_loaded_extractor(
             writes=writes,
             calculation_inputs=calculation_inputs,
             definition_defaults=definition_defaults,
+            constraint_inputs=constraint_inputs,
             memberships=memberships,
             strict=strict,
             source_referents=source_referents,

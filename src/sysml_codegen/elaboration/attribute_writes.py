@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sysml_codegen.core.qualified_names import sanitize_name
@@ -195,7 +195,7 @@ def explain_projection(
 
 
 @dataclass(frozen=True)
-class CalculationInput:
+class FormalInput:
     """A local input or an effective formal, recorded only on live source loads."""
 
     source: WriteSite
@@ -215,9 +215,69 @@ class DefinitionDefault:
     literal: float | int | bool | None
 
 
+@dataclass
+class ConstraintInputs:
+    inputs: list[FormalInput] = field(default_factory=list)
+    defaults: dict[DeclarationId, DefinitionDefault] = field(default_factory=dict)
+    inactive: dict[DeclarationId, list[WriteSite]] = field(default_factory=dict)
+
+
+def explain_constraints(
+    graph: InstanceGraph,
+    report: ConstraintInputs,
+    portable: Callable[[str], str],
+    targets: Sequence[str] | None,
+) -> dict[str, Any]:
+    """Every authored usage, including uninstantiated and non-numerical constraints."""
+    document = explain_projection({"writes": []}, graph, targets)
+    details = explain_inputs(document, report.inputs, portable, report.defaults)
+    modules = {m["node"]: m for m in document["modules"] if m["node"] is not None}
+    occurrences: dict[DeclarationId, list[dict[str, Any]]] = defaultdict(list)
+    for key, node in sorted(graph.constraints.items(), key=lambda pair: pair[0].to_wire()):
+        wire = key.to_wire()
+        module = modules.get(wire)
+        occurrences[node.declaration_id].append(
+            dict(
+                node=wire,
+                path=node.display_path,
+                module=module["module"] if module else None,
+                selected=module["selected"] if module else False,
+            )
+        )
+    usages = []
+    for identity, usage in sorted(graph.constraint_usages.items()):
+        decision = usage.disposition
+        usages.append(
+            dict(
+                id=identity.to_wire(),
+                name=usage.usage_qualified_name,
+                file=usage.source_file,
+                line=usage.source_line,
+                form=usage.source_form,
+                definition=usage.definition_qualified_name,
+                negated=usage.is_negated,
+                disposition=decision.kind,
+                reason=decision.reason,
+                inapplicable=usage.inapplicability.reason if usage.inapplicability else None,
+                occurrences=occurrences[identity],
+                inactive_inputs=[
+                    dict(file=portable(item.file), line=item.line, name=item.name, owner=item.owner)
+                    for item in report.inactive.get(identity, [])
+                ],
+            )
+        )
+    return dict(
+        format="constraint-inputs/1",
+        targets=document["targets"],
+        inputs=details["calculation_inputs"],
+        definition_defaults=details["definition_defaults"],
+        usages=usages,
+    )
+
+
 def explain_inputs(
     document: dict[str, Any],
-    records: Iterable[CalculationInput],
+    records: Iterable[FormalInput],
     portable: Callable[[str], str],
     defaults: dict[DeclarationId, DefinitionDefault] | None = None,
 ) -> dict[str, Any]:
