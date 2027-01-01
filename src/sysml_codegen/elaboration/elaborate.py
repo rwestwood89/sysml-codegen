@@ -3709,8 +3709,16 @@ class _ExactElaborator:
                 if node is None or node.node_id != node_id or node.scope != scope:
                     self._unaccounted_input(usage, scope, "missing constraint occurrence")
                 metadata = self._constraint_metadata(usage, definition, association)
-                if node.declaration_id != association.usage_id or any(
-                    getattr(node, key) != value for key, value in metadata.items()
+                if (
+                    node.declaration_id != association.usage_id
+                    or node.effective_definition_id != association.effective_definition_id
+                    or node.eligibility is not Eligibility.ADMIT
+                    or node.source_form != form
+                    or node.is_negated != metadata["is_negated"]
+                    or node.predicate_ir != metadata["predicate_ir"]
+                    or node.predicate_source_key != metadata["predicate_source_key"]
+                    or node.definition_qualified_name != metadata["definition_qualified_name"]
+                    or node.usage_qualified_name != metadata["usage_qualified_name"]
                 ):
                     self._unaccounted_input(
                         usage, scope, "constraint predicate or identity changed"
