@@ -15,7 +15,7 @@ What this package supplies that no runbook step can. The runbook's § What a pac
 | Package | `<package root, project-relative>` |
 | Manifest | `<studies-dir>/manifest.json` |
 | Axis declaration | `<axis declaration, project-relative>` |
-| Route | `<route module>`: `execute_baseline`, and `<the callable that runs the study's points>`. It is one of the routes the study policy's § Execution routes names. |
+| Route | `<route module>`: `execute_baseline`, and `<callable, argument for the ordered points chosen at step 7, TEAx study ID and returned store path>`. It is one of the routes the study policy's § Execution routes names. |
 | Oracle | `<oracle module>.<callable>` and its `operand_bindings()`, as the manifest's `oracle` block names them |
 | Snapshot | `<the one *.snapshot.json beside the models root>` |
 | Census | `<the tracked entry-point census>` |

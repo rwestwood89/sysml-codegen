@@ -22,6 +22,14 @@ Not derivable from any indicator run, and disclosed in every record: monotonicit
 
 ---
 
+## Continuing a stopped study
+
+When execution stops, record the last completed step, the first blocked step, its cause, what would resolve it and what evidence is missing in § 17. A partial record is not a completed study. Keep the gate failure and any early results identifiable as such. Continue only after the cause is resolved.
+
+- **Uncommitted draft.** Keep its study ID. Check the revision, environment, package identity, manifest, input values and scope against the saved evidence. Record the resolution and the checks in § 14. Repeat the first affected step and its dependents. Use a fresh work directory for a repeated run. If these checks cannot establish what ran, repeat from the first uncertain step. Before step 15, update § 17 with the remaining omissions.
+- **Committed stop.** Leave the original files and finding IDs intact. Start a new execute record under a fresh ID. Cite the earlier ID, commit and stopping point in § 1. Copy in the original intent, the resolution and the evidence for every obligation still satisfied. Record the checks on reused evidence in § 14. Run the current gates and put their outputs in the successor. Any new store gets a fresh path. If the package changed, repeat the baseline and scan the window again. If only the choice of points changed, preserve an applicable scan and repeat the selection, execution and verification. At step 14 keep prior findings under their original IDs in the log and register new findings under the successor ID. At step 15 check and commit the successor as its own record.
+- **Committed result.** Record a correction as an addendum. A different result needs a new execute record. Administration never resumes execution or fills a gap from outside the committed record.
+
 ## Execute
 
 ### 1. Open the record and deposit the captured intake
@@ -85,9 +93,11 @@ The window is chosen after a scan, not before. Record what was scanned, what the
 A restated window — one inherited from an earlier record and re-run at a changed package — is scanned again here, not inherited as scanned: re-read its edges at the new package from an anchor that is feasible at the new package, and state each edge as caught or not caught before any point runs. The old edges were fixed by the old package's fences, and a package change that moves a fence can move the feasible region across an edge the old scan called caught.
 
 **Calls:** the package-owned oracle, per the annex
-**Deposits:** record.md § 11 Study definition and window provenance + snapshot `arms[].window`
+**Deposits:** record.md § 11 Study definition and window provenance + snapshot `arms[].window` + one prepared plan per point store in `results/`
 **Fails closed when:** the oracle is unavailable or fails to run on the candidate range
 **Annex:** `§ Oracle` and `§ Validity masks`
+
+For each prepared list, save a JSON object with exactly three fields before running any sweep points. Set `study_id` to the route's TEAx study ID and `executable_fingerprint` to `identity.digest` from step 5. Set `points` to the nonempty ordered array of entry-key objects after expansion, masking and normalization. Include all ties and any repeated controls. Save the SHA-256 of each plan in § 11 before execution. The plan file and the check receipt both belong in the snapshot artifact list. Keep the plan independent of the returned cases.
 
 ### 8. Choose the execution route and record why
 
@@ -102,9 +112,15 @@ Use a route the study policy's § Execution routes names; nothing else is a rout
 
 No hand-rolled sweep loop. Every point goes through the delivered lifecycle so that each one carries its inputs, its channels, and its per-constraint verdict into the store. The objective result and every executing constraint's status come out of this run and into the record by qualified identity — `constraint_id` and `source_local_identity`, not a short display name.
 
-**Calls:** the route prepared at step 5 and argued at step 8
+Pass the prepared points to the named runner in their saved order. Run the check below for each plan and its closed store. Compare the receipt's plan digest to § 11 and save the receipt. The check reads the store's compatibility row and matches every proposed and committed input, in commit order, to the prepared list. It requires a completed case with an evidence reference for each position. It checks neither the evidence bytes nor the independent arithmetic at step 10.
+
+```bash
+sysml-codegen study check-points --plan results/points.json --store _work/study.db
+```
+
+**Calls:** the route prepared at step 5 and argued at step 8, then `sysml-codegen study check-points`
 **Deposits:** `results/` + record.md § 3 Objective and result + § 4 Constraint outcomes
-**Fails closed when:** any point fails to evaluate; the store rejects the study definition's compatibility tuple; the package is not git-clean after the run
+**Fails closed when:** the runner cannot consume the chosen points, the plan digest changes, the check fails, any point fails to evaluate, the store rejects the study definition's compatibility tuple or the package is dirty after execution
 **Annex:** none
 
 ### 10. Verify a sample against the package-owned oracle
@@ -216,7 +232,7 @@ One file per package, in its studies directory: `<studies-dir>/DISCOVERY_LOG.md`
 
 ## The tools
 
-The study tools ship with sysml-codegen. Run each as `sysml-codegen study <tool>`; `python -m sysml_codegen.study.<tool>` is the same command. For `check-record` use the module name `check_record`.
+The study tools ship with sysml-codegen. Run each as `sysml-codegen study <tool>`; `python -m sysml_codegen.study.<tool>` is the same command. Use underscores for hyphens in module names, for example `check_points`.
 
 | Used at | Command |
 |---|---|
@@ -224,6 +240,7 @@ The study tools ship with sysml-codegen. Run each as `sysml-codegen study <tool>
 | pinning a manifest | `sysml-codegen study indicators --package DIR --print-fingerprint` |
 | step 6 | `sysml-codegen study preflight gates --package DIR --manifest FILE --groups FILE --identity FILE --baseline-result FILE [--out FILE]` |
 | any time | `sysml-codegen study preflight clean --package DIR [--out FILE]` |
+| step 9 | `sysml-codegen study check-points --plan FILE --store FILE` |
 | step 10 | `sysml-codegen study verify --package DIR --manifest FILE --identity FILE --store FILE... [--sample-size N] [--seed HEX] [--out FILE]` |
 | steps 14 and 15 | `sysml-codegen study check-record [DIRECTORY] [--findings-only or --check-files]` |
 | before a study cites a package | `sysml-codegen study integrate`, documented in `integration-guide.md` beside this file |
@@ -254,7 +271,7 @@ A study needs five pieces this runbook cannot supply, because only the package's
 | The annex, `ANNEX.md` | The package's own facts, in the four sections below. Start from `annex-template.md`. | steps 2, 5, 6, 7 and 10 |
 | The manifest | The study-package manifest: the package's identity, its pinned fingerprints, the objective catalog, the ties, the baseline point and the oracle. It validates against `study_package_manifest.v1`. `sysml-codegen study indicators --package DIR --print-fingerprint` prints its pin. | steps 3, 5, 6 and 10 |
 | The axis declaration | The candidate axes as qualified entry-key groups. It validates against `axis_declaration.v1`. | steps 2, 3 and 6 |
-| The route | A module whose `execute_baseline(out, *, package_dir, manifest_path)` runs the manifest's baseline point, writes `package_identity.json` and `baseline_result.json` under `out`, and returns a mapping whose `identity` and `baseline_result` entries are their paths; and whatever runs the study's points. The study policy's § Execution routes names it. | steps 5 and 9 |
+| The route | A module whose `execute_baseline(out, *, package_dir, manifest_path)` runs the manifest's baseline point, writes `package_identity.json` and `baseline_result.json` under `out`, and returns a mapping whose `identity` and `baseline_result` entries are their paths; and a callable accepting the ordered list selected in step 7 and identifying its TEAx store. A helper with a hard-coded grid alone is insufficient. The study policy's § Execution routes names it. | steps 5 and 9 |
 | The oracle | An independent module the manifest's `oracle` block names. Its callable takes a point (entry key to value) and returns the package's channels by name. Its `operand_bindings()` says where each constraint operand takes its value: `{constraint_id: {operand: {"kind": "input" or "channel", "key": ...}}}`. | steps 7 and 10 |
 
 The annex's four sections, cited by name in the steps above:

@@ -129,6 +129,8 @@ The rationale is recorded after the route was first exercised and gated, so it a
 
 ## 11. Study definition and window provenance
 
+`<for each prepared point list, record the file and its SHA-256 before running the list, then identify the matching step 9 receipt>`
+
 `<how the window was chosen: what was scanned, with what, and what the scan showed that fixed these bounds. The bounds themselves and their engineered|sourced provenance are snapshot values under arms[].window — do not restate them here.>`
 
 `<if engineered: state plainly that the window is engineered and what claims that costs. If sourced: name the source.>`
@@ -170,6 +172,8 @@ Each finding gets an id used verbatim in `DISCOVERY_LOG.md` as `<study-id>#<n>`.
 No snapshot content is restated here.
 
 ## 17. What this record does not contain
+
+`<if stopped, name the last completed step, first blocked step, cause, required resolution and missing evidence. Follow “Continuing a stopped study” in the runbook.>`
 
 `<every fact a reader might expect and will not find, stated rather than left to inference. Gaps in the record itself only — the glue disclosure belongs in §10 and a framing-conditional nil belongs in §6.>`
 

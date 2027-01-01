@@ -383,13 +383,13 @@ Of those 32, the 23 in the three named families (EPC 8, GA 8, LVP 9, minus REQ-E
 
 Filed by the audit fix pass of WRAP-SPLIT Item 3 (study-layer-to-codegen, branch `study-layer-to-codegen`), 2026-10-12, on the orchestrator's brief, because the item folder is deleted at close (audit F2). The audit is `01990a5:.project/active/study-layer-to-codegen/audit.md`; `evidence/` paths below are in that commit's item folder.
 
-### [STUDY-RECORD-RESUME] A resume path for a study record stopped at § 17 — unscheduled `[AGENT]`
+### [STUDY-RECORD-RESUME] Continue a stopped record
 
-The shipped runbook (`src/sysml_codegen/assets/skills/run-study/runbook.md`) has a § 17 stop rule but does not say how a stopped record resumes. Item 3's dry run hit it: the agent obeyed record immutability and started a new study id, which is defensible but costly (dry-run finding F-DR1, `evidence/dry-run/run-20261012/RESULT.md:36`). The text came over unchanged from fusion-tea's runbook, and changing the record lifecycle was outside Item 3's closed list. Source: audit F2 and its F-DR1 disposition.
+Completed 2027-01-01. [The runbook](../../src/sysml_codegen/assets/skills/run-study/runbook.md#continuing-a-stopped-study) keeps the ID for an uncommitted draft. A committed stop stays frozen and gets a successor with a fresh ID. Preserve the resolution, original intent and still applicable evidence in the successor. Recheck the gates. This keeps a reader of the stopped record able to tell exactly where execution stopped. The 12 October dry run at `01990a5` (F-DR1) used a new ID after committing the operator question in § 17.
 
-### [STUDY-ROUTE-POINT-RUNNER] The route contract leaves the point runner open — unscheduled, the owner's or orchestrator's call `[AGENT]`
+### [STUDY-ROUTE-POINT-RUNNER] Check the inputs actually run against the selected window
 
-The shipped contract for a package's route names `execute_baseline` and then "whatever runs the study's points" (`runbook.md:261`). A route that fixes its grid in code therefore satisfies the contract and still defeats step 7's rule that the window is chosen after the oracle scan (`runbook.md:83`). Requiring the point runner to take step 7's window would change study semantics, so the decision is not an implementer's. This restates dry-run finding F-DR2, whose recorded cause was wrong: the neutral fixture's route already has a points entry, `run_points` (`tests/fixtures/study_station/studies/study_route.py:44`); the dry run fixed its grid because its brief named only `execute_baseline` and `run_grid` (`evidence/dry-run/brief.md:29`). Source: audit F4.
+Completed 2027-01-01. Step 7 saves the expanded ordered points and their digest after the scan. The annex names a callable that accepts them. Step 9 checks all proposed and committed inputs against the list because a fixed grid can pass a sampled numerical check. The [station route test](../../tests/execution/test_study_station.py) exercises a different list with a repeated control and refuses the old grid under the same study ID. It uses the existing `run_points` entry omitted from the October brief (F-DR2).
 
 ### [INTEGRATE-CALLER-ERROR-AS-SEAM-FAULT] Report caller input errors at the relevant gate
 

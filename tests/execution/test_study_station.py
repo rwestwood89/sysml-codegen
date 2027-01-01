@@ -104,12 +104,19 @@ def run_verify(
     store: Path, out: Path, simkit_root: Path, *extra: str, identity_path: Path = STATION_IDENTITY
 ) -> subprocess.CompletedProcess[str]:
     argv = [
-        sys.executable, "-m", "sysml_codegen.study.verify",
-        "--package", str(STATION_PACKAGE),
-        "--manifest", str(STATION_MANIFEST),
-        "--identity", str(identity_path),
-        "--store", str(store),
-        "--out", str(out),
+        sys.executable,
+        "-m",
+        "sysml_codegen.study.verify",
+        "--package",
+        str(STATION_PACKAGE),
+        "--manifest",
+        str(STATION_MANIFEST),
+        "--identity",
+        str(identity_path),
+        "--store",
+        str(store),
+        "--out",
+        str(out),
         *extra,
     ]
     env = {**os.environ, "PYTHONPATH": str(simkit_root)}
@@ -227,9 +234,7 @@ def test_stratification_covers_every_observed_verdict_combination(
     assert sampling["sampled_rows"] >= sampling["strata_observed"]
 
 
-def test_stratification_is_a_floor_not_a_cap(
-    grid: Path, simkit_root: Path, tmp_path: Path
-) -> None:
+def test_stratification_is_a_floor_not_a_cap(grid: Path, simkit_root: Path, tmp_path: Path) -> None:
     """Asked for one row, every stratum still appears."""
     out = tmp_path / "summary.json"
     done = run_verify(grid, out, simkit_root, "--sample-size", "1")
@@ -349,8 +354,10 @@ def test_a_store_bound_to_another_identity_is_refused(grid: Path, tmp_path: Path
         package_root=package,
         sealed_fingerprint=manifest_mod.read_executable_fingerprint(package),
         allowed_modified=[
-            ("inputs/station_params.json",
-             manifest_mod.sha256_file(package / "inputs/station_params.json")),
+            (
+                "inputs/station_params.json",
+                manifest_mod.sha256_file(package / "inputs/station_params.json"),
+            ),
         ],
         adapter_sources=[
             ("studies/oracle_entry.py", manifest_mod.sha256_file(STUDIES / "oracle_entry.py")),
@@ -389,9 +396,7 @@ def test_the_stores_are_never_written(grid: Path, simkit_root: Path, tmp_path: P
 
 
 def _seal(package: Path) -> dict[str, Any]:
-    seal: dict[str, Any] = json.loads(
-        (package / "contracts" / "package_contract.json").read_text()
-    )
+    seal: dict[str, Any] = json.loads((package / "contracts" / "package_contract.json").read_text())
     return seal
 
 
@@ -438,3 +443,28 @@ def test_verify_refuses_a_missing_database_without_creating_it(
     assert str(store) in done.stderr and "Traceback" not in done.stderr
     assert not done.stdout
     assert not store.exists() and not out.exists()
+
+
+def test_check_points_distinguishes_the_chosen_window_from_a_fixed_grid(
+    route: ModuleType, grid: Path, tmp_path: Path
+) -> None:
+    from sysml_codegen.study import check_points
+
+    # A smaller window with one sensitivity-only axis and a repeated control.
+    points = [{BASIN_AREA: 8.0}, {BASIN_AREA: 10.0}, {BASIN_AREA: 8.0}]
+    plan = tmp_path / "plan.json"
+    proposal = {
+        "study_id": route.GRID_STUDY,
+        "executable_fingerprint": identity.load(STATION_IDENTITY)["identity"]["digest"],
+        "points": points,
+    }
+    plan.write_text(json.dumps(proposal))
+    _, store = route.run_points(
+        proposal["study_id"], points, package_dir=STATION_PACKAGE, work=tmp_path / "selected"
+    )
+    assert check_points.check(plan, store)["completed"] == 3
+    with pytest.raises(ValueError, match="expected 3 proposals"):
+        check_points.check(plan, grid)
+    plan.write_text(json.dumps(dict(proposal, points=[{}, *points[1:]])))
+    with pytest.raises(ValueError, match="point 1"):
+        check_points.check(plan, store)
