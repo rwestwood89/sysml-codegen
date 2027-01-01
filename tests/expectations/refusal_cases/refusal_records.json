@@ -1972,6 +1972,24 @@
     }
    }
   ],
+  "case:constraint-input__repeated_formal": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_BINDING_AMBIGUOUS: Meter__test: reference='Meter::test': constraint Meter::test binds Meter::Bound::a more than once through 'u' and 'a'. Bind each parameter once with `in :>> <parameter> = ...;` [root-0/model.sysml:7] (reason: elaboration_constraint_input_formal_repeated)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_BINDING_AMBIGUOUS",
+       "reason": "SiteReason.ELABORATION_CONSTRAINT_INPUT_FORMAL_REPEATED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 7
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:constraint-naming__generated_binding_overlap": [
    {
     "constraint_name_safety": {

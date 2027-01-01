@@ -4,7 +4,7 @@ Parse SysML v2 models, resolve their modeled occurrences, and emit executable Py
 
 ## Installation
 
-Live model checks require the SysIDE adapter in agentic-mbse revision `8afaf542` or a later revision that includes the same action, state and binding connector types.
+Live model checks require the SysIDE adapter in agentic-mbse revision `4451149c` or a later revision that includes the same action, state, binding connector, port and item types.
 
 From this repository, with `agentic-mbse` checked out beside it:
 

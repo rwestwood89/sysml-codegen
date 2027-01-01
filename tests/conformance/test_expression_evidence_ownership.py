@@ -112,6 +112,16 @@ OFF_ROUTE_PROOF = (
 # are added because their receiver is proved, never because the scan was narrowed.
 REVIEWED_ROWS: tuple[ReviewedRow, ...] = (
     ReviewedRow(
+        module="elaboration/elaborate.py",
+        function="_ExactElaborator._structural_port_binding",
+        selector="chaining_features",
+        form="getattr",
+        semantic_owner="codegen: distinguish whole-port equality from numeric endpoint bindings",
+        route_state="live",
+        closure_proof="tests/integration/test_model_coverage.py::test_binding_valued_port_refused",
+        receiver="end",
+    ),
+    ReviewedRow(
         module="extraction/binding_source.py",
         function="_relationship_segments",
         selector="chaining_features",
@@ -705,9 +715,7 @@ def _annotation_origins(module: str, annotation: ast.expr) -> set[str]:
 
     local_module = "sysml_codegen." + Path(module).with_suffix("").as_posix().replace("/", ".")
     local_classes = {
-        node.name
-        for node in ast.parse(path.read_text()).body
-        if isinstance(node, ast.ClassDef)
+        node.name for node in ast.parse(path.read_text()).body if isinstance(node, ast.ClassDef)
     }
     origins: set[str] = set()
     for node in ast.walk(annotation):
@@ -877,12 +885,12 @@ def test_collision_rows_have_provable_receiver_contracts() -> None:
     )
 
     # Each local ``item.referent`` receiver is tied to the annotated collection above.
-    assert _receiver_iterables(
-        source_module, "SourceAdmission._verify_staged_files", "item"
-    ) == {"self.files"}
-    assert _receiver_iterables(
-        source_module, "SourceAdmission.staged_to_referent", "item"
-    ) == {"self.files"}
+    assert _receiver_iterables(source_module, "SourceAdmission._verify_staged_files", "item") == {
+        "self.files"
+    }
+    assert _receiver_iterables(source_module, "SourceAdmission.staged_to_referent", "item") == {
+        "self.files"
+    }
     assert _receiver_iterables(source_module, "_admitted_membership", "item") == {"files"}
 
 
@@ -948,9 +956,7 @@ _EVASIONS = {
         "import operator\n\n\n"
         'def consume(node):\n    return operator.attrgetter("operands")(node)\n'
     ),
-    "dunder-getattribute": (
-        'def consume(node):\n    return node.__getattribute__("referent")\n'
-    ),
+    "dunder-getattribute": ('def consume(node):\n    return node.__getattribute__("referent")\n'),
     "vars-subscript": 'def consume(node):\n    return vars(node)["referent"]\n',
 }
 
@@ -1017,9 +1023,7 @@ def test_second_receiver_inside_a_reviewed_function_fails_manifest_equality() ->
     """A row proves one receiver; another receiver in that function needs its own row."""
     source = "def consume(node, untyped):\n    return node.operands, untyped.operands\n"
     found = scan_module(source, "mutant.py")
-    reviewed = {
-        SelectorRead("mutant.py", "consume", "operands", "direct", "node")
-    }
+    reviewed = {SelectorRead("mutant.py", "consume", "operands", "direct", "node")}
 
     assert found - reviewed == {
         SelectorRead("mutant.py", "consume", "operands", "direct", "untyped")

@@ -1,0 +1,23 @@
+{
+  "id": "constraint-input__repeated_formal",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      7,
+      7
+    ],
+    "description": "two distinct sources bind the same constraint input through a renamed input and a short redefinition"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_BINDING_AMBIGUOUS"
+    ],
+    "reasons": [
+      "elaboration_constraint_input_formal_repeated"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._audit_constraint_formals::coded::SI_BINDING_AMBIGUOUS::1"
+    ]
+  }
+}

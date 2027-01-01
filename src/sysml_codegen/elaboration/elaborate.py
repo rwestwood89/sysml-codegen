@@ -8,7 +8,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Never, cast
 from uuid import UUID
 
 from agentic_mbse.errors import SemanticEvidenceError
@@ -658,6 +658,42 @@ class _ExactElaborator:
                     reason=SiteReason.VALUE_MULTIPLICITY_UNSUPPORTED,
                 )
 
+    def _structural_port_binding(self, binding: Any) -> bool:
+        """Recognize a whole port at each end, without any scalar feature to solve.
+
+        A dotted endpoint is a synthetic Feature. Only its final segment
+        identifies the bound thing. In particular, a port prefix does not
+        authorize a binding between the attributes of two ports.
+        """
+        ends = list(getattr(binding, "related_features", None) or ())
+        if len(ends) != 2:
+            return False
+        for end in ends:
+            chain = list(getattr(end, "chaining_features", None) or ())
+            if any(not SysideAdapter.is_instance(f, "PartUsage") for f in chain[:-1]):
+                return False
+            port = chain[-1] if chain else end
+            if not SysideAdapter.is_instance(port, "PortUsage"):
+                return False
+            if port.feature_value_expression is not None:
+                return False
+            # SysIDE includes library features such as self on every port.
+            # Inspect all model features, including inherited and unnamed ones.
+            # Only empty items may travel over these structural connections.
+            for feature in port.features:
+                if SysideAdapter.element_id(feature) not in self._model_features:
+                    continue
+                if (
+                    not SysideAdapter.is_instance(feature, "ItemUsage")
+                    or feature.feature_value_expression is not None
+                    or any(
+                        SysideAdapter.element_id(nested) in self._model_features
+                        for nested in feature.features
+                    )
+                ):
+                    return False
+        return True
+
     def _screen_connectors(self) -> None:
         """An explicit equality does not select a source or authorize a default."""
         # In SysIDE 0.8.4 a SysML binding usage is invisible in a KerML
@@ -675,6 +711,14 @@ class _ExactElaborator:
                 context, _ = authored_site(owner)
                 if self._attachment(owner)[1] == "owner_has_no_occurrences":
                     logger.warning("inactive_binding_connector %s at %s", context, location)
+                    continue
+                if self._structural_port_binding(binding):
+                    logger.warning(
+                        "structural_port_binding %s at %s describes whole ports only. "
+                        "No flow is solved by the scalar pipeline.",
+                        context,
+                        f"{location[0]}:{location[1]}" if location else "<unknown>",
+                    )
                     continue
                 self._diagnose(
                     ElaborationCode.SI_BINDING_CONNECTOR_UNSUPPORTED,
@@ -756,6 +800,7 @@ class _ExactElaborator:
                 for occurrence in self._occurrences.occurrences()
             }
         )
+        self._model_features: set[UUID] = set()
         self._elements = self._stable_elements()
         self._scope_display: dict[ScopeId, str] = {
             occurrence.occurrence_id: occurrence.display_path
@@ -934,6 +979,7 @@ class _ExactElaborator:
             self._audit_value_writers(dotted)
             if not self._readiness:
                 self._audit_calculation_inputs()
+                self._audit_constraint_inputs()
         self._finish_readiness()
         if not self._graph.diagnostics:
             self._screen_value_cardinality()
@@ -947,6 +993,7 @@ class _ExactElaborator:
         for element in SysideAdapter.elements_of_type(
             self._model, "Feature", include_subtypes=True
         ):
+            self._model_features.add(SysideAdapter.element_id(element))
             if getattr(element, "qualified_name", None) is None:
                 continue
             result[declaration_id_for(element)] = element
@@ -3598,16 +3645,10 @@ class _ExactElaborator:
                 if node.declaration_id != usage_id:
                     continue
                 definition = self._typed_definition(usage, "CalculationDefinition")
-                expected: dict[FeatureSlotId, Any] = {}
-                for member in getattr(usage, "owned_members", None) or ():
-                    if self._direction(member) == "in":
-                        expected[self._slots.slot_of(declaration_id_for(member))] = member
-                # SysIDE may omit inputs in owned_members. Only include the
-                # usage's own inputs, not inherited definition parameters.
-                for member in getattr(usage, "inputs", None) or ():
-                    owner = semantic_owner(member)
-                    if owner is not None and SysideAdapter.element_id(owner) == usage_id.value:
-                        expected[self._slots.slot_of(declaration_id_for(member))] = member
+                expected = {
+                    self._slots.slot_of(declaration_id_for(member)): member
+                    for member in self._own_inputs(usage)
+                }
                 formals = self._effective_input_formals(definition)
                 for slot, formal in formals.items():
                     member = expected.get(slot)
@@ -3642,33 +3683,184 @@ class _ExactElaborator:
                             ):
                                 self._unaccounted_input(source, scope, "default does not match")
                         continue
-                    actual = node.inputs.get(port)
-                    expression = self._without_unit_annotation(raw)
-                    if is_literal_node(expression):
-                        value = extract_literal_value(expression)
-                        if (
-                            not isinstance(actual, LiteralInput)
-                            or type(value) is not type(actual.value)
-                            or actual.value != value
-                        ):
-                            self._unaccounted_input(source, scope, "literal does not match")
-                        continue
-                    site = self._site_for_expression(key.value, raw)
-                    uses = self._inventory.require_exact(site)
-                    if len(uses) != 1:
-                        self._unaccounted_input(source, scope, "missing exact binding evidence")
-                        continue
-                    use = uses[0]
-                    try:
-                        edges = self._resolve_semantic_reference(
-                            use.path, scope, plural=False, no_prefix=use.form == "bare"
-                        )
-                        if len(edges) != 1 or actual != self._follow_alias(edges[0], set()):
-                            self._unaccounted_input(source, scope, "wrong or missing producer")
-                    except _ReferenceResolutionError:
-                        self._unaccounted_input(source, scope, "unresolved producer")
+                    self._audit_bound_input(source, scope, raw, node.inputs.get(port))
 
-    def _unaccounted_input(self, source: Any, scope: ScopeId, detail: str) -> None:
+    def _own_inputs(self, usage: Any) -> list[Any]:
+        """The inputs view also lists inherited formals. Retain distinct local writes."""
+        members = {
+            SysideAdapter.element_id(member): member
+            for member in getattr(usage, "owned_members", None) or ()
+            if self._direction(member) == "in"
+        }
+        owner_id = SysideAdapter.element_id(usage)
+        for member in getattr(usage, "inputs", None) or ():
+            owner = semantic_owner(member)
+            if owner is not None and SysideAdapter.element_id(owner) == owner_id:
+                members[SysideAdapter.element_id(member)] = member
+        return list(members.values())
+
+    def _audit_constraint_inputs(self) -> None:
+        """Reconstruct admitted constraint operands independently of the pending queues."""
+        for usage in SysideAdapter.elements_of_type(
+            self._model, "ConstraintUsage", include_subtypes=True
+        ):
+            association = self._constraint_association(usage)
+            if association.decision.eligibility is not Eligibility.ADMIT:
+                continue
+            definition = self._typed_definition(usage, "ConstraintDefinition", required=False)
+            form = self._constraint_source_form(usage)
+            for scope in self._attachment(semantic_owner(usage))[0]:
+                node_id = NodeId(NodeKind.CONSTRAINT, scope, association.usage_id)
+                node = self._graph.constraints.get(node_id)
+                if node is None or node.node_id != node_id or node.scope != scope:
+                    self._unaccounted_input(usage, scope, "missing constraint occurrence")
+                metadata = self._constraint_metadata(usage, definition, association)
+                if (
+                    node.declaration_id != association.usage_id
+                    or node.effective_definition_id != association.effective_definition_id
+                    or node.eligibility is not Eligibility.ADMIT
+                    or node.source_form != form
+                    or node.is_negated != metadata["is_negated"]
+                    or node.predicate_ir != metadata["predicate_ir"]
+                    or node.predicate_source_key != metadata["predicate_source_key"]
+                    or node.definition_qualified_name != metadata["definition_qualified_name"]
+                    or node.usage_qualified_name != metadata["usage_qualified_name"]
+                ):
+                    self._unaccounted_input(
+                        usage, scope, "constraint predicate or identity changed"
+                    )
+                if form == "definition_typed":
+                    self._audit_constraint_formals(usage, definition, node)
+                elif form in ("inline", "requirement_constraint"):
+                    self._audit_inline_constraint(usage, node)
+
+    def _audit_constraint_formals(self, usage: Any, definition: Any, node: ConstraintNode) -> None:
+        scope = node.scope
+        written: dict[DeclarationId, Any] = {}
+        for member in self._own_inputs(usage):
+            formal = self._effective_formal_for_member(definition, declaration_id_for(member))
+            if formal in written:
+                first = written[formal]
+                name = str(getattr(self._feature(formal), "qualified_name", None) or "input")
+                self._diagnose(
+                    ElaborationCode.SI_BINDING_AMBIGUOUS,
+                    node.node_id,
+                    node.display_path,
+                    name,
+                    f"constraint {node.usage_qualified_name} binds {name} more than once "
+                    f"through {first.name!r} and {member.name!r}. Bind each parameter once "
+                    "with `in :>> <parameter> = ...;`",
+                    reference=node.usage_qualified_name,
+                    location=self._source_location(member),
+                    reason=SiteReason.ELABORATION_CONSTRAINT_INPUT_FORMAL_REPEATED,
+                )
+                return
+            written[formal] = member
+        ports = set()
+        unbound = set()
+        for formal in self._effective_input_formals(definition).values():
+            source = written.get(formal, self._feature(formal))
+            port = ConsumerPortId(node.node_id, formal)
+            ports.add(port)
+            raw = getattr(source, "feature_value_expression", None)
+            default = None
+            if formal not in written and raw is not None:
+                ir = extract_expression_ir(raw)
+                default = resolve_modeled_default(
+                    serialize_expression(ir) if ir is not None else None
+                )
+            expected = PortMetadata(
+                python_type=self._feature_python_type(formal),
+                qualified_name=str(getattr(source, "qualified_name", None) or ""),
+                formal_provenance=self._formal_provenance(formal),
+                default_value=default.value if default is not None else None,
+                unit=default.unit_text if default is not None else None,
+                unresolved_default_kind=default.unresolved_node_kind
+                if default is not None
+                else None,
+            )
+            name = display_name(str(getattr(source, "name", None) or "input"))
+            actual = node.input_metadata.get(port)
+            if (
+                node.input_names.get(port) != name
+                or actual != expected
+                or type(actual.default_value) is not type(expected.default_value)
+            ):
+                self._unaccounted_input(source, scope, "constraint port or default changed")
+            if formal not in written or raw is None:
+                unbound.add(formal)
+            else:
+                self._audit_bound_input(source, scope, raw, node.inputs.get(port))
+        if (
+            ports != node.input_names.keys()
+            or ports != node.input_metadata.keys()
+            or {p for p in ports if p.formal not in unbound} != node.inputs.keys()
+            or set(node.unbound_formals) != unbound
+            or len(node.unbound_formals) != len(unbound)
+        ):
+            self._unaccounted_input(usage, scope, "constraint input inventory changed")
+
+    def _audit_inline_constraint(self, usage: Any, node: ConstraintNode) -> None:
+        raw = getattr(usage, "result_expression", None)
+        if raw is None:
+            self._unaccounted_input(usage, node.scope, "missing inline predicate")
+        site = self._site_for_expression(node.declaration_id.value, raw)
+        ports = set()
+        for use in self._inventory.require_exact(site):
+            leaf = use.path.leaf
+            formal = DeclarationId(leaf.element_id)
+            port = ConsumerPortId(node.node_id, formal)
+            ports.add(port)
+            names = use.path.resolved_member_names
+            name = names[-1] if names else leaf.element_name
+            expected = PortMetadata(
+                python_type=self._feature_python_type(formal),
+                qualified_name=leaf.qualified_name,
+                formal_provenance=self._formal_provenance(formal),
+            )
+            if node.input_names.get(port) != name or node.input_metadata.get(port) != expected:
+                self._unaccounted_input(usage, node.scope, f"wrong inline operand {name!r}")
+            self._audit_producer(usage, node.scope, use, node.inputs.get(port))
+        if (
+            node.unbound_formals
+            or ports != node.inputs.keys()
+            or ports != node.input_metadata.keys()
+            or ports != node.input_names.keys()
+        ):
+            self._unaccounted_input(usage, node.scope, "inline constraint input inventory changed")
+
+    def _audit_bound_input(
+        self, source: Any, scope: ScopeId, raw: Any, actual: InputRef | None
+    ) -> None:
+        expression = self._without_unit_annotation(raw)
+        if is_literal_node(expression):
+            value = extract_literal_value(expression)
+            if (
+                not isinstance(actual, LiteralInput)
+                or type(value) is not type(actual.value)
+                or actual.value != value
+            ):
+                self._unaccounted_input(source, scope, "literal does not match")
+            return
+        site = self._site_for_expression(declaration_id_for(source).value, raw)
+        uses = self._inventory.require_exact(site)
+        if len(uses) != 1:
+            self._unaccounted_input(source, scope, "missing exact binding evidence")
+        self._audit_producer(source, scope, uses[0], actual)
+
+    def _audit_producer(
+        self, source: Any, scope: ScopeId, use: ExactReferenceUse, actual: InputRef | None
+    ) -> None:
+        try:
+            edges = self._resolve_semantic_reference(
+                use.path, scope, plural=use.plural, no_prefix=use.form == "bare"
+            )
+            if len(edges) != 1 or actual != self._follow_alias(edges[0], set()):
+                self._unaccounted_input(source, scope, "wrong or missing producer")
+        except _ReferenceResolutionError:
+            self._unaccounted_input(source, scope, "unresolved producer")
+
+    def _unaccounted_input(self, source: Any, scope: ScopeId, detail: str) -> Never:
         reference = self._writer_description(source)
         raise ElaborationInvariantError(
             ElaborationCode.SI_INTERNAL_DEFECT,

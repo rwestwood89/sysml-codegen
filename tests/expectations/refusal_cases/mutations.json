@@ -1,6 +1,9 @@
 {
   "schema": "subset-mutations/2",
   "generator": {
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._audit_constraint_formals::coded::SI_BINDING_AMBIGUOUS::1": [
+      "constraint-input__repeated_formal"
+    ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._build_constraint_nodes::coded::SI_CONSTRAINT_BLOCKED::1": [
       "constraint-predicate__blocked_predicate__owner_instantiated",
       "constraint-predicate__blocked_predicate__owner_instantiated__arithmetic_operand_mismatch",

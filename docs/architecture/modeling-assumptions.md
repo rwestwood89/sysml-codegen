@@ -790,10 +790,14 @@ generated inputs (V11, the boundary abort once named here, retired — REPO-CLEA
 
 ### Explicit bindings, actions and states
 
-Use a named input such as `in :>> demand = load;` inside a calculation usage for a one-way dependency. An explicit SysML `bind` states an equality. Live generation, checking and snapshot capture reject active binding connectors with `SI_BINDING_CONNECTOR_UNSUPPORTED`. A connector owned by a part with no occurrences is reported as inactive. Recapture an earlier snapshot from its source for this check.
+Use a named input such as `in :>> demand = load;` inside a calculation usage for a one-way dependency. An explicit SysML `bind` states an equality. Live generation, checking and snapshot capture reject active scalar and unresolved bindings with `SI_BINDING_CONNECTOR_UNSUPPORTED`. Binding two unvalued whole ports that carry only empty items gives a `structural_port_binding` warning. It supplies no scalar input and solves no flow. A numeric input on a port or its item still triggers refusal. A connector owned by a part with no occurrences is reported as inactive. Recapture an earlier snapshot from its source for this check.
 
 Actions and states are outside the scalar execution model. Source loads warn with `behavior_omitted` for action and state declarations and calculations nested inside them. A generated calculation outside those behaviors can still execute. The warning means its execution does not follow an action schedule or state machine.
 
 ### Multiplicity of values
 
 The generated Python value interface accepts one scalar. Leave multiplicity implicit or use `[1]` or `[1..1]` on attributes, calculation usages, inputs and outputs. Ordered and nonunique qualifiers are harmless for exactly one element. Other explicit value bounds, including optional, symbolic, sequence and unspecified-length bounds, receive `SI_MULTIPLICITY_UNSUPPORTED` with reason `value_multiplicity_unsupported`. A manual body needs the same scalar signature. This check covers the original formal even if an actual argument happens to be scalar. It also covers declarations from libraries. Sums over multiple structural part occurrences still follow the part rules above. For older snapshots rerun capture against source to apply the check.
+
+### Constraint arguments
+
+Bind each effective input once. Giving the same input two names through redefinition does not create two parameters. A repeated write receives `SI_BINDING_AMBIGUOUS` with both names. Generation also checks the resolved sources of admitted assertions against their authored inputs, including inherited defaults, literals and inline comparisons.
