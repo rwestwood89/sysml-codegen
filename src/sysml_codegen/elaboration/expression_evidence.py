@@ -43,6 +43,7 @@ from agentic_mbse.sysml.reference_use import (
     IndexedReferenceUse,
     ReferenceUse,
     inspect_reference_uses,
+    operand_bearing_operands,
 )
 from agentic_mbse.sysml.reference_use import (
     unit_annotation_value as agentic_unit_annotation_value,
@@ -87,6 +88,9 @@ class ExpressionSite:
     role: ExpressionSiteRole
     reference: str | None = field(default=None, compare=False, hash=False)
     location: tuple[str, int] | None = field(default=None, compare=False, hash=False)
+
+    # Part values only. Reference count alone loses all literal operands.
+    member_count: int | None = field(default=None, compare=False, hash=False)
 
 
 class ExpressionEvidenceInventory:
@@ -284,6 +288,22 @@ def _acquire(
     return uses
 
 
+def _member_count(expression: Any) -> int | None:
+    """Recognize a single reference or a flat comma list entirely of references.
+
+    Agentic still owns operand materialization and all reference resolution.
+    This is only a syntax check. The occurrence check also requires bare uses.
+    """
+    if _is_plain_reference(expression):
+        return 1
+    if str(getattr(expression, "operator", None)) != ",":
+        return None
+    parts = operand_bearing_operands(expression)
+    if not parts or not all(_is_plain_reference(item) for item in parts):
+        return None
+    return len(parts)
+
+
 def _enumerate_sites(model: Any) -> list[tuple[ExpressionSite, Any]]:
     """The closed production site set, in a stable order.
 
@@ -297,9 +317,9 @@ def _enumerate_sites(model: Any) -> list[tuple[ExpressionSite, Any]]:
     """
     sites: list[tuple[ExpressionSite, Any]] = []
     for feature in SysideAdapter.elements_of_type(model, "Feature", include_subtypes=True):
-        if getattr(
-            feature, "qualified_name", None
-        ) is None and not is_dotted_value_redefinition(feature):
+        if getattr(feature, "qualified_name", None) is None and not is_dotted_value_redefinition(
+            feature
+        ):
             continue
         expression = getattr(feature, "feature_value_expression", None)
         if expression is None:
@@ -313,15 +333,18 @@ def _enumerate_sites(model: Any) -> list[tuple[ExpressionSite, Any]]:
                     role,
                     reference=reference,
                     location=location,
+                    member_count=(
+                        _member_count(expression)
+                        if SysideAdapter.is_instance(feature, "PartUsage")
+                        else None
+                    ),
                 ),
                 expression,
             )
         )
 
     for type_name in ("ConstraintDefinition", "ConstraintUsage"):
-        for declaration in SysideAdapter.elements_of_type(
-            model, type_name, include_subtypes=True
-        ):
+        for declaration in SysideAdapter.elements_of_type(model, type_name, include_subtypes=True):
             predicate = getattr(declaration, "result_expression", None)
             if predicate is None:
                 continue

@@ -133,7 +133,11 @@ def run_check(request: CheckRequest) -> prepare.Prepared | prepare.Refused:
 def cmd_attribute_writes(args: argparse.Namespace) -> int:
     """Print the source write report from one live elaboration."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    if args.target and any(not name.strip() for name in args.target):
+    if (
+        args.command == "attribute-writes"
+        and args.target
+        and any(not name.strip() for name in args.target)
+    ):
         logger.error("Each --target needs a nonempty output name")
         return 1
     try:
@@ -142,6 +146,7 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
             FailedLoad,
             attribute_writes,
             load_live_models,
+            membership_lists,
         )
     except ImportError as error:
         logger.error("Live source inspection needs agentic-mbse and SysIDE. %s", error)
@@ -154,7 +159,9 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
                 prepare.log_refused(prepare.refused_at_construction(loaded.error))
                 return 1
             document = json.dumps(
-                attribute_writes(
+                membership_lists(loaded)
+                if args.command == "membership-lists"
+                else attribute_writes(
                     loaded,
                     calculation_inputs=args.calculation_inputs,
                     projected=args.project,
@@ -436,6 +443,13 @@ def main() -> None:
         help="Include definition defaults and usage bindings. Implies --project",
     )
     writers.set_defaults(func=cmd_attribute_writes)
+    lists = subparsers.add_parser(
+        "membership-lists", help="Match authored part lists to live occurrences"
+    )
+    lists.add_argument(
+        "--models", "-m", required=True, type=Path, help="Live SysML model directory or file"
+    )
+    lists.set_defaults(func=cmd_attribute_writes)
 
     # Snapshot subcommand — capture a versioned snapshot from live models (D5)
     snap_parser = subparsers.add_parser(
