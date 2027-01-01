@@ -13,6 +13,7 @@ from pathlib import Path
 
 import jinja2
 
+from sysml_codegen.generation.python_text import doc_content, string_content
 from sysml_codegen.resolution.models import ModuleOutput, PipelineModule
 
 
@@ -72,7 +73,7 @@ def generate_multioutput_model(
         field_data = {
             "name": out.field_name,
             "type": out.python_type,
-            "description": _build_field_description(out),
+            "description": string_content(_build_field_description(out)),
             "default": None,  # REQ-OSR-05: output fields must never have defaults
         }
         fields.append(field_data)
@@ -81,7 +82,7 @@ def generate_multioutput_model(
 
     context = {
         "class_name": f"{module.calc_def_name}Output",
-        "doc_comment": _build_schema_docstring(module),
+        "doc_comment": doc_content(_build_schema_docstring(module)),
         "package_name": package_name,
         "fields": fields,
         "primitive_types": sorted(primitive_types),

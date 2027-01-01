@@ -21,6 +21,7 @@ from sysml_codegen.core.errors import CodeGenerationError, GenerationCode
 from sysml_codegen.core.qualified_names import sanitize_qualified_name
 from sysml_codegen.elaboration.diagnostics import SiteReason
 from sysml_codegen.generation.module_paths import module_python_path
+from sysml_codegen.generation.python_text import doc_content, string_content
 
 if TYPE_CHECKING:
     from sysml_codegen.generation.coverage import CoverageAccountData
@@ -445,7 +446,7 @@ def generate_teax_module(
         {
             "name": inp.param_name,
             "type_hint": inp.python_type,
-            "description": inp.description or f"{inp.param_name} input",
+            "description": string_content(inp.description or f"{inp.param_name} input"),
         }
         for inp in module.inputs
     ]
@@ -482,13 +483,13 @@ def generate_teax_module(
         "schema_name": base_name.lower() + "_output",
         "handler_name": module.calc_def_name.lower(),
         "impl_import_path": impl_import_path,
-        "doc_comment": _build_module_docstring_from_graph(module),
+        "doc_comment": doc_content(_build_module_docstring_from_graph(module)),
         "package_name": package_name,
         "is_multioutput": multi_output,
         "input_attributes": input_attributes,
         "output_attributes": output_attributes,
-        "calc_expressions": module.calc_expressions or [],
-        "sysml_source": f"{module.source_file}:{module.source_line}",
+        "calc_expressions": [doc_content(expr) for expr in module.calc_expressions or []],
+        "sysml_source": doc_content(f"{module.source_file}:{module.source_line}"),
         "primitive_imports": primitive_imports,
     }
 
