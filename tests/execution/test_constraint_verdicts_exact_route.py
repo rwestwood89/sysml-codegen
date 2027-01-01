@@ -447,9 +447,7 @@ def test_n_instances_produce_n_verdicts_from_one_compiled_predicate(tmp_path):
 
 
 @pytest.mark.execution
-def test_a_binding_that_collides_with_a_generated_name_is_refused_at_generation(
-    tmp_path, caplog
-):
+def test_a_binding_that_collides_with_a_generated_name_is_refused_at_generation(tmp_path, caplog):
     """R-3 closes before anything executes, and the refusal names the colliding binding.
 
     `constraint_inline` declares `value` on the host *and* binds a formal that generation
@@ -502,9 +500,7 @@ def test_rewiring_the_generated_pipeline_is_caught_before_anything_executes(tmp_
 
     yaml_path = package / "pipelines" / "pipeline.yaml"
     text = yaml_path.read_text()
-    channel = next(
-        name for name in _generated_channels(package) if name.endswith("__evaluation")
-    )
+    channel = next(name for name in _generated_channels(package) if name.endswith("__evaluation"))
     assert channel in text
     yaml_path.write_text(text.replace(channel, "nonexistent_evaluation_channel", 1))
 
@@ -616,3 +612,39 @@ def test_sibling_occurrence_overrides_reach_distinct_verdicts(tmp_path):
     (written_file,) = (tmp_path / "run_files").glob("*/constraint_report.json")
     written = json.loads(written_file.read_text())
     assert sorted(entry["status"] for entry in written["results"]) == ["satisfied", "violated"]
+
+
+def test_integer_window_and_real_price_share_one_constraint(tmp_path):
+    """Integer calendar entries must survive pipeline validation beside a Real."""
+    models = tmp_path / "models"
+    models.mkdir()
+    (models / "years.sysml").write_text(
+        """package Window {
+    private import ScalarValues::*;
+    constraint def Eligible {
+        in year_in : Integer;
+        in limit_in : Integer;
+        in price_in : Real;
+        year_in <= limit_in and price_in >= 0.0
+    }
+    part agreement {
+        attribute year : Integer = 12;
+        attribute limit : Integer = 12;
+        attribute price : Real = 2.75;
+        assert constraint allowed : Eligible {
+            in :>> year_in = year;
+            in :>> limit_in = limit;
+            in :>> price_in = price;
+        }
+    }
+}
+""",
+        encoding="utf-8",
+    )
+    name = "integer_window"
+    package = generate_package_from_models(models, tmp_path / name, name)
+    evaluate = _entry_injector(package, name, tmp_path)
+    (key,) = _verdicts(evaluate({}))
+    assert _verdicts(evaluate({}))[key] == "satisfied"
+    assert _verdicts(evaluate({"Window__agreement__year": 13}))[key] == "violated"
+    assert _verdicts(evaluate({"Window__agreement__price": -0.25}))[key] == "violated"

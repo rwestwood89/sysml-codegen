@@ -220,7 +220,7 @@ def render_constraint_module(
         raise _generation_error(
             GenerationCode.CONSTRAINT_DOMAIN_INCOMPLETE,
             f"module {module.name!r} (kind=constraint) has no matching catalog entry — "
-            "the catalog and the graph's constraint modules have diverged"
+            "the catalog and the graph's constraint modules have diverged",
         )
     fn_name, _src, args = compiled[predicate_definition_key(entry)]
 
@@ -293,13 +293,21 @@ def render_constraint_module(
             violation, reason=SiteReason.GENERATION_PREDICATE_BINDING_NAME_UNSAFE
         )
 
-    input_names = [inp.param_name for inp in module.inputs]
+    # TEAx validates the source schema against these annotations before
+    # executing the predicate. Preserve each numeric port's declared type.
+    input_types = {inp.param_name: inp.python_type for inp in module.inputs}
+    if any(kind not in {"int", "float", "bool"} for kind in input_types.values()):
+        raise _generation_error(
+            GenerationCode.PREDICATE_INPUT_UNRECONCILED,
+            f"{entry.constraint_id}: nonnumeric constraint inputs {input_types}",
+        )
+    input_names = list(input_types)
     missing = [a for a in args if a not in input_names]
     if missing:
         raise _generation_error(
             GenerationCode.PREDICATE_INPUT_UNRECONCILED,
             f"{entry.constraint_id}: predicate leaf(s) {missing} have no matching module "
-            f"input among {input_names} — leaf-name/input-name reconciliation failed (B5)"
+            f"input among {input_names} — leaf-name/input-name reconciliation failed (B5)",
         )
 
     class_name = module.module_type.split(".")[-1]
@@ -319,8 +327,8 @@ def render_constraint_module(
         "output_class_name": f"{base_name}ConstraintOutput",
         "class_name": class_name,
         "module_name": module.name,
-        "input_names": input_names,
-        "run_signature": ", ".join(f"{n}: float" for n in input_names),
+        "input_types": input_types,
+        "run_signature": ", ".join(f"{n}: {kind}" for n, kind in input_types.items()),
         "run_call": ", ".join(f"{n}={n}" for n in input_names),
         "predicate_call": ", ".join(f"{a}={a}" for a in args),
         "observed_dict": observed_dict,
@@ -420,7 +428,7 @@ def generate_teax_module(
             raise _generation_error(
                 GenerationCode.GENERATION_METADATA_MISSING,
                 f"module {module.name!r} (kind=constraint) needs the graph's "
-                "ConstraintCatalog and its compiled predicates to render"
+                "ConstraintCatalog and its compiled predicates to render",
             )
         return render_constraint_module(
             module, catalog, compiled_predicates, template_env, package_name
@@ -431,7 +439,7 @@ def generate_teax_module(
             f"module {module.name!r} (kind=report_aggregator) cannot be rendered here: the "
             "aggregator bakes a coverage account derived once per run from the sealed "
             "catalog, and this function has no access to it. Render it through "
-            "build_constraint_generation_plan, which is what the CLI does."
+            "build_constraint_generation_plan, which is what the CLI does.",
         )
 
     if module.calc_def_name is None:
