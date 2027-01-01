@@ -297,3 +297,17 @@ The two dc3 hourly controllers set feedback metadata on ports. The report identi
 This check can detect an entirely missing writer. Multiple occurrences can share one writer, so the presence of one record alone does not establish that all expected attribute occurrences were projected. Predicate counts have a separate occurrence check. An earlier parser omission shared by both source views, an incorrect extraction shared by both predicate readings, and the behavior of retained or manual code remain outside the claim.
 
 At dd13a1d4 the ordinary generator suite passed 10,441 tests with 11 skips. All 200 execution tests passed separately against that source archive. All 228 refusal records matched, including the new witness. The full run still reports the existing pytest deprecation for an iterator in test_constraint_name_safety.py.
+
+## Check each effective attribute occurrence
+
+A three-cell battery can have one authored capacity and three values to project. Removing the record for one cell still left the other two records on that declaration. Before b8e6e254 the comparison accepted that altered report.
+
+The [target check](../../src/sysml_codegen/elaboration/source_values.py) starts with the graph of valued attributes, including aliases, and calculations synthesized from attributes. Each target needs exactly one effective writer. That writer must identify a feature with a value in the source load and agree with its selected writer. The earlier source-to-graph audit still checks precedence, literal value, alias and expression identity. A superseded assignment explains a declaration but does not add an effective writer. Blank inputs do not require one.
+
+The `targets` section of `source-values/1` reports expected and effective counts plus the affected occurrences. The [new tests](../../tests/conformance/test_writer_targets.py) cover missing and duplicated records, a wrong destination with the right total count, a missing graph node, a different winner, an unknown source and loss of computed and alias assignments. A discrepancy fails the CLI, generation and new snapshot capture. If the same failure also removes the last record for a declaration, the live refusal prefers the source location. The report preserves both findings.
+
+In the live comparison on 1 January 2027, the main dc3 model had 420 targets. The annual contract, hourly mix, hourly step, staged hourly study, mixed step, plant capital, staged service study and storage contract contributed 18, 15, 8, 443, 28, 26, 337 and 187 respectively. All matched. Eleven fusion-tea loads contributed 8,006 targets, counting shared libraries separately. Integrated ARIES-CS includes its transfer design, HIF includes generic IFE, and Stellarator 09 includes generic MFE. The two generic loads had zero valued attribute occurrences. All eleven matched. Those counts say nothing about the implementation of manual calculations.
+
+The graph supplies the target set for this reverse comparison. If a common upstream error hides an occurrence from every source and graph view, this check cannot recover it. Distinct superseded assignments and calculation input bindings still rely on the separate source inventories.
+
+At b8e6e254 the ordinary suite passed 10,450 tests with 11 skips and one preexisting pytest iterator warning. All 200 execution tests passed separately on the source archive with TEAx 7868837 and agentic-mbse 4006077a.
