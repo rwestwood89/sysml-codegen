@@ -58,7 +58,7 @@ from sysml_codegen.elaboration.identity import (
     OutputPortId,
     PackageScopeId,
 )
-from sysml_codegen.elaboration.projected_values import projection_mismatch
+from sysml_codegen.elaboration.projected_values import ConfirmedOrigins, projection_mismatch
 from sysml_codegen.extraction.expression_compiler import Compilability
 from sysml_codegen.resolution.models import (
     ComputationGraph,
@@ -1509,9 +1509,24 @@ def project(graph: InstanceGraph, targets: Sequence[str] | None = None) -> Compu
     need, plus every admitted constraint. Naming an output that does not exist,
     or one that two calculations spell the same way, is an error.
     """
+    return _checked_projection(graph, targets, None)[1]
+
+
+def project_with_origins(
+    graph: InstanceGraph, targets: Sequence[str] | None
+) -> tuple[ComputationGraph, ComputationGraph, ConfirmedOrigins]:
+    """Return both checked views and the full graph's confirmed identities."""
+    origins = ConfirmedOrigins()
+    complete, selected = _checked_projection(graph, targets, origins)
+    return complete, selected, origins
+
+
+def _checked_projection(
+    graph: InstanceGraph, targets: Sequence[str] | None, origins: ConfirmedOrigins | None
+) -> tuple[ComputationGraph, ComputationGraph]:
     projection = _Projection(graph)
     complete = projection.run()
-    issue = projection_mismatch(graph, complete, projection._constraint_identity)
+    issue = projection_mismatch(graph, complete, projection._constraint_identity, origins=origins)
     result = complete
     if not issue and targets is not None:
         requested = _requested_targets(targets)
@@ -1523,4 +1538,4 @@ def project(graph: InstanceGraph, targets: Sequence[str] | None = None) -> Compu
         )
     if issue:
         _fail(ElaborationCode.SI_INTERNAL_DEFECT, f"projection disagrees with model: {issue}")
-    return result
+    return complete, result

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import dataclass, field
 
 from agentic_mbse.sysml.executable_profile import Eligibility
 
@@ -24,7 +25,7 @@ from sysml_codegen.elaboration.graph import (
     NodeRef,
     ProducerRef,
 )
-from sysml_codegen.elaboration.identity import ExpressionPortId, OccurrenceId, OutputPortId
+from sysml_codegen.elaboration.identity import ExpressionPortId, NodeId, OccurrenceId, OutputPortId
 from sysml_codegen.resolution.models import (
     ComputationGraph,
     EntryPoint,
@@ -34,6 +35,15 @@ from sysml_codegen.resolution.models import (
     ModuleOutput,
     PipelineModule,
 )
+
+
+@dataclass
+class ConfirmedOrigins:
+    """Gather identities while matching the completed projection to typed edges."""
+
+    modules: dict[str, NodeId] = field(default_factory=dict)
+    attributes: dict[NodeId, str] = field(default_factory=dict)
+    channels: dict[OutputPortId, str] = field(default_factory=dict)
 
 
 def _channel(graph: InstanceGraph, port: OutputPortId) -> str:
@@ -47,7 +57,10 @@ def _check_inputs(
     module: PipelineModule,
     params: dict[str, EntryPoint],
     consumed: set[str],
+    origins: ConfirmedOrigins | None,
 ) -> str | None:
+    if origins is not None:
+        origins.modules[module.name] = node.node_id
     by_name = {value.param_name: value for value in module.inputs}
     names: set[str] = set()
     for port, raw in node.input_names.items():
@@ -102,6 +115,8 @@ def _check_inputs(
             or param.default_value != default
         ):
             return f"changed parameter {qualified} for {site}"
+        if origins is not None and isinstance(edge, NodeRef):
+            origins.attributes[edge.target] = qualified
         consumed.add(qualified)
     if len(module.inputs) != len(names) or names != by_name.keys():
         return f"unexpected or repeated input on {module.name}"
@@ -136,6 +151,7 @@ def projection_mismatch(
     result: ComputationGraph,
     identity: Callable[[ConstraintNode], tuple[str, str, str]],
     *,
+    origins: ConfirmedOrigins | None = None,
     selection: tuple[ComputationGraph, set[str]] | None = None,
 ) -> str | None:
     modules = {m.name: m for m in result.modules}
@@ -177,7 +193,7 @@ def projection_mismatch(
             or actual.calc_def_qualified_name != calc.calc_def_qualified_name
         ):
             return f"missing or changed calculation {name}"
-        if issue := _check_inputs(graph, calc, actual, params, consumed):
+        if issue := _check_inputs(graph, calc, actual, params, consumed, origins):
             return issue
         if len(actual.outputs) != len(calc.outputs):
             return f"output count changed on {name}"
@@ -196,6 +212,8 @@ def projection_mismatch(
                 default_value=meta.default_value,
             ):
                 return f"changed output {name}.{calc.output_names[decl]}"
+            if origins is not None:
+                origins.channels[port] = output.channel_name
     report_inputs: dict[str, str] = {}
     for gate in graph.constraints.values():
         if gate.eligibility not in (Eligibility.ADMIT, Eligibility.BLOCK):
@@ -215,7 +233,7 @@ def projection_mismatch(
             ]
         ):
             return f"missing or changed assessment {key}"
-        if issue := _check_inputs(graph, gate, actual, params, consumed):
+        if issue := _check_inputs(graph, gate, actual, params, consumed, origins):
             return issue
         report_inputs[sanitize_name(key)] = channel
     if graph.constraint_usages:

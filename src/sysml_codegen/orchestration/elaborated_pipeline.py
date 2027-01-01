@@ -34,7 +34,7 @@ from sysml_codegen.elaboration import (
     GraphValidationError,
     project,
 )
-from sysml_codegen.elaboration.attribute_writes import AttributeWrite, explain
+from sysml_codegen.elaboration.attribute_writes import AttributeWrite, explain, explain_projection
 from sysml_codegen.elaboration.diagnostics import ElaborationInvariantError, SiteReason
 from sysml_codegen.elaboration.elaborate import (
     _build_instance_graph,
@@ -320,7 +320,9 @@ def _elaborate_admitted_sources(
     return graph
 
 
-def attribute_writes(loaded: LiveLoad) -> dict[str, Any]:
+def attribute_writes(
+    loaded: LiveLoad, *, projected: bool = False, targets: Sequence[str] | None = None
+) -> dict[str, Any]:
     """Use the ordinary live route. Publish nothing until strict validation finishes."""
     writes: list[AttributeWrite] = []
     graph = elaborate_loaded_extractor(
@@ -330,7 +332,10 @@ def attribute_writes(loaded: LiveLoad) -> dict[str, Any]:
         strict=True,
         writes=writes,
     )
-    return explain(graph, writes, lambda raw: _lookup_referent(raw, loaded.source_referents))
+    document = explain(graph, writes, lambda raw: _lookup_referent(raw, loaded.source_referents))
+    if projected or targets is not None:
+        return explain_projection(document, graph, targets)
+    return document
 
 
 def elaborate_loaded_extractor(

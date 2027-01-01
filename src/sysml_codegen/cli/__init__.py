@@ -133,7 +133,11 @@ def run_check(request: CheckRequest) -> prepare.Prepared | prepare.Refused:
 def cmd_attribute_writes(args: argparse.Namespace) -> int:
     """Print the source write report from one live elaboration."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    if args.target and any(not name.strip() for name in args.target):
+        logger.error("Each --target needs a nonempty output name")
+        return 1
     try:
+        from sysml_codegen.elaboration import ProjectionError
         from sysml_codegen.orchestration.elaborated_pipeline import (
             FailedLoad,
             attribute_writes,
@@ -150,8 +154,14 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
                 prepare.log_refused(prepare.refused_at_construction(loaded.error))
                 return 1
             document = json.dumps(
-                attribute_writes(loaded), sort_keys=True, indent=2, allow_nan=False
+                attribute_writes(loaded, projected=args.project, targets=args.target),
+                sort_keys=True,
+                indent=2,
+                allow_nan=False,
             )
+    except ProjectionError as error:
+        logger.error("Cannot project the requested outputs: %s", error)
+        return 1
     except Exception as error:
         prepare.log_refused(prepare.refused_at_construction(error))
         return 1
@@ -403,6 +413,17 @@ def main() -> None:
     )
     writers.add_argument(
         "--models", "-m", required=True, type=Path, help="Live SysML model directory or file"
+    )
+    writers.add_argument(
+        "--project",
+        action="store_true",
+        help="Include parameter, output and input wiring across the complete projection",
+    )
+    writers.add_argument(
+        "--target",
+        action="append",
+        metavar="OUTPUT",
+        help="Trace an output and required checks. Repeat to select more. Implies --project",
     )
     writers.set_defaults(func=cmd_attribute_writes)
 

@@ -1,7 +1,7 @@
 """A live explanation of attribute precedence, independent of the snapshot codec."""
 
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -14,6 +14,7 @@ from sysml_codegen.elaboration.graph import (
     ProducerRef,
 )
 from sysml_codegen.elaboration.identity import NodeId
+from sysml_codegen.elaboration.project import project_with_origins
 
 
 @dataclass(frozen=True)
@@ -103,3 +104,90 @@ def explain(
         )
     )
     return dict(format="attribute-writes/1", writes=rows)
+
+
+def explain_projection(
+    document: dict[str, Any], graph: InstanceGraph, targets: Sequence[str] | None
+) -> dict[str, Any]:
+    """Join effective writers by exact identity only after both projections pass."""
+    complete, requested, origins = project_with_origins(graph, targets)
+    selected = set(requested.execution_order)
+    selected_params = {
+        p.qualified_name for group in requested.entry_point_groups for p in group.parameters
+    }
+    modules = {key: name for name, key in origins.modules.items()}
+    parameters = {
+        p.qualified_name: p for group in complete.entry_point_groups for p in group.parameters
+    }
+    nodes = {key.to_wire(): key for key in (*graph.attrs, *graph.calcs)}
+
+    def disposition(key: NodeId) -> dict[str, Any]:
+        if key in graph.calcs:
+            module = modules[key]
+            return dict(role="calculation", module=module, selected=module in selected)
+        edge = graph.attrs[key].alias_target
+        if isinstance(edge, ProducerRef):
+            channel = origins.channels[edge.target]
+            return dict(
+                role="output_alias",
+                channel=channel,
+                selected=modules[edge.target.calculation] in selected,
+            )
+        # Input aliases are followed before projection. Their target may itself
+        # never be consumed. Do not claim an alias is a separate public input.
+        target = edge.target if isinstance(edge, NodeRef) else key
+        parameter = origins.attributes.get(target)
+        result: dict[str, Any] = dict(
+            role="parameter" if parameter else "no_parameter", selected=parameter in selected_params
+        )
+        if target != key:
+            result = dict(
+                role="input_alias",
+                alias_of=target.to_wire(),
+                target_selected=parameter in selected_params,
+            )
+        if parameter:
+            result.update(parameter=parameter)
+        return result
+
+    rows = [
+        dict(row, projection=disposition(nodes[row["node"]]))
+        if row["status"] == "effective"
+        else row
+        for row in document["writes"]
+    ]
+    bindings = []
+    for module in complete.modules:
+        key = origins.modules.get(module.name)
+        connections = []
+        for value in module.inputs:
+            source = value.source
+            port: dict[str, Any] = dict(port=value.param_name)
+            if source.qualified_name is not None:
+                param = parameters[source.qualified_name]
+                port.update(
+                    source=param.entry_type.value,
+                    parameter=param.qualified_name,
+                    group=param.param_group,
+                    default=param.default_value,
+                    unresolved_default=param.unresolved_default_kind,
+                )
+            else:
+                port.update(source="module_output", channel=source.producer_channel)
+            connections.append(port)
+        bindings.append(
+            dict(
+                module=module.name,
+                node=key.to_wire() if key is not None else None,
+                kind=module.module_kind.value,
+                selected=module.name in selected,
+                inputs=connections,
+                outputs=[o.channel_name for o in module.outputs],
+            )
+        )
+    return dict(
+        format="attribute-writes/2",
+        targets=sorted(set(targets)) if targets is not None else None,
+        writes=rows,
+        modules=bindings,
+    )
