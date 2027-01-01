@@ -176,6 +176,9 @@
       "candidate-es-002__constraint_binds_calc_input__binding_value",
       "candidate-es-002__item_usage_feature__attribute_value"
     ],
+    "sysml_codegen/elaboration/project.py::_exact_integer::coded::SI_RENDERING_COLLISION::1": [
+      "integer-precision__inexact_default"
+    ],
     "sysml_codegen/elaboration/project.py::_float_default::coded::SI_RENDERING_COLLISION::1": [
       "candidate-es-010-refusal__string_library_default__unbound_input",
       "candidate-es-010-refusal__string_to_calc_input__binding_value",
