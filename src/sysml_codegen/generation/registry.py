@@ -135,8 +135,10 @@ def _parent_segment_alias(module_type: str, class_name: str) -> str:
     return f"{pascal_parent}_{class_name}"
 
 
-def _residual_collisions(all_modules: list[dict]) -> dict[str, list[str]]:
-    """REQ-REG-08: class names still shared by two modules after aliasing.
+def _residual_collisions(
+    all_modules: list[dict], groups: list[ModelParameterGroup] | None = None
+) -> dict[str, list[str]]:
+    """REQ-REG-08: names still shared in the registry after module aliasing.
 
     This final check also catches collisions with pre-existing names. It does
     not try to rename unrelated classes.
@@ -144,6 +146,10 @@ def _residual_collisions(all_modules: list[dict]) -> dict[str, list[str]]:
     post_alias: dict[str, list[str]] = defaultdict(list)
     for module in all_modules:
         post_alias[module["class_name"]].append(module["module_type"])
+    # Input types are imported into the same namespace. Aliasing the import
+    # alone cannot fix two schema classes with the same runtime __name__.
+    for group in groups or ():
+        post_alias[group.class_name].append(f"schemas/{group.schema_filename}")
     return {name: mts for name, mts in post_alias.items() if len(mts) > 1}
 
 
@@ -278,7 +284,7 @@ def _import_lines(entries: list[dict], package_name: str) -> list[str]:
 
 
 def residual_class_name_collisions(graph: ComputationGraph) -> dict[str, list[str]]:
-    """Registry class names that survive aliasing, by name -> colliding module types.
+    """Registry class names that survive aliasing, by name -> module types or input schemas.
 
     Pure (raises nothing, logs nothing), so the generation boundary can run it
     *before* the output tree is cleared: a silent import overwrite is worse than a
@@ -287,7 +293,7 @@ def residual_class_name_collisions(graph: ComputationGraph) -> dict[str, list[st
     """
     entries = _registry_class_entries(graph)
     _alias_entries(entries, _colliding_class_names(entries))
-    return _residual_collisions(entries)
+    return _residual_collisions(entries, graph.entry_point_groups)
 
 
 def _generate_schema_imports_from_entry_points(
@@ -378,7 +384,7 @@ def generate_registry(
     # REQ-REG-08: refuse rather than emit a registry whose imports overwrite each
     # other. The public route already refused at the generation boundary, before
     # clearing the output tree; this is the backstop for a direct caller.
-    residual = _residual_collisions(all_modules)
+    residual = _residual_collisions(all_modules, graph.entry_point_groups)
     if residual:
         raise residual_class_name_collision_error(
             residual, reason=SiteReason.GENERATION_REGISTRY_RENDER_CLASS_NAME_COLLISION
