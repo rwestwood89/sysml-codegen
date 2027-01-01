@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Numeric constraint inputs](../tests/execution/test_constraint_verdicts_exact_route.py) now preserve the declared integer or real type in both the input class and the wrapper signature. TEAx previously refused a year compared with an integer term before evaluating the constraint. [Entry schemas](../tests/conformance/test_entry_point_generation.py) validate integer and Boolean defaults at construction, including indexed aliases. The public numeric JSON representation and exactness guard are unchanged. Rebuild affected packages from source.
+
 - [Feature value comparison](research/20261231-calculation-coverage.md#reconcile-feature-values) joins live feature assignments to elaboration records, including overridden and inactive values. Run `source-values --models PATH`. Live generation now rejects active assignments inside structured attributes.
 
 - [Calculation inheritance](research/20261231-calculation-coverage.md#explicit-calculation-specialization) now stops live generation for explicit calculation specialization. The previous projection lost inherited outputs. Part inheritance remains supported.
