@@ -44,6 +44,7 @@ from sysml_codegen.elaboration.attribute_writes import (
     Membership,
     WriteSite,
 )
+from sysml_codegen.elaboration.calculation_members import Body, Member
 from sysml_codegen.elaboration.diagnostics import (
     ElaborationInvariantError,
     ManualStubNotice,
@@ -478,6 +479,7 @@ def _build_instance_graph(
     writes: list[AttributeWrite] | None = None,
     calculation_inputs: list[FormalInput] | None = None,
     definition_defaults: dict[DeclarationId, DefinitionDefault] | None = None,
+    calculation_members: dict[DeclarationId, Body] | None = None,
     constraint_inputs: ConstraintInputs | None = None,
     memberships: list[Membership] | None = None,
 ) -> InstanceGraph:
@@ -502,6 +504,7 @@ def _build_instance_graph(
         writes=writes,
         calculation_inputs=calculation_inputs,
         definition_defaults=definition_defaults,
+        calculation_members=calculation_members,
         constraint_inputs=constraint_inputs,
         memberships=memberships,
     ).run()
@@ -782,6 +785,7 @@ class _ExactElaborator:
         writes: list[AttributeWrite] | None = None,
         calculation_inputs: list[FormalInput] | None = None,
         definition_defaults: dict[DeclarationId, DefinitionDefault] | None = None,
+        calculation_members: dict[DeclarationId, Body] | None = None,
         constraint_inputs: ConstraintInputs | None = None,
         memberships: list[Membership] | None = None,
     ) -> None:
@@ -798,6 +802,8 @@ class _ExactElaborator:
         self._source_referents = dict(source_referents or {})
         self._calc_defs = self._index_calculation_payloads(calc_defs)
         self._compilation_results = self._compile_calculation_payloads()
+        if calculation_members is not None:
+            self._collect_calculation_members(calculation_members)
         # The one read of the identified constraint facts. Screening the extraction
         # diagnostics here — before any node is built — is what puts the blocking
         # halt ahead of lowering and serialization on both the live and the capture
@@ -969,6 +975,30 @@ class _ExactElaborator:
                         )
             result[definition_id] = calc_def
         return result
+
+    def _collect_calculation_members(self, report: dict[DeclarationId, Body]) -> None:
+        definitions = {
+            declaration_id_for(d): d
+            for d in SysideAdapter.elements_of_type(self._model, "CalculationDefinition")
+        }
+        dependencies = self._calc_dependencies()
+        for key, data in self._calc_defs.items():
+            compilation = self._compilation_results[key]
+            inputs = {a.element_id for a in data.input_attributes}
+            outputs = set(compilation.declared_output_ids)
+            features = {SysideAdapter.element_id(m): m for m in definitions[key].owned_members}
+            members = {}
+            for uid in data.all_member_ids:
+                feature = features[uid]
+                role = "input" if uid in inputs else "output" if uid in outputs else "intermediate"
+                members[uid] = Member(
+                    self._write_site(feature),
+                    role,
+                    data.member_names_by_id[uid],
+                    dependencies.get(uid, ()),
+                    getattr(feature, "feature_value_expression", None) is not None,
+                )
+            report[key] = Body(data.qualified_name, compilation, members)
 
     def _compile_calculation_payloads(
         self,

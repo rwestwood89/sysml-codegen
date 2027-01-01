@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Calculation members](research/20261231-calculation-coverage.md#calculation-members) now show dependencies, unread inputs and intermediate values, assignment and return positions and which checks use the same sources. Use `attribute-writes --models PATH --calculation-members`.
+
 - [Calculation local names](research/20261231-calculation-coverage.md#calculation-local-names) now stop live generation if an assignment would shadow an input or another local. Rebuild old snapshots from source. A calculation member reading itself follows the existing cycle check.
 
 - [Constraint inputs](research/20261231-calculation-coverage.md#constraint-inputs) lists each authored usage, its assessed occurrences and the source of each operand. Live projection now rejects changed formal identities.

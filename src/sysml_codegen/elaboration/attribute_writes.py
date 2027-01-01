@@ -280,6 +280,8 @@ def explain_inputs(
     records: Iterable[FormalInput],
     portable: Callable[[str], str],
     defaults: dict[DeclarationId, DefinitionDefault] | None = None,
+    *,
+    include_formal_ids: bool = False,
 ) -> dict[str, Any]:
     """Only effective ports join to projected inputs. Replacements can have other formals."""
 
@@ -306,6 +308,8 @@ def explain_inputs(
                 row.update(
                     formal=site(item.formal), default_written=item.default_written, binding=binding
                 )
+                if include_formal_ids and item.formal_id is not None:
+                    row["formal_id"] = item.formal_id.to_wire()
                 if defaults is not None and item.formal_id is not None and item.default_written:
                     state = item.status
                     if state == "default":

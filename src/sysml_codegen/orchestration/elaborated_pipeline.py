@@ -46,6 +46,7 @@ from sysml_codegen.elaboration.attribute_writes import (
     explain_memberships,
     explain_projection,
 )
+from sysml_codegen.elaboration.calculation_members import Body, explain_members
 from sysml_codegen.elaboration.diagnostics import ElaborationInvariantError, SiteReason
 from sysml_codegen.elaboration.elaborate import (
     _build_instance_graph,
@@ -369,10 +370,13 @@ def attribute_writes(
     *,
     calculation_inputs: bool = False,
     definition_defaults: bool = False,
+    calculation_members: bool = False,
     projected: bool = False,
     targets: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     """Use the ordinary live route. Publish nothing until strict validation finishes."""
+    bodies: dict[DeclarationId, Body] | None = {} if calculation_members else None
+    definition_defaults = definition_defaults or calculation_members
     writes: list[AttributeWrite] = []
     records: list[FormalInput] | None = [] if calculation_inputs or definition_defaults else None
     defaults: dict[DeclarationId, DefinitionDefault] | None = {} if definition_defaults else None
@@ -384,13 +388,22 @@ def attribute_writes(
         writes=writes,
         calculation_inputs=records,
         definition_defaults=defaults,
+        calculation_members=bodies,
     )
     document = explain(graph, writes, lambda raw: _lookup_referent(raw, loaded.source_referents))
     if projected or targets is not None or records is not None:
         document = explain_projection(document, graph, targets)
     if records is not None:
-        return explain_inputs(
-            document, records, lambda raw: _lookup_referent(raw, loaded.source_referents), defaults
+        document = explain_inputs(
+            document,
+            records,
+            lambda raw: _lookup_referent(raw, loaded.source_referents),
+            defaults,
+            include_formal_ids=bodies is not None,
+        )
+    if bodies is not None:
+        return explain_members(
+            document, graph, bodies, lambda raw: _lookup_referent(raw, loaded.source_referents)
         )
     return document
 
@@ -404,6 +417,7 @@ def elaborate_loaded_extractor(
     writes: list[AttributeWrite] | None = None,
     calculation_inputs: list[FormalInput] | None = None,
     definition_defaults: dict[DeclarationId, DefinitionDefault] | None = None,
+    calculation_members: dict[DeclarationId, Body] | None = None,
     constraint_inputs: ConstraintInputs | None = None,
     memberships: list[Membership] | None = None,
 ) -> InstanceGraph:
@@ -427,6 +441,7 @@ def elaborate_loaded_extractor(
             writes=writes,
             calculation_inputs=calculation_inputs,
             definition_defaults=definition_defaults,
+            calculation_members=calculation_members,
             constraint_inputs=constraint_inputs,
             memberships=memberships,
             strict=strict,
