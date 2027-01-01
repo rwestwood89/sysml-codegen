@@ -1246,7 +1246,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Twice': Calc def 'Twice' extracted with zero output attributes. A pipeline module needs at least one output channel. Likely cause: the calc def declares no result — add one, e.g. 'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. (An anonymous 'return' is reported separately.) [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Twice': Calc def 'Twice' extracted with zero output attributes. The trailing result expression is unsupported. Assign it directly to a named output, e.g. 'return y : Real = <expr>'. [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
     "refusal": {
      "items": [
       {
@@ -1264,7 +1264,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Bare': Calc def 'Bare' extracted with zero output attributes. A pipeline module needs at least one output channel. Likely cause: the calc def declares no result — add one, e.g. 'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. (An anonymous 'return' is reported separately.) [root-0/model.sysml:4] (reason: extraction_calc_def_no_output)",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Bare': Calc def 'Bare' extracted with zero output attributes. The trailing result expression is unsupported. Assign it directly to a named output, e.g. 'return y : Real = <expr>'. [root-0/model.sysml:4] (reason: extraction_calc_def_no_output)",
     "refusal": {
      "items": [
       {
@@ -1282,7 +1282,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Big': Calc def 'Big' extracted with zero output attributes. A pipeline module needs at least one output channel. Likely cause: the calc def declares no result — add one, e.g. 'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. (An anonymous 'return' is reported separately.) [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Big': Calc def 'Big' extracted with zero output attributes. The trailing result expression is unsupported. Assign it directly to a named output, e.g. 'return y : Real = <expr>'. [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
     "refusal": {
      "items": [
       {
@@ -1300,7 +1300,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Bare': Calc def 'Bare' extracted with zero output attributes. A pipeline module needs at least one output channel. Likely cause: the calc def declares no result — add one, e.g. 'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. (An anonymous 'return' is reported separately.) [root-0/model.sysml:4] (reason: extraction_calc_def_no_output)",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Bare': Calc def 'Bare' extracted with zero output attributes. The trailing result expression is unsupported. Assign it directly to a named output, e.g. 'return y : Real = <expr>'. [root-0/model.sysml:4] (reason: extraction_calc_def_no_output)",
     "refusal": {
      "items": [
       {
@@ -1778,7 +1778,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Pick': Calc def 'Pick' extracted with zero output attributes. A pipeline module needs at least one output channel. Likely cause: the calc def declares no result — add one, e.g. 'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. (An anonymous 'return' is reported separately.) [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Pick': Calc def 'Pick' extracted with zero output attributes. The trailing result expression is unsupported. Assign it directly to a named output, e.g. 'return y : Real = <expr>'. [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
     "refusal": {
      "items": [
       {
@@ -1940,7 +1940,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Min2': Calc def 'Min2' extracted with zero output attributes. A pipeline module needs at least one output channel. Likely cause: the calc def declares no result — add one, e.g. 'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. (An anonymous 'return' is reported separately.) [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Min2': Calc def 'Min2' extracted with zero output attributes. The trailing result expression is unsupported. Assign it directly to a named output, e.g. 'return y : Real = <expr>'. [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
     "refusal": {
      "items": [
       {
@@ -2832,7 +2832,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::First': Calc def 'First' extracted with zero output attributes. A pipeline module needs at least one output channel. Likely cause: the calc def declares no result — add one, e.g. 'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. (An anonymous 'return' is reported separately.) [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::First': Calc def 'First' extracted with zero output attributes. The trailing result expression is unsupported. Assign it directly to a named output, e.g. 'return y : Real = <expr>'. [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
     "refusal": {
      "items": [
       {
@@ -3037,7 +3037,7 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Big': Calc def 'Big' extracted with zero output attributes. A pipeline module needs at least one output channel. Likely cause: the calc def declares no result — add one, e.g. 'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. (An anonymous 'return' is reported separately.) [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: <model>: reference='fx::Big': Calc def 'Big' extracted with zero output attributes. The trailing result expression is unsupported. Assign it directly to a named output, e.g. 'return y : Real = <expr>'. [root-0/model.sysml:3] (reason: extraction_calc_def_no_output)",
     "refusal": {
      "items": [
       {

@@ -262,4 +262,24 @@ Use `source-values --models PATH` for the [independent comparison](../../src/sys
 
 The dc3 comparison found 3,101 relationships. Of these, 1,863 represent invocation operands. The other 1,238 assignments comprise 420 attribute writes, 380 calculation bindings, 344 constraint bindings and 94 calculation outputs. The eleven fusion-tea designs were checked with the library and their required design imports. Each included the 56 inactive writes above.
 
-Scope remains live feature values. A recorded value can be unused, overridden, metadata or part of a manual calculation. A result expression without a FeatureValue has no row here. This check cannot prove that the parser captured all source text, or that a handwritten solver uses every input. The general check is still open. Rebuild existing snapshots from source to apply the new nested assignment refusal.
+The assignment table covers live feature values. A recorded value can be unused, overridden, metadata or part of a manual calculation. Results written without a FeatureValue have a separate table. This check cannot prove that the parser captured all source text, or that a handwritten solver uses every input. The general check is still open. Rebuild existing snapshots from source to apply the new nested assignment refusal.
+
+## Reconcile result expressions
+
+A constraint can end with `a + c < b`. The parser attaches this expression to the constraint using a ResultExpressionMembership. Counting FeatureValue relationships alone cannot account for the comparison.
+
+The [live result report](../../src/sysml_codegen/elaboration/source_results.py) adds a `results` object to the [source report](../../src/sysml_codegen/elaboration/source_values.py). The original assignment counters keep their earlier meaning. The command reads the owning memberships and the results visible on calculation and constraint owners. A single relationship must agree with the visible expression by parser identity. The output gives the owner name, kind and location. It keeps session-local identities out of the public record.
+
+For each eligible usage, the report identifies the declaration that supplies its predicate. An inline constraint supplies its own expression. A typed assertion uses the constraint definition identified by its typing relationship. Each admitted node must point to the right declaration, have the expected scope and contain the expression extracted from that source. The number of occurrences must match the usage record. The command returns failure for an unexplained result, inconsistent parser views, a missing source or a changed predicate. A model rejected before elaboration supplies no report.
+
+The [example with two stores](../../tests/conformance/test_source_values.py) has three result expressions. Two instances each use the shared bound and the inline comparison. The third expression is an unused constraint definition. It has an empty list of checks. The tests remove an occurrence, change a predicate, drop one relationship and hide a declaration separately. Each mutation makes the command exit 1.
+
+The [extractor](../../src/sysml_codegen/extraction/extractor.py) still refuses calculations with no output channel. Eight of the 227 stored refusals had trailing expressions. They formerly suggested adding a missing result, even for an author who had written `return r : Real; a - b`. The diagnostic now directs the author to assign the expression to the named output. The refusal code and reason are unchanged.
+
+The check applies to one live load. It reuses the expression extractor and cannot catch a defect shared by both readings of an expression. It does not certify the semantics of a handwritten calculation or recover omitted declarations from a sealed snapshot.
+
+On 1 January 2027 the live comparison at `1acbf393` found 14 result relationships in dc3 and matched 216 checks. Each of eleven fusion-tea design loads included the same 42 source relationships from the shared library. Together the loads matched 352 checks, including two designs with no active checks. Each report had zero inconsistent, missing or unaccounted results. Two complete scans produced identical JSON files for each input set. The expression ownership test includes the new reader in its inventory of modules that use the SysIDE adapter.
+
+The default generator suite passed 10,413 tests and skipped eleven. It used editable checkouts of this generator and agentic-mbse 4006077a, without TEAx on the import path. The separate execution suite passed all 200 tests with the generator source at 1acbf393, agentic-mbse 4006077a and TEAx 1989b68. An earlier test environment lacked the CLI entry point and the companion source tree. The full run also exposed the new raw parser reader missing from the ownership inventory. That test now checks its inclusion.
+
+Scanning the eight dc3 study packages separately found five unaccounted assignments. They supply feedback names in metadata annotations on the hourly and mixed step inputs. The dc3 controller reads them separately from generated arithmetic. This is an outstanding gap for making the comparison mandatory.

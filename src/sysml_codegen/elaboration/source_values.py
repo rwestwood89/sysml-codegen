@@ -20,6 +20,7 @@ from sysml_codegen.elaboration.calculation_members import Body
 from sysml_codegen.elaboration.graph import InstanceGraph
 from sysml_codegen.elaboration.identity import DeclarationId
 from sysml_codegen.elaboration.occurrence import authored_site, semantic_owner
+from sysml_codegen.elaboration.source_results import explain_results
 
 
 def _operand(feature: Any) -> bool:
@@ -155,6 +156,7 @@ def explain_values(
         )
     return dict(
         format="source-values/1",
+        results=explain_results(model, graph, portable),
         relationships=sum(map(len, relationships.values())),
         operands=operands,
         recorded=counts["recorded"],
