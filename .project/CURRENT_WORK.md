@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Selected outputs](research/20261231-calculation-coverage.md) now keep a constraint report even when no assessment can run. Both full and selected projections check parameter values and wiring against the instance graph before generation.
+
 - [Constraint evidence](research/20261231-calculation-coverage.md) is checked before sealing. A changed assertion, operand, coverage total or report headline now fails generation even when the written files match the template render.
 
 - [Study verification](../src/sysml_codegen/study/verify.py) checks the store's executable identity before sampling. With TEAx `4f020401` or newer it reads the study through `StudyReader` and checks evidence digests during the query. Earlier TEAx readers can detect absent or malformed evidence but can accept a changed, well-formed artifact.
