@@ -55,6 +55,8 @@ Use `--definition-defaults` for `attribute-writes/4`. It includes the previous i
 
 Use `--calculation-members` for `attribute-writes/5`. It adds the [calculation member report](.project/research/20261231-calculation-coverage.md#calculation-members). Look for inputs and intermediate values with `reaches_output` set to false. For a bound input, `same_source_checks` identifies constraints using that same parameter or channel. Check each occurrence's selection before interpreting its compiler plan.
 
+The [live calculation check](.project/research/20261231-calculation-coverage.md#check-the-authored-calculation-before-compilation) includes named, typed reference locals with values. Write each result expression once on its declaration and use separate input and output ports. Rebuild older snapshots from source to apply this check.
+
 Use `sysml-codegen constraint-inputs --models PATH` to trace checks. The [constraint report](.project/research/20261231-calculation-coverage.md#constraint-inputs) lists every constraint usage, including those with no instances, and connects each assessed input to its source and any declared default. Repeat `--target OUTPUT` to mark a selection.
 
 Use `uv run sysml-codegen membership-lists --models tests/fixtures/membership_list/list_with_subsets` to see which server occurrences correspond to a written list. The [live membership report](.project/research/20261231-calculation-coverage.md#membership-lists) shows the source and effective declaration, including replacements and lists without instances. Any unmatched entry stops the command before it prints JSON.

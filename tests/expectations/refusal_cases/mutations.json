@@ -421,6 +421,9 @@
       "binding-source__self_reference_source__owner_uninstantiated",
       "part-multiplicity__attribute_multiplicity__attribute_usage",
       "value-multiplicity__hourly_input"
+    ],
+    "sysml_codegen/extraction/calculation_inventory.py::_unsupported::coded-fixed::SI_EVIDENCE_INCOMPLETE::1": [
+      "calc-def-member__second_value"
     ]
   },
   "unwitnessed": {

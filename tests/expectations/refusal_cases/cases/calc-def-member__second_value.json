@@ -1,0 +1,23 @@
+{
+  "id": "calc-def-member__second_value",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      3,
+      3
+    ],
+    "description": "A second assignment names a calculation output that already has a value."
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_EVIDENCE_INCOMPLETE"
+    ],
+    "reasons": [
+      "extraction_calc_member_unsupported"
+    ],
+    "witnesses": [
+      "sysml_codegen/extraction/calculation_inventory.py::_unsupported::coded-fixed::SI_EVIDENCE_INCOMPLETE::1"
+    ]
+  }
+}

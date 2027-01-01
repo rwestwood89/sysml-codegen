@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Authored calculation bodies](research/20261231-calculation-coverage.md#check-the-authored-calculation-before-compilation) are checked against the loaded feature index. Named reference locals enter the member report. A two-way port or second assignment on a valued result now stops live generation with a source location.
+
 - [Calculation members](research/20261231-calculation-coverage.md#calculation-members) now show dependencies, unread inputs and intermediate values, assignment and return positions and which checks use the same sources. Use `attribute-writes --models PATH --calculation-members`.
 
 - [Calculation local names](research/20261231-calculation-coverage.md#calculation-local-names) now stop live generation if an assignment would shadow an input or another local. Rebuild old snapshots from source. A calculation member reading itself follows the existing cycle check.

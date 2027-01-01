@@ -80,3 +80,23 @@ def test_boolean_like_names_keep_both_inputs(tmp_path):
         }
         """)
     assert evaluate(models, tmp_path, "boolean_names") == {"Example__plant__useBoth__result": -4.0}
+
+
+def test_directionless_reference_local_reaches_the_runner(tmp_path):
+    models = tmp_path / "models"
+    models.mkdir()
+    (models / "local.sysml").write_text("""
+        package Example {
+            private import ScalarValues::*;
+            calc def Gross {
+                in amount : Real;
+                ref fee : Real = amount * 2.0;
+                ref unused : Real = amount - 1.0;
+                return total : Real = amount + fee;
+            }
+            part plant {
+                calc bill : Gross { in amount = 3.0; }
+            }
+        }
+        """)
+    assert evaluate(models, tmp_path, "local_reference") == {"Example__plant__bill__total": 9.0}

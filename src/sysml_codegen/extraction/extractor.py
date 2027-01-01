@@ -76,6 +76,7 @@ class SysMLDataExtractor:
             return False
 
         return True
+
     def extract_calculation_definitions(self) -> list[CalculationDefinitionData]:
         """Extract all calculation definitions from loaded model."""
         if not self.model:
@@ -251,21 +252,23 @@ class SysMLDataExtractor:
         )
 
     def _is_parameter_member(self, member: Any) -> bool:
-        """Is this calc-def member a parameter (input/output channel)?
+        """Include ports and stable, valued reference locals as well as attributes.
 
-        The real question the member filter must ask. An `AttributeUsage` is
-        always a parameter. A `ReferenceUsage` is a parameter only when it
-        carries a direction — named `return` (Out) and bare `in` (In) do; the
-        direction-None body-assignment target of the `return attribute y; y =
-        expr;` form does not, so it stays out of the attribute lists and does
-        not double-ingest as a second `y` (I2). Attributes and reference usages
-        are syside siblings, so the two branches never overlap.
+        A separate body assignment to an earlier result has no qualified
+        declaration name. Keep that assignment out of the port inventory.
         """
         if self.adapter.is_instance(member, "AttributeUsage"):
             return True
         if self.adapter.is_instance(member, "ReferenceUsage"):
             is_input, is_output = self._get_direction(member)
-            return is_input or is_output
+            return (
+                is_input
+                or is_output
+                or (
+                    getattr(member, "qualified_name", None) is not None
+                    and getattr(member, "feature_value_expression", None) is not None
+                )
+            )
         return False
 
     def _get_direction(self, member: Any) -> tuple[bool, bool]:

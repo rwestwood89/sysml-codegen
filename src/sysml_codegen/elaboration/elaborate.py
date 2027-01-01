@@ -127,6 +127,7 @@ from sysml_codegen.extraction.binding_source import (
     relationship_has_path,
     require_exact_binding_use,
 )
+from sysml_codegen.extraction.calculation_inventory import check_calculation_extraction
 from sysml_codegen.extraction.data_models import CalculationDefinitionData
 from sysml_codegen.extraction.expression_compiler import (
     Compilability,
@@ -801,6 +802,7 @@ class _ExactElaborator:
         # message never shows a private staging path. Nothing resolves through it.
         self._source_referents = dict(source_referents or {})
         self._calc_defs = self._index_calculation_payloads(calc_defs)
+        check_calculation_extraction(model, calc_defs)
         self._compilation_results = self._compile_calculation_payloads()
         if calculation_members is not None:
             self._collect_calculation_members(calculation_members)
