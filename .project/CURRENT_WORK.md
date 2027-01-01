@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- [Calculation local names](research/20261231-calculation-coverage.md#calculation-local-names) now stop live generation if an assignment would shadow an input or another local. Rebuild old snapshots from source. A calculation member reading itself follows the existing cycle check.
+
 - [Constraint inputs](research/20261231-calculation-coverage.md#constraint-inputs) lists each authored usage, its assessed occurrences and the source of each operand. Live projection now rejects changed formal identities.
 
 - [Calculation defaults](research/20261231-calculation-coverage.md#defaults-on-calculation-definitions) now include unused definitions and per-occurrence overrides. Use `attribute-writes --models PATH --definition-defaults`. Integer input defaults that lose precision during conversion stop generation. Rebuild affected snapshots from source.

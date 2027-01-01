@@ -47,6 +47,8 @@ uv run sysml-codegen attribute-writes --models tests/fixtures/default_count/c_do
 
 Both forms return `attribute-writes/2`. Find a channel in `modules[].outputs`, then pass it as a target. Repeat `--target` to combine selections. Each module lists its inputs, including literal bindings and library defaults, and whether it belongs to the selection. The generator includes the checks needed for the constraint report even if they use other calculations.
 
+Live generation checks the Python names of intermediate assignments and outputs read by later equations. If `'load-high'` and `load_high` would both resolve to the same local or input, rename one in the source. Rebuild older snapshots to apply the [calculation name check](.project/research/20261231-calculation-coverage.md#calculation-local-names).
+
 Add `--calculation-inputs` with or without a target for `attribute-writes/3`. Each record in `calculation_inputs` locates the authored input and distinguishes a binding, a definition default, a required input, a blank declaration or an inactive or superseded usage input. An effective row includes the projected binding. A superseded row identifies the replacement usage. See [the source checks and limits](.project/research/20261231-calculation-coverage.md#calculation-input-sources).
 
 Use `--definition-defaults` for `attribute-writes/4`. It includes the previous input report and a `definition_defaults` list. Each declared calculation input default links to all effective ports by declaration ID, including overrides. An empty list of uses means it reaches no effective port. See [the report and integer precision checks](.project/research/20261231-calculation-coverage.md#defaults-on-calculation-definitions).

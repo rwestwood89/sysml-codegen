@@ -173,6 +173,31 @@ def _exact_reference_ids(
         ) from None
 
 
+def _check_local_names(
+    definition: str,
+    member_names: Mapping[UUID, str],
+    input_ids: Sequence[UUID],
+    dep_graph: Mapping[UUID, set[UUID]],
+) -> None:
+    from sysml_codegen.elaboration.diagnostics import SiteReason
+
+    # A local assignment is emitted for every member read by another
+    # result. Its references must stay distinct both from other locals
+    # and from the renderer's inputs.<field> classification. Unused
+    # intermediates never enter the graph and cannot shadow a value.
+    claimed = {member_names[uid]: f"input {uid}" for uid in input_ids}
+    claimed["inputs"] = "the generated inputs parameter"
+    for uid in sorted({dep for edges in dep_graph.values() for dep in edges}):
+        name = member_names[uid]
+        if name in claimed:
+            raise CompilationError(
+                f"calculation {definition} renders member {uid} as {name!r}, "
+                f"also used by {claimed[name]}. Rename one of the members.",
+                reason=SiteReason.COMPILE_LOCAL_NAME_COLLISION,
+            )
+        claimed[name] = f"member {uid}"
+
+
 def compile_calc_def_exact(
     calc_def: Any, dependencies_by_member: Mapping[UUID, tuple[UUID, ...]]
 ) -> ExactCalcDefCompilationResult:
@@ -215,7 +240,7 @@ def compile_calc_def_exact(
         expression = expression_for(member_id, declared_output)
         if expression is not None:
             for reference_id in _exact_reference_ids(dependencies_by_member, member_id):
-                if reference_id == member_id or reference_id in input_id_set:
+                if reference_id in input_id_set:
                     continue
                 if reference_id not in all_member_ids:
                     raise CompilationError(
@@ -258,6 +283,7 @@ def compile_calc_def_exact(
             declared_output_ids=declared_output_ids,
         )
 
+    _check_local_names(calc_def.qualified_name, member_names, input_ids, dep_graph)
     rendered_input_names = {member_names[member_id] for member_id in input_ids}
     rendered_member_names = set(member_names.values())
     results: list[ExactCompilationResult] = []

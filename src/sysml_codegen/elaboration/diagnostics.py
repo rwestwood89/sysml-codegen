@@ -131,6 +131,7 @@ class SiteReason(StrEnum):
     PROJECTION_EXPRESSION_PARAMETER_COLLISION = "projection_expression_parameter_collision"
     PROJECTION_OUTPUT_ALIAS_COLLISION = "projection_output_alias_collision"
     COMPILE_REFERENCE_OUTSIDE_CALC_DEF = "compile_reference_outside_calc_def"
+    COMPILE_LOCAL_NAME_COLLISION = "compile_local_name_collision"
     GENERATION_MODULE_PATH_COLLISION = "generation_module_path_collision"
     GENERATION_SCHEMA_PATH_COLLISION = "generation_schema_path_collision"
     GENERATION_REGISTRY_CLASS_NAME_COLLISION = "generation_registry_class_name_collision"

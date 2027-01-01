@@ -196,3 +196,20 @@ Run `sysml-codegen constraint-inputs --models PATH` from live source. Add `--tar
 With dc3 adfb71d the full model has 216 eligible definition-typed usages, 216 occurrences and 344 local bindings. The hourly step, mixed step and storage catalogue have no constraint usages. All four have zero defaults on constraint definitions. These counts describe source and wiring. They say nothing about whether a particular input passes a check.
 
 A mutation swapping the formal identities of two projected constraint inputs left the parameter sources alone. Package generation already refused it at a later check, while live inspection returned the three modules. The shared projection check now compares both names with the provenance for the exact formal. The elaborator also compares the complete usage records before and after binding, since dropping a non-reaching usage leaves no dangling occurrence. The [tests](../../tests/conformance/test_constraint_reports.py) cover these mutations, local overrides, blank inputs, unused definitions, repeated inline operands and target selection.
+
+## Calculation local names
+
+A [live example](../../tests/fixtures/refusal_cases/calc-def-local__shadowed_input/model.sysml) sets `load_high` to 5, doubles it in `'load-high'` and adds one to the doubled value. At 5cca9df9, live generation accepted and sealed this implementation.
+
+```python
+load_high = inputs.load_high * 2.0
+return inputs.load_high + 1.0
+```
+
+Calling the generated function returned 6.0. The specified result is 11.0. The compiler tracked both declarations by UUID, then the expression renderer classified the normalized reference as an input. The implementation check agreed with the already incorrect compiled expression.
+
+Reject duplicate Python names among the assignments used by a calculation. Also reject assignments whose names match an input field or the generated function parameter `inputs`. The refusal reports the definition, Python name and declaration identities. This keeps the existing renderer and public field names stable. Separate definitions can still use the same names. An unused local is never assigned, so it cannot shadow another value.
+
+A second [test](../../tests/conformance/test_calculation_locals.py) found that a member could reference itself. Ignoring that dependency allowed the generated implementation to read a local before assigning it. A direct self-reference now enters the dependency graph and receives the same manual implementation verdict as other cycles.
+
+Both checks operate on live calculation definitions. Rebuild older snapshots from source to apply them. The full dc3 projection with these checks accepted 420 attribute writes and 280 modules. This check does not establish that every authored intermediate contributes to a result or validate retained owner code.
