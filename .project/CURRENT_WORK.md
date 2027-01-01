@@ -4,6 +4,8 @@ Updated 1 January 2027.
 
 ## Integration work
 
+- Run `sysml-codegen study check-record DIRECTORY` to reconcile findings and snapshot references. Add `--check-files` for the result bytes. The [runbook](../src/sysml_codegen/assets/skills/run-study/runbook.md) also covers checking the findings before a snapshot exists.
+
 - [Gate 7](../tests/study/test_read_coverage.py) runs a changed route or dependency on the first attempt even with an obsolete Python cache. Python can recompile in memory while the observer verifies the source and original cache bytes.
 
 - [Study input checks](../tests/study/test_invalid_study_inputs.py) name a missing store before opening any database. Gate 4 distinguishes malformed census input from a valid census that differs from the live package. Gate 7 reports a missing baseline store identifier at the route that produced it.

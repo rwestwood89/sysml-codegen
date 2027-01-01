@@ -9,19 +9,20 @@ from __future__ import annotations
 
 import argparse
 
-STUDY_TOOLS = ("indicators", "preflight", "verify", "integrate")
+STUDY_TOOLS = ("indicators", "preflight", "verify", "integrate", "check-record")
 
 
 def cmd_study(args: argparse.Namespace) -> int:
     """Run the study tool ``args.tool`` on ``args.args`` and return its exit code."""
     # Imported here so the CLI starts without the study tools, and imported statically so
     # every reachability check over the CLI still sees them.
-    from sysml_codegen.study import indicators, integrate, preflight, verify
+    from sysml_codegen.study import check_record, indicators, integrate, preflight, verify
 
     mains = {
         "indicators": indicators.main,
         "preflight": preflight.main,
         "verify": verify.main,
         "integrate": integrate.main,
+        "check-record": check_record.main,
     }
     return mains[args.tool](args.args)

@@ -27,8 +27,8 @@ def _module(tool: str, *argv: str, cwd: Path) -> subprocess.CompletedProcess[str
     )
 
 
-def test_the_dispatcher_offers_exactly_the_four_tools() -> None:
-    assert STUDY_TOOLS == ("indicators", "preflight", "verify", "integrate")
+def test_the_dispatcher_offers_exactly_the_study_tools() -> None:
+    assert STUDY_TOOLS == ("indicators", "preflight", "verify", "integrate", "check-record")
 
 
 def test_a_run_through_the_cli_equals_the_module_run(repo_root: Path) -> None:
@@ -60,8 +60,9 @@ def test_a_tool_failure_keeps_its_exit_code(repo_root: Path, tmp_path: Path) -> 
 def test_help_passes_through_to_the_tool(tool: str, repo_root: Path) -> None:
     via_cli = _cli(tool, "--help", cwd=repo_root)
     assert via_cli.returncode == 0
-    assert via_cli.stdout == _module(tool, "--help", cwd=repo_root).stdout
-    assert via_cli.stdout.startswith(f"usage: {tool}.py")
+    assert via_cli.stdout == _module(tool.replace("-", "_"), "--help", cwd=repo_root).stdout
+    prog = "sysml-codegen study check-record" if tool == "check-record" else f"{tool}.py"
+    assert via_cli.stdout.startswith(f"usage: {prog}")
 
 
 def test_a_subcommand_reaches_the_tool_unchanged(repo_root: Path) -> None:
@@ -76,7 +77,8 @@ def test_a_subcommand_reaches_the_tool_unchanged(repo_root: Path) -> None:
         ((), "the following arguments are required: tool"),
         (
             ("bogus",),
-            "invalid choice: 'bogus' (choose from indicators, preflight, verify, integrate)",
+            "invalid choice: 'bogus' (choose from indicators, preflight, verify, "
+            "integrate, check-record)",
         ),
     ],
 )

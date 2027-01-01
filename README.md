@@ -49,15 +49,18 @@ It writes four things:
 
 **agentic-mbse revision.** `install-commands` needs agentic-mbse's installer API `installer/v1`, which first ships in agentic-mbse revision `d42c8b9`. It checks this before it writes anything and refuses with exit 1, naming that revision, when the installed agentic-mbse lacks it. No other command needs it.
 
-**The tools.** Each runs as `sysml-codegen study <tool>`, or as `python -m sysml_codegen.study.<tool>`:
+**The tools.** Each runs as `sysml-codegen study <tool>`, or as `python -m sysml_codegen.study.<tool>`. The module spelling for `check-record` is `check_record`.
 
 ```bash
 uv run sysml-codegen study indicators --package DIR --manifest FILE --groups FILE
 uv run sysml-codegen study preflight gates --package DIR --manifest FILE --groups FILE --identity FILE --baseline-result FILE
 uv run sysml-codegen study preflight clean --package DIR
 uv run sysml-codegen study verify --package DIR --manifest FILE --identity FILE --store FILE
+uv run sysml-codegen study check-record DIRECTORY
 uv run sysml-codegen study integrate ...     # see the installed integration-guide.md
 ```
+
+Check a study from its directory with `uv run sysml-codegen study check-record`. Use `--findings-only` before snapshot creation or `--check-files` to also verify listed result bytes. This read-only command needs no live package or TEAx installation. It reports counts on success and names inconsistent references on standard error.
 
 The installed runbook's "The tools" section gives every form, and `integration-guide.md` documents `integrate` and the `[tool.sysml-codegen.integrate]` table it reads from the project's `pyproject.toml`.
 

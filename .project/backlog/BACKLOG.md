@@ -1,6 +1,6 @@
 # Product Backlog
 
-**Updated:** 2026-12-31
+**Updated:** 2027-01-01
 
 Current work and independently justified follow-ons. Owner-originated rulings retain their source authority; agent proposals remain challengeable. Historical closed work is available through Git and durable registers.
 
@@ -418,9 +418,9 @@ Completed 2027-01-01. Reproduced gate 7 refusing the first run when Python repla
 
 Typing the modules is a byte change, so it belongs after fusion-tea adopts the moved layer. The `no-any-return` sites were not re-probed by the audit; their list rests on Item 3's Phase 1 mypy run. Source: audit § Code integrity, "The mypy overrides, named".
 
-### [STUDY-CHECK-RECORD] Ship the record checker as `sysml-codegen study check-record` — unscheduled `[AGENT]`
+### [STUDY-CHECK-RECORD] Ship the record checker as `sysml-codegen study check-record` — resolved 2027-01-01
 
-Item 3 shipped no record checker (design DD12). The installed runbook's steps 14 and 15 carry **Check:** lines the executor runs, and the dry run's evidence script `evidence/dry-run/check_record.py` ran five checks over the committed record and agreed with them. Shipping that script as a `study` subcommand gives a target one command for the same checks. Rejected at design time: shipping it inside Item 3, and an installed pytest template. Source: design DD12, review S6.
+Keep the record read-only and independent of the package and databases. The [command](../../src/sysml_codegen/study/check_record.py) joins discovery IDs before the snapshot exists and repeats the join with the four freeze checks. Verify file bytes separately because a project can store the large result tree outside git. A repeated store ID or conflicting digest is ambiguous and fails. The [tests](../../tests/study/test_check_record.py) cover optional file verification and malformed records.
 
 ### [STUDY-PORTED-SMELLS] Smells kept in the ported study modules — unscheduled `[AGENT]`, inherited
 

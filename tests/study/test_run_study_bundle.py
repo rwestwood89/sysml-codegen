@@ -9,13 +9,13 @@ skill's frontmatter, and the digest shape the record template shows.
 
 from __future__ import annotations
 
+import json
 import re
-import subprocess
 from pathlib import Path
 
 from agentic_mbse.cli.installation import frontmatter
 
-from sysml_codegen.study import roots
+from sysml_codegen.study import check_record, roots
 
 ASSETS = roots.TOOL_HOME / "sysml_codegen" / "assets"
 RUN_STUDY = ASSETS / "skills" / "run-study"
@@ -110,12 +110,13 @@ def test_the_skill_and_runbook_name_the_policy_where_the_installer_puts_it() -> 
 
 
 def test_steps_14_and_15_carry_their_check_lines() -> None:
-    """The record checks a project runs, since no shipped tool runs them (design DD12)."""
+    """The two runbook commands check findings and the frozen references in order."""
     text = RUNBOOK.read_text()
     step14 = text.split("### 14.", 1)[1].split("### 15.", 1)[0]
     step15 = text.split("### 15.", 1)[1].split("\n---\n", 1)[0]
     assert step14.count("**Check:**") == 1 and step15.count("**Check:**") == 1
-    assert step15.count("\npython3 -c ") == 4
+    assert "\nsysml-codegen study check-record --findings-only\n" in step14
+    assert "\nsysml-codegen study check-record\n" in step15
     for check in (step14, step15):
         commands = check.split("```bash\n", 1)[1].split("```", 1)[0]
         recorded = commands.replace("<study-id>", "")
@@ -129,7 +130,7 @@ def test_a_literal_copy_of_the_record_template_passes_the_placeholder_check(
 
     The template says to copy everything above **END OF RECORD**. Its placeholders sit in
     §§ 1–17; the text above § 1 is copied as it stands. With every placeholder replaced, the
-    shipped Check, run as the runbook gives it, must print 0. The copied preamble used to hold
+    shipped Check, run as the runbook gives it, must succeed. The copied preamble used to hold
     four '<'.
     """
     lines = RECORD_TEMPLATE.read_text().splitlines(keepends=True)
@@ -137,14 +138,19 @@ def test_a_literal_copy_of_the_record_template_passes_the_placeholder_check(
     first = next(i for i, line in enumerate(lines) if line.startswith("## 1."))
     placeholder = re.compile(r"<[^<>\n]+>")
     filled = lines[:first] + [placeholder.sub("filled", line) for line in lines[first:end]]
-    (tmp_path / "record.md").write_text("".join(filled))
-
-    step15 = RUNBOOK.read_text().split("### 15.", 1)[1].split("\n---\n", 1)[0]
-    commands = step15.split("```bash\n", 1)[1].split("```", 1)[0].splitlines()
-    label = next(i for i, line in enumerate(commands) if line.startswith("# 0: no unreplaced"))
-    done = subprocess.run(["bash", "-c", commands[label + 1]], cwd=tmp_path,
-                          capture_output=True, text=True, check=True)
-    assert done.stdout == "0\n"
+    folder = tmp_path / "20270101-example"
+    folder.mkdir()
+    (folder / "record.md").write_text("".join(filled))
+    (tmp_path / "DISCOVERY_LOG.md").write_text("# Findings")
+    snapshot = {
+        "study_id": folder.name,
+        "manifest": {"content_used": {"fingerprint_names": ["source"]}},
+        "fingerprints": {"source": "digest"},
+        "stores": [{"store_id": "only"}],
+        "arms": [{"store_id": "only", "artifacts": []}],
+    }
+    (folder / "snapshot.json").write_text(json.dumps(snapshot))
+    assert check_record.check(folder)["findings"] == 0
 
 
 def _source_digest_blocks(text: str) -> list[str]:
