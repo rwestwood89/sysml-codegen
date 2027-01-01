@@ -395,6 +395,10 @@ Completed 2027-01-01. Step 7 saves the expanded ordered points and their digest 
 
 Completed 2027-01-01. Gate 4 reports `input-invalid` for an unreadable or malformed census. A well-formed census whose entries differ from the package still receives `census-stale`. A missing or unusable `executed_under.store_id` in the baseline result now reaches the existing gate 7 `could_not_run` path with the document and field named. [Regression cases](../../tests/study/test_invalid_study_inputs.py) cover both paths and preserve a genuine drift refusal.
 
+### [VERIFY-STORED-EVIDENCE] Name the study whose evidence cannot be read
+
+Completed 2027-01-01. The verifier checks the executable fingerprint in the store compatibility row against the supplied identity before sampling. It reports errors from the TEAx reader and missing, unreadable or malformed evidence at the named store and writes no summary. New TEAx versions provide read-only inspection and evidence digest checks. Older releases require a WAL database. The CLI refuses an invalid hex seed or a nonpositive sample size before querying a database. See the [station regression tests](../../tests/execution/test_study_station.py).
+
 ### [VERIFY-MISSING-STORE-TRACEBACK] Refuse an absent study database
 
 Completed 2027-01-01. After checking TEAx availability, `verify` checks every `--store` argument before opening the first file. A missing file or directory argument returns exit 1 and names the path. The [station test](../../tests/execution/test_study_station.py) checks that the command creates neither a database nor a summary.

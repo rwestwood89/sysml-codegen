@@ -144,3 +144,22 @@ def test_verify_checks_all_store_paths_before_opening_any(tmp_path, monkeypatch,
     assert code == 1 and not result.out and not out.exists()
     assert str(bad) in result.err and "Traceback" not in result.err
     assert one.stat().st_size == 0 and bad.exists() == directory
+
+
+@pytest.mark.parametrize(
+    "args", [["--seed", "not-hex"], ["--seed", ""], ["--sample-size", "0"], ["--sample-size", "-3"]]
+)
+def test_invalid_sampling_arguments_are_usage_errors(monkeypatch, capsys, args):
+    monkeypatch.setattr(roots, "require_project_root", lambda *_: None)
+    with pytest.raises(SystemExit) as exc:
+        verify.main(["--package", "p", "--identity", "i", "--manifest", "m", "--store", "s", *args])
+    assert exc.value.code == 2
+    captured = capsys.readouterr()
+    assert not captured.out and args[0] in captured.err
+
+
+@pytest.mark.parametrize("count", [0, -1, 1.5, True])
+def test_verification_rejects_sample_sizes_outside_the_output_schema(monkeypatch, count):
+    monkeypatch.setattr(verify, "_import_simkit", lambda: object())
+    with pytest.raises(verify.VerifyError, match="sample-size"):
+        verify.build_summary(None, None, None, [], count, None, [])
