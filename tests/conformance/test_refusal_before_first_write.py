@@ -53,7 +53,7 @@ FLAGS = {
 #: The D4 coincidence case: refused by the parameter-field check, ``prepare``'s last step.
 LATE_REFUSAL_CASE = "output-naming__param_field_collision"
 #: A case that builds (the one ``scripts/refusal_records.py`` patches a writer on).
-BUILDS_CASE = "anonymous-declaration__attribute_usage"
+BUILDS_CASE = "anonymous-declaration__item_usage"
 
 
 def _sentinel(root: Path, kind: str) -> Path:

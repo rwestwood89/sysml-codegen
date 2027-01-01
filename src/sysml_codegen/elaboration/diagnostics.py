@@ -72,6 +72,7 @@ class SiteReason(StrEnum):
     BINDING_SOURCE_FORM_UNSUPPORTED = "binding_source_form_unsupported"
     PART_OWNER_UNSUPPORTED = "part_owner_unsupported"
     BINDING_CONNECTOR_UNSUPPORTED = "binding_connector_unsupported"
+    SOURCE_VALUE_UNACCOUNTED = "source_value_unaccounted"
     ATTRIBUTE_MEMBER_UNSUPPORTED = "attribute_member_unsupported"
     VALUE_MULTIPLICITY_UNSUPPORTED = "value_multiplicity_unsupported"
     EXTRACTION_TYPING_TARGET_UNSUPPORTED = "extraction_typing_target_unsupported"

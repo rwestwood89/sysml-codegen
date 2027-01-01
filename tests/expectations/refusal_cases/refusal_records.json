@@ -1,5 +1,23 @@
 {
  "records": {
+  "case:anonymous-declaration__attribute_usage": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: source-values: reference='fx::Site': unaccounted anonymous AttributeUsage assignment for fx::Site [root-0/model.sysml:5] (reason: source_value_unaccounted)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
+       "reason": "SiteReason.SOURCE_VALUE_UNACCOUNTED",
+       "source_file": "root-0/model.sysml",
+       "source_line": 5
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:anonymous-declaration__calc_definition": [
    {
     "level": "ERROR",

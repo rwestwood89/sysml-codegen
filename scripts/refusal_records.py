@@ -39,7 +39,7 @@ import _generate_corpus as corpus  # noqa: E402
 from tests.helpers import refusal_records  # noqa: E402
 
 DESTINATION_LINK_CASE = "output-naming__param_field_collision"
-WRITER_FAILURE_CASE = "anonymous-declaration__attribute_usage"
+WRITER_FAILURE_CASE = "anonymous-declaration__item_usage"
 
 
 def _run(subject: corpus.Subject, output: Path) -> list[dict[str, Any]]:
