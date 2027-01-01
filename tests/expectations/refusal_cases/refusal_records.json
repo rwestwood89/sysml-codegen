@@ -654,6 +654,24 @@
     }
    }
   ],
+  "case:calc-def-local__shadowed_input": [
+   {
+    "level": "ERROR",
+    "logger": "sysml_codegen.cli",
+    "message": "Model failed exact-route validation: SI_EDGE_DANGLING: <model>: calculation c0e9e1a9-3652-54a2-8511-43e361546f32 exact compilation failed: calculation Probe::Scale renders member c55446a0-6951-5a94-92de-4492daa794c8 as 'load_high', also used by input a1a0755a-577c-5722-8d38-0c24b5c37f3a. Rename one of the members. (reason: compile_local_name_collision)",
+    "refusal": {
+     "items": [
+      {
+       "code": "ElaborationCode.SI_EDGE_DANGLING",
+       "reason": "SiteReason.COMPILE_LOCAL_NAME_COLLISION",
+       "source_file": null,
+       "source_line": null
+      }
+     ],
+     "kind": "RefusalKind.DIAGNOSTIC"
+    }
+   }
+  ],
   "case:calc-def-output__part_usage": [
    {
     "level": "ERROR",

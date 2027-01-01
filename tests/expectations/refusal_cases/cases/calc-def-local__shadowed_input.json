@@ -1,0 +1,23 @@
+{
+  "id": "calc-def-local__shadowed_input",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      2,
+      4
+    ],
+    "description": "A calculation reads a local whose rendered name matches an input."
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "SI_EDGE_DANGLING"
+    ],
+    "reasons": [
+      "compile_local_name_collision"
+    ],
+    "witnesses": [
+      "sysml_codegen/extraction/expression_compiler.py::_check_local_names::free-text::CompilationError::1"
+    ]
+  }
+}

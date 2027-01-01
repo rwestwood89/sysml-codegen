@@ -363,6 +363,9 @@
     "sysml_codegen/elaboration/project.py::_Projection._require_unique_params::coded::SI_RENDERING_COLLISION::1": [
       "output-naming__parameter_name_collision"
     ],
+    "sysml_codegen/extraction/expression_compiler.py::_check_local_names::free-text::CompilationError::1": [
+      "calc-def-local__shadowed_input"
+    ],
     "sysml_codegen/extraction/expression_compiler.py::compile_calc_def_exact.add_node::free-text::CompilationError::1": [
       "calc-def-reference__package_attribute"
     ],
