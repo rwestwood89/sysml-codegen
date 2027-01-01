@@ -18,6 +18,7 @@ from typing import Any
 import jinja2
 
 from sysml_codegen.core.errors import CodeGenerationError, GenerationCode
+from sysml_codegen.core.real_functions import REAL_RUNTIME
 from sysml_codegen.generation.module_paths import module_python_path
 from sysml_codegen.generation.python_text import doc_content, string_content
 from sysml_codegen.resolution.models import ComputationGraph, ModuleOutput, PipelineModule
@@ -185,9 +186,11 @@ def generate_implementation(
         context["output_expressions"] = auto_impl.output_expressions
         context["output_count"] = auto_impl.output_count
         context["single_output_expression"] = auto_impl.single_output_expression
+        context["real_runtime"] = REAL_RUNTIME
         context["uses_real_functions"] = any(
-            "_sysml_real(" in step.expression
-            for step in [*auto_impl.execution_steps, *auto_impl.output_expressions]
+            "_sysml_real(" in step.expression for step in auto_impl.execution_steps
+        ) or any(
+            "_sysml_real(" in out.expression for out in auto_impl.output_expressions
         )
         template = template_env.get_template("auto_implementation.py.jinja2")
     else:
