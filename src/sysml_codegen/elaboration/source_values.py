@@ -20,6 +20,7 @@ from sysml_codegen.elaboration.calculation_members import Body
 from sysml_codegen.elaboration.graph import InstanceGraph, ValueSite
 from sysml_codegen.elaboration.identity import DeclarationId, NodeId
 from sysml_codegen.elaboration.occurrence import authored_site, semantic_owner
+from sysml_codegen.elaboration.source_inputs import explain_ports
 from sysml_codegen.elaboration.source_results import explain_results
 
 
@@ -192,9 +193,11 @@ def explain_values(
             if port.status in ("binding", "inactive", "superseded"):
                 record(port.source, role + "_input", port.status, node=node, port=port.port)
             if port.default_written and port.formal is not None:
-                status = {"blank": "blank_override", "binding": "overridden", "default": "default"}[
-                    port.status
-                ]
+                status = {
+                    "blank": "blank_override",
+                    "binding": "overridden",
+                    "default": "default",
+                }.get(port.status, "inconsistent")
                 record(port.formal, role + "_default", status, node=node, port=port.port)
     for inactive in constraints.inactive.values():
         for site in inactive:
@@ -276,6 +279,7 @@ def explain_values(
         format="source-values/1",
         results=explain_results(model, graph, portable),
         targets=_targets(graph, writes, features),
+        ports=explain_ports(graph, inputs, bodies, constraints.inputs, features),
         relationships=sum(map(len, relationships.values())),
         operands=operands,
         recorded=counts["recorded"],

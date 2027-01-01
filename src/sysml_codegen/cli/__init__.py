@@ -187,6 +187,7 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
         results = result["results"]
         if (
             result["targets"]["issues"]
+            or result["ports"]["issues"]
             or results["missing"]
             or any(
                 section["unaccounted"] or section["inconsistent"] for section in (result, results)
