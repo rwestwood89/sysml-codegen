@@ -95,3 +95,13 @@ This comparison shares the class owner selection, module path convention and roo
 A source model declared a rack in a shipping item and read its capacity. Previously the generator interpreted the rack as a package root and reported missing metadata on the resulting graph. The occurrence builder can expand parts owned by packages or other parts. It has no rule for spelling the price or identity of an occurrence reached through an item. Keep the refusal until that rule exists.
 
 Use the companion agentic-mbse adapter to distinguish item definitions and usages. Report the exact part name, enclosing item and source line when constructing such a root. Leave calculation outputs to their existing checks. A wider ownership test changed the diagnostic for a part returned from a calculation. Comparing all 223 refusal records caught that change. Graph validation still checks root metadata when reading snapshots. No class or occurrence is dropped to make a package build.
+
+## Constraint evidence on 1 January 2027
+
+A pump station has a gate that compares pump capacity with demand. Changing the assertion to its negation left the pipeline and registry intact. A separate change reported a violation as unassessed. The previous writer sealed both packages. All 32 initial mutations got through.
+
+Before writing the manifest, compile the generated evidence files without importing them. Check that predicates and wrappers survived the write. Then compare their syntax with the inputs to rendering. A comparison with the render alone accepts an incorrect template. Use the compiled predicate bodies and the shared three-valued runtime for assembly. Check each assertion against the concrete catalog entry and the graph's input names. Check the forwarded arguments and recorded operands separately. A writer can evaluate the right numbers and still report the wrong ones.
+
+The report takes its input names from the pipeline, its fingerprint from the catalog and its counts from the prepared coverage account. This keeps occurrence names distinct from usage counts. Compare the headline precedence and the output fields too. A model with authored constraints and no assessments still gets a report. The evidence schemas are checked for bases, fields, types, defaults and the coverage validator registration.
+
+The check recognizes the current generated syntax. A change to the wrapper or report template may need a corresponding review here. This verifies assembly of the compiled functions. A defect in the predicate compiler, the coverage calculation or the body of the schema validator still needs its own behavioral tests. This does not revalidate directories sealed by earlier releases. See [mutation tests](../../tests/conformance/test_constraint_values.py).
