@@ -222,12 +222,17 @@ class SysMLDataExtractor:
         # template (teax_module.py.jinja2 indexes output_attributes[0]); raise
         # here with an actionable message instead.
         if not output_attributes:
-            raise ExactExtractionError(
-                f"Calc def '{name}' extracted with zero output attributes. "
-                "A pipeline module needs at least one output channel. Likely cause: "
+            advice = (
+                "The trailing result expression is unsupported. Assign it directly to a "
+                "named output, e.g. 'return y : Real = <expr>'."
+                if getattr(elem, "result_expression", None) is not None
+                else "A pipeline module needs at least one output channel. Likely cause: "
                 "the calc def declares no result — add one, e.g. "
                 "'out attribute y : Real = <expr>' or 'return y : Real = <expr>'. "
-                "(An anonymous 'return' is reported separately.)",
+                "(An anonymous 'return' is reported separately.)"
+            )
+            raise ExactExtractionError(
+                f"Calc def '{name}' extracted with zero output attributes. {advice}",
                 reference=qualified_name,
                 location=(str(source_file), source_line),
                 reason=SiteReason.EXTRACTION_CALC_DEF_NO_OUTPUT,

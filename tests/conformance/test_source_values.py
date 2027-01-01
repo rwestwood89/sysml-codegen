@@ -165,3 +165,68 @@ def test_nested_local_redefinition_keeps_the_same_guard(tmp_path):
         ElaborationDiagnosticError, match="SI_ATTRIBUTE_MEMBER_UNSUPPORTED.*site::p::value"
     ):
         pipeline.elaborate_model_paths([tmp_path])
+
+
+def test_result_membership_and_occurrences(tmp_path, monkeypatch, capsys):
+    design(tmp_path)
+    doc = inspect(tmp_path, monkeypatch, capsys)["results"]
+    assert doc == inspect(tmp_path, monkeypatch, capsys)["results"]
+    assert doc["relationships"] == 3 and doc["recorded"] == 3 and doc["checked"] == 4
+    table = {x["name"]: x for x in doc["values"]}
+    assert table["Meter::Unused"]["records"] == []
+    for name in ("Meter::Bound", "Meter::Store::twice"):
+        assert len(table[name]["records"]) == 2
+        assert all(q["checked"] for q in table[name]["records"])
+
+
+@pytest.mark.parametrize("fault", ["predicate", "membership", "occurrence", "definition"])
+def test_result_loss(tmp_path, monkeypatch, capsys, fault):
+    design(tmp_path)
+    real = pipeline.explain_values
+
+    def lose(model, graph, *args):
+        key = next(k for k, v in graph.constraints.items() if v.source_form == "inline")
+        if fault == "predicate":
+            graph.constraints[key].predicate_ir = None
+        elif fault == "occurrence":
+            del graph.constraints[key]
+        else:
+            query = census.SysideAdapter.elements_of_type
+
+            def missing(model, kind, **kw):
+                for x in query(model, kind, **kw):
+                    if (
+                        fault == "definition"
+                        and kind == "ConstraintDefinition"
+                        and str(x.qualified_name) == "Meter::Unused"
+                    ):
+                        continue
+                    if (
+                        fault == "membership"
+                        and kind == "OwningMembership"
+                        and type(x).__name__ == "ResultExpressionMembership"
+                        and str(x.owning_type.qualified_name) == "Meter::Store::twice"
+                    ):
+                        continue
+                    yield x
+
+            monkeypatch.setattr(census.SysideAdapter, "elements_of_type", staticmethod(missing))
+        return real(model, graph, *args)
+
+    monkeypatch.setattr(pipeline, "explain_values", lose)
+    results = inspect(tmp_path, monkeypatch, capsys, 1)["results"]
+    assert results["inconsistent"] == 1
+    assert [v["name"] for v in results["values"] if v["status"] == "inconsistent"] == [
+        "Meter::Unused" if fault == "definition" else "Meter::Store::twice"
+    ]
+
+
+def test_trailing_calculation_result(tmp_path, monkeypatch, capsys):
+    (tmp_path / "model.sysml").write_text("""package Bill {
+        private import ScalarValues::*;
+        calc def Total { in x : Real; return r : Real; x + 1.0 }
+        part site { calc cost : Total { in :>> x = 2.0; } }
+    }""")
+    loaded = pipeline.load_live_models([tmp_path])
+    with pytest.raises(ValueError, match="trailing result expression"):
+        loaded.extractor.extract_calculation_definitions()

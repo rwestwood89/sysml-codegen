@@ -183,8 +183,12 @@ def cmd_attribute_writes(args: argparse.Namespace) -> int:
         prepare.log_refused(prepare.refused_at_construction(error))
         return 1
     print(document)
-    if args.command == "source-values" and (result["inconsistent"] or result["unaccounted"]):
-        return 1
+    if args.command == "source-values":
+        results = result["results"]
+        if results["missing"] or any(
+            section["unaccounted"] or section["inconsistent"] for section in (result, results)
+        ):
+            return 1
     return 0
 
 
@@ -481,7 +485,7 @@ def main() -> None:
     )
     lists.set_defaults(func=cmd_attribute_writes)
     values = subparsers.add_parser(
-        "source-values", help="Account for each live feature value and report missing records"
+        "source-values", help="Account for live feature values and result expressions"
     )
     values.add_argument(
         "--models", "-m", required=True, type=Path, help="Live SysML model directory or file"
