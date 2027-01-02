@@ -11,6 +11,6 @@ package TestModels {
     calc def SimpleCalc {
         in attribute input_a : Real;
         in attribute input_b : Real;
-        out attribute result : Real = input_a + input_b;
+        return attribute result : Real = input_a + input_b;
     }
 }

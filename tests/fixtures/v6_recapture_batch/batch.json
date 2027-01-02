@@ -85,7 +85,7 @@
    "constraints": 0,
    "entry_points": 16,
    "modules": 17,
-   "sha256": "f428aa26291a67356ff9f728322d98cb5b8eb6640a42ef3c1c17027ce51b35ac",
+   "sha256": "dc92485c94eccbeb31b4a7ff10eb08cbb5716d51c28f3ece5c0d575b81d80a4e",
    "snapshot": "tests/fixtures/attr_expr_probe/instance_graph_snapshot.json",
    "status": "graph"
   },
@@ -156,7 +156,7 @@
    "constraints": 0,
    "entry_points": 6,
    "modules": 2,
-   "sha256": "769e4fb54e4cbbff9ab065e5b9a740ad04d8853c78f9058436dd406fe2795bf1",
+   "sha256": "4c0a415f522c14ecb50ef62629e4520a400c27139cc19fe889d8ffd946c4e790",
    "snapshot": "tests/fixtures/d38_caret/instance_graph_snapshot.json",
    "status": "graph"
   },
@@ -285,7 +285,7 @@
    "constraints": 0,
    "entry_points": 2,
    "modules": 2,
-   "sha256": "3483a81b0a913bc6e7a3bc2558236ccc39e853bdc8909bf2c6dfa115076fec3b",
+   "sha256": "7b094315a12390a4b38c6f95549fe487ace5b6abbbad72c6b4873eff3294f372",
    "snapshot": "tests/fixtures/quoted_owner_formula/instance_graph_snapshot.json",
    "status": "graph"
   },
@@ -313,7 +313,7 @@
    "constraints": 0,
    "entry_points": 0,
    "modules": 0,
-   "sha256": "08320b152b6596f4b9e882e8d9704d6839c5fbb8458841325856c18f07567092",
+   "sha256": "4b8c843f28f50c3551e1379a2361a88780171b66e9683bfabe26acfff5a6be86",
    "snapshot": "tests/fixtures/sample_model/instance_graph_snapshot.json",
    "status": "graph"
   },
@@ -411,7 +411,7 @@
    "constraints": 0,
    "entry_points": 9,
    "modules": 10,
-   "sha256": "c77fdabf326825349f92f76ff3fc93542c791eaa4fd8bb8008bd66c6cad72082",
+   "sha256": "f3b333def1a3029b25678f7b7e30b732fccb88e7a583b74d24d9474a24f5ddcc",
    "snapshot": "tests/fixtures/unresolvable_attr_probe/instance_graph_snapshot.json",
    "status": "graph"
   },

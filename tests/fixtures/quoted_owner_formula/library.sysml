@@ -6,6 +6,6 @@ package QuotedOwnerFormulaLibrary {
     // not the FORMULA attribute, so it stays off the tested wire.
     calc def ScaleCalc {
         in attribute value : Real;
-        out attribute result : Real = value * 2.0;
+        return attribute result : Real = value * 2.0;
     }
 }
