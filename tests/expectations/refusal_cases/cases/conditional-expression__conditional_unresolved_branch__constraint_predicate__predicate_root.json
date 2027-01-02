@@ -11,13 +11,13 @@
   "generator": {
     "outcome": "refused",
     "codes": [
-      "SI_EVIDENCE_INCOMPLETE"
+      "SI_CONSTRAINT_BLOCKED"
     ],
     "reasons": [
-      "evidence_resolved_target_missing"
+      "constraint_profile_blocked"
     ],
     "witnesses": [
-      "agentic_mbse/sysml/reference_use.py::_reference_use::shared-evidence::RESOLVED_TARGET_MISSING::1"
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._build_constraint_nodes::coded::SI_CONSTRAINT_BLOCKED::1"
     ]
   }
 }

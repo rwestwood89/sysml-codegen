@@ -784,10 +784,7 @@
       "class": "generating"
     },
     "occurrence_seed/es006_refused_conditional": {
-      "class": "refusing",
-      "codes": [
-        "SI_EVIDENCE_INCOMPLETE"
-      ]
+      "class": "generating"
     },
     "occurrence_seed/es007_admitted_numeric_and": {
       "class": "generating"

@@ -1702,21 +1702,28 @@
     }
    }
   ],
-  "case:conditional-expression__conditional_resolved_branches__attribute_value": [
+  "case:conditional-expression__compound_test__attribute_value": [
    {
+    "constraint_name_safety": null,
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if x < y ? 1.0 else 2.0: reference='if x < y ? 1.0 else 2.0': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:6] (reason: evidence_resolved_target_missing)",
+    "message": "Code generation failed: exact graph projection failed: SI_EXPRESSION_SOURCE_UNSUPPORTED: expected a scalar comparison or Boolean literal in conditional on 'fx__site__low': reference='fx__site__low' [root-0/model.sysml:6]",
     "refusal": {
      "items": [
       {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
+       "code": "GenerationCode.PROJECTION_FAILED",
+       "reason": null,
+       "source_file": null,
+       "source_line": null
+      },
+      {
+       "code": "ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.PROJECTION_CONDITIONAL_UNSUPPORTED",
        "source_file": "root-0/model.sysml",
        "source_line": 6
       }
      ],
-     "kind": "RefusalKind.DIAGNOSTIC"
+     "kind": "RefusalKind.GENERATION"
     }
    }
   ],
@@ -1724,35 +1731,17 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if x < y ? 1.0 else 2.0: reference='if x < y ? 1.0 else 2.0': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:7] (reason: evidence_resolved_target_missing)",
+    "message": "Model is not ready for the exact route: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__Site__t.v: reference='if x < y ? 1.0 else 2.0': unsupported exact source form expression_source ('if x < y ? 1.0 else 2.0') [root-0/model.sysml:7] (reason: binding_source_form_unsupported)",
     "refusal": {
      "items": [
       {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
+       "code": "ReadinessCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.BINDING_SOURCE_FORM_UNSUPPORTED",
        "source_file": "root-0/model.sysml",
        "source_line": 7
       }
      ],
-     "kind": "RefusalKind.DIAGNOSTIC"
-    }
-   }
-  ],
-  "case:conditional-expression__conditional_resolved_branches__calc_definition_feature_value": [
-   {
-    "level": "ERROR",
-    "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if a < b ? 1.0 else 2.0: reference='if a < b ? 1.0 else 2.0': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:3] (reason: evidence_resolved_target_missing)",
-    "refusal": {
-     "items": [
-      {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
-       "source_file": "root-0/model.sysml",
-       "source_line": 3
-      }
-     ],
-     "kind": "RefusalKind.DIAGNOSTIC"
+     "kind": "RefusalKind.READINESS"
     }
    }
   ],
@@ -1778,14 +1767,14 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: (if x < y ? 1.0 else 2.0) > 0.0: reference='(if x < y ? 1.0 else 2.0) > 0.0': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:6] (reason: evidence_resolved_target_missing)",
+    "message": "Model failed exact-route validation: SI_CONSTRAINT_BLOCKED: fx__site__c: constraint profile blocked execution: block_unsupported_operator: if: block_unsupported_operator [model.sysml:6] (reason: constraint_profile_blocked)",
     "refusal": {
      "items": [
       {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
-       "source_file": "root-0/model.sysml",
-       "source_line": 6
+       "code": "ElaborationCode.SI_CONSTRAINT_BLOCKED",
+       "reason": "SiteReason.CONSTRAINT_PROFILE_BLOCKED",
+       "source_file": null,
+       "source_line": null
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"
@@ -1810,111 +1799,21 @@
     }
    }
   ],
-  "case:conditional-expression__conditional_unresolved_branch__attribute_value": [
-   {
-    "level": "ERROR",
-    "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if x < y ? x else y: reference='if x < y ? x else y': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:6] (reason: evidence_resolved_target_missing)",
-    "refusal": {
-     "items": [
-      {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
-       "source_file": "root-0/model.sysml",
-       "source_line": 6
-      }
-     ],
-     "kind": "RefusalKind.DIAGNOSTIC"
-    }
-   }
-  ],
-  "case:conditional-expression__conditional_unresolved_branch__attribute_value__inherited": [
-   {
-    "level": "ERROR",
-    "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if x < y ? x else y: reference='if x < y ? x else y': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:6] (reason: evidence_resolved_target_missing)",
-    "refusal": {
-     "items": [
-      {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
-       "source_file": "root-0/model.sysml",
-       "source_line": 6
-      }
-     ],
-     "kind": "RefusalKind.DIAGNOSTIC"
-    }
-   }
-  ],
-  "case:conditional-expression__conditional_unresolved_branch__attribute_value__redefined": [
-   {
-    "level": "ERROR",
-    "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if x < y ? x else y: reference='if x < y ? x else y': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:8] (reason: evidence_resolved_target_missing)",
-    "refusal": {
-     "items": [
-      {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
-       "source_file": "root-0/model.sysml",
-       "source_line": 8
-      }
-     ],
-     "kind": "RefusalKind.DIAGNOSTIC"
-    }
-   }
-  ],
-  "case:conditional-expression__conditional_unresolved_branch__attribute_value__template": [
-   {
-    "level": "ERROR",
-    "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if x < y ? x else y: reference='if x < y ? x else y': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:7] (reason: evidence_resolved_target_missing)",
-    "refusal": {
-     "items": [
-      {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
-       "source_file": "root-0/model.sysml",
-       "source_line": 7
-      }
-     ],
-     "kind": "RefusalKind.DIAGNOSTIC"
-    }
-   }
-  ],
   "case:conditional-expression__conditional_unresolved_branch__binding_value": [
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if x < y ? x else y: reference='if x < y ? x else y': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:7] (reason: evidence_resolved_target_missing)",
+    "message": "Model is not ready for the exact route: SI_EXPRESSION_SOURCE_UNSUPPORTED: fx__Site__t.v: reference='if x < y ? x else y': unsupported exact source form expression_source ('if x < y ? x else y') [root-0/model.sysml:7] (reason: binding_source_form_unsupported)",
     "refusal": {
      "items": [
       {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
+       "code": "ReadinessCode.SI_EXPRESSION_SOURCE_UNSUPPORTED",
+       "reason": "SiteReason.BINDING_SOURCE_FORM_UNSUPPORTED",
        "source_file": "root-0/model.sysml",
        "source_line": 7
       }
      ],
-     "kind": "RefusalKind.DIAGNOSTIC"
-    }
-   }
-  ],
-  "case:conditional-expression__conditional_unresolved_branch__calc_definition_feature_value": [
-   {
-    "level": "ERROR",
-    "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if a < b ? a else b: reference='if a < b ? a else b': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:3] (reason: evidence_resolved_target_missing)",
-    "refusal": {
-     "items": [
-      {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
-       "source_file": "root-0/model.sysml",
-       "source_line": 3
-      }
-     ],
-     "kind": "RefusalKind.DIAGNOSTIC"
+     "kind": "RefusalKind.READINESS"
     }
    }
   ],
@@ -1940,14 +1839,14 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: (if x < y ? x else y) > 0.0: reference='(if x < y ? x else y) > 0.0': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:6] (reason: evidence_resolved_target_missing)",
+    "message": "Model failed exact-route validation: SI_CONSTRAINT_BLOCKED: fx__site__c: constraint profile blocked execution: block_unsupported_operator: if: block_unsupported_operator [model.sysml:6] (reason: constraint_profile_blocked)",
     "refusal": {
      "items": [
       {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
-       "source_file": "root-0/model.sysml",
-       "source_line": 6
+       "code": "ElaborationCode.SI_CONSTRAINT_BLOCKED",
+       "reason": "SiteReason.CONSTRAINT_PROFILE_BLOCKED",
+       "source_file": null,
+       "source_line": null
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"
@@ -1958,14 +1857,14 @@
    {
     "level": "ERROR",
     "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EVIDENCE_INCOMPLETE: if flag ? x < 1.0 else x > 2.0: reference='if flag ? x < 1.0 else x > 2.0': inspect_reference_uses: resolved reference has no exact target [root-0/model.sysml:6] (reason: evidence_resolved_target_missing)",
+    "message": "Model failed exact-route validation: SI_CONSTRAINT_BLOCKED: Witness__holder__c: constraint profile blocked execution: block_unsupported_operator: if: block_unsupported_operator [model.sysml:6] (reason: constraint_profile_blocked)",
     "refusal": {
      "items": [
       {
-       "code": "ElaborationCode.SI_EVIDENCE_INCOMPLETE",
-       "reason": "SiteReason.EVIDENCE_RESOLVED_TARGET_MISSING",
-       "source_file": "root-0/model.sysml",
-       "source_line": 6
+       "code": "ElaborationCode.SI_CONSTRAINT_BLOCKED",
+       "reason": "SiteReason.CONSTRAINT_PROFILE_BLOCKED",
+       "source_file": null,
+       "source_line": null
       }
      ],
      "kind": "RefusalKind.DIAGNOSTIC"

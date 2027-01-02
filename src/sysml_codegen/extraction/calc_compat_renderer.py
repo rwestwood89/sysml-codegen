@@ -30,6 +30,7 @@ from agentic_mbse.sysml.expression_ir import (
     UnsupportedNode,
 )
 
+from sysml_codegen.core.conditional import render_conditional
 from sysml_codegen.core.real_functions import scalar_call
 from sysml_codegen.elaboration.diagnostics import SiteReason
 
@@ -134,6 +135,12 @@ def _render_reference(
 
 
 def _render_operator(node: OperatorNode, input_names: set[str], member_names: set[str]) -> str:
+    if node.operator == "if":
+        conditional = render_conditional(
+            node, lambda operand: _render(operand, input_names, member_names)
+        )
+        if conditional is not None:
+            return conditional
     op_str = _ARITHMETIC_OPERATOR_MAP.get(node.operator)
     if op_str is None:
         raise CompilationError(

@@ -5,6 +5,9 @@
       "constraint-input__repeated_formal"
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._build_constraint_nodes::coded::SI_CONSTRAINT_BLOCKED::1": [
+      "conditional-expression__conditional_resolved_branches__constraint_predicate",
+      "conditional-expression__conditional_unresolved_branch__constraint_predicate",
+      "conditional-expression__conditional_unresolved_branch__constraint_predicate__predicate_root",
       "constraint-predicate__blocked_predicate__owner_instantiated",
       "constraint-predicate__blocked_predicate__owner_instantiated__arithmetic_operand_mismatch",
       "constraint-predicate__blocked_predicate__owner_instantiated__arithmetic_root",
@@ -39,7 +42,9 @@
       "binding-source__self_reference_source__owner_instantiated__indexed_owner",
       "binding-source__self_reference_source__owner_instantiated__part_usage_owner",
       "binding-source__self_reference_source__owner_instantiated__subtype",
-      "binding-source__self_reference_source__owner_package"
+      "binding-source__self_reference_source__owner_package",
+      "conditional-expression__conditional_resolved_branches__binding_value",
+      "conditional-expression__conditional_unresolved_branch__binding_value"
     ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._halt_on_error_dispositions::coded::SI_CONSTRAINT_UNATTACHED::1": [
       "calc-owned-assertion__asserted_constraint__calc_definition_owner"
@@ -90,20 +95,6 @@
     ],
     "agentic_mbse/sysml/executable_profile.py::_evaluate_usage_against_definition::shared-profile::block_missing_predicate::1": [
       "constraint-predicate__blocked_predicate__owner_instantiated__definition_without_predicate"
-    ],
-    "agentic_mbse/sysml/reference_use.py::_reference_use::shared-evidence::RESOLVED_TARGET_MISSING::1": [
-      "conditional-expression__conditional_resolved_branches__attribute_value",
-      "conditional-expression__conditional_resolved_branches__binding_value",
-      "conditional-expression__conditional_resolved_branches__calc_definition_feature_value",
-      "conditional-expression__conditional_resolved_branches__constraint_predicate",
-      "conditional-expression__conditional_unresolved_branch__attribute_value",
-      "conditional-expression__conditional_unresolved_branch__attribute_value__inherited",
-      "conditional-expression__conditional_unresolved_branch__attribute_value__redefined",
-      "conditional-expression__conditional_unresolved_branch__attribute_value__template",
-      "conditional-expression__conditional_unresolved_branch__binding_value",
-      "conditional-expression__conditional_unresolved_branch__calc_definition_feature_value",
-      "conditional-expression__conditional_unresolved_branch__constraint_predicate",
-      "conditional-expression__conditional_unresolved_branch__constraint_predicate__predicate_root"
     ],
     "agentic_mbse/sysml/reference_use.py::_require_supported_invocation::shared-evidence::EXPRESSION_KIND_UNSUPPORTED::1": [
       "invocation-callable__unsupported_callable__attribute_value",
@@ -426,6 +417,9 @@
     ],
     "sysml_codegen/orchestration/elaborated_pipeline.py::_require_accounted::coded::SI_EVIDENCE_INCOMPLETE::1": [
       "anonymous-declaration__attribute_usage"
+    ],
+    "sysml_codegen/elaboration/project.py::_Projection._compile_computed_expression.render::coded::SI_EXPRESSION_SOURCE_UNSUPPORTED::1": [
+      "conditional-expression__compound_test__attribute_value"
     ]
   },
   "unwitnessed": {
@@ -438,6 +432,7 @@
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_operator::free-text::CompilationError::3": "Stub cause COMPILE_UNARY_OPERATOR_UNSUPPORTED. No model reaches it: the only one-operand operators SysML has are +, -, not and ~; + and - render, and not and ~ are not in the arithmetic map, so they stub at the unsupported-operator site first.",
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_reference::free-text::CompilationError::1": "Stub cause COMPILE_FEATURE_CHAIN. No model found: a chain needs a calc input or member with features, and a calc input typed by an item or part def is refused SI_TYPE_INVALID, while a chain into an inner calc is refused SI_EDGE_DANGLING, both before compilation.",
     "sysml_codegen/extraction/calc_compat_renderer.py::render_calc_expression::free-text::CompilationError::1": "Stub cause COMPILE_OUTPUT_NOT_PYTHON. No model found. Keyword and leading-digit references now use their declarations' valid Python spellings.",
-    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._feature_python_type::coded::SI_EDGE_DANGLING::1": "The previous ES-011 case uses the locally typed result. No current case reads a feature whose required declaration is missing. A damaged model index is tested separately in test_return_expressions.py."
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._feature_python_type::coded::SI_EDGE_DANGLING::1": "The previous ES-011 case uses the locally typed result. No current case reads a feature whose required declaration is missing. A damaged model index is tested separately in test_return_expressions.py.",
+    "agentic_mbse/sysml/reference_use.py::_reference_use::shared-evidence::RESOLVED_TARGET_MISSING::1": "Conditional branches now resolve to owned expressions. No remaining fixture fires this shared missing-target diagnostic."
   }
 }

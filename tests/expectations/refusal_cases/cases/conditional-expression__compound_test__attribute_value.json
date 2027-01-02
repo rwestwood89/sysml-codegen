@@ -1,0 +1,24 @@
+{
+  "id": "conditional-expression__compound_test__attribute_value",
+  "construct": {
+    "file": "model.sysml",
+    "lines": [
+      6,
+      6
+    ],
+    "description": "attribute low uses a conditional with not applied to a comparison"
+  },
+  "generator": {
+    "outcome": "refused",
+    "codes": [
+      "PROJECTION_FAILED",
+      "SI_EXPRESSION_SOURCE_UNSUPPORTED"
+    ],
+    "reasons": [
+      "projection_conditional_unsupported"
+    ],
+    "witnesses": [
+      "sysml_codegen/elaboration/project.py::_Projection._compile_computed_expression.render::coded::SI_EXPRESSION_SOURCE_UNSUPPORTED::1"
+    ]
+  }
+}

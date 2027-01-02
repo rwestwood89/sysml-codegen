@@ -9,15 +9,8 @@
     "description": "Base::low valued by if x < y ? x else y, inherited by Site and instantiated through it"
   },
   "generator": {
-    "outcome": "refused",
-    "codes": [
-      "SI_EVIDENCE_INCOMPLETE"
-    ],
-    "reasons": [
-      "evidence_resolved_target_missing"
-    ],
-    "witnesses": [
-      "agentic_mbse/sysml/reference_use.py::_reference_use::shared-evidence::RESOLVED_TARGET_MISSING::1"
-    ]
+    "outcome": "generated",
+    "codes": [],
+    "reasons": []
   }
 }
