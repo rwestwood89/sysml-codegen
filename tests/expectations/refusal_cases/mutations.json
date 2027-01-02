@@ -170,7 +170,6 @@
       "candidate-es-002__attribute_usage_feature__attribute_value",
       "candidate-es-002__calc_binds_calc_input__binding_value",
       "candidate-es-002__calc_definition_intermediate__attribute_value",
-      "candidate-es-002__constraint_binds_calc_input__binding_value",
       "candidate-es-002__item_usage_feature__attribute_value"
     ],
     "sysml_codegen/elaboration/project.py::_exact_integer::coded::SI_RENDERING_COLLISION::1": [

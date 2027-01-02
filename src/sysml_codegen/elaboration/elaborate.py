@@ -3845,6 +3845,23 @@ class _ExactElaborator:
             if isinstance(pending.consumer, CalcNode):
                 pending.consumer.aggregation_reference_ordinals = tuple(aggregation_ordinals)
 
+    def _local_calc_input(
+        self, use: ExactReferenceUse, scope: ScopeId
+    ) -> NodeRef | ProducerRef | None:
+        """Share the bound producer of a local usage.input with a typed constraint.
+
+        Calculation bindings have already run. A literal or unbound formal
+        would get its own entry point at a second consumer. Never copy it.
+        """
+        ref = self._exact_reference(use.path)
+        if use.form != "chain" or use.plural or ref.segment_ids != (ref.root_id, ref.leaf_id):
+            return None
+        node = self._calcs.get((scope, ref.root_id))
+        if node is None or node.declaration_id != ref.root_id:
+            return None
+        edge = node.inputs.get(ConsumerPortId(node.node_id, ref.leaf_id))
+        return edge if isinstance(edge, (NodeRef, ProducerRef)) else None
+
     def _resolve_bindings(self) -> None:
         """Wire every binding, branching exhaustively over the closed source union.
 
@@ -3875,6 +3892,11 @@ class _ExactElaborator:
                     "screening should have refused it",
                 )
             use = require_exact_binding_use(evidence)
+            if isinstance(pending.consumer, ConstraintNode):
+                shared = self._local_calc_input(use, pending.consumer.scope)
+                if shared is not None:
+                    pending.consumer.inputs[pending.port] = shared
+                    continue
             try:
                 edges = self._resolve_semantic_reference(
                     use.path,
@@ -4176,7 +4198,7 @@ class _ExactElaborator:
             if formal not in written or raw is None:
                 unbound.add(formal)
             else:
-                self._audit_bound_input(source, scope, raw, node.inputs.get(port))
+                self._audit_bound_input(source, scope, raw, node.inputs.get(port), constraint=True)
         if (
             ports != node.input_names.keys()
             or ports != node.input_metadata.keys()
@@ -4229,7 +4251,13 @@ class _ExactElaborator:
             self._unaccounted_input(usage, node.scope, "inline constraint input inventory changed")
 
     def _audit_bound_input(
-        self, source: Any, scope: ScopeId, raw: Any, actual: InputRef | None
+        self,
+        source: Any,
+        scope: ScopeId,
+        raw: Any,
+        actual: InputRef | None,
+        *,
+        constraint: bool = False,
     ) -> None:
         expression = self._without_unit_annotation(raw)
         if is_literal_node(expression):
@@ -4245,6 +4273,12 @@ class _ExactElaborator:
         uses = self._inventory.require_exact(site)
         if len(uses) != 1:
             self._unaccounted_input(source, scope, "missing exact binding evidence")
+        if constraint:
+            shared = self._local_calc_input(uses[0], scope)
+            if shared is not None:
+                if shared != actual:
+                    self._unaccounted_input(source, scope, "wrong calculation input producer")
+                return
         self._audit_producer(source, scope, uses[0], actual)
 
     def _audit_producer(
