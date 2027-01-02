@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Integration work
 
+- [Numeric conditionals](research/20270102-conditional-values.md) select a local expression in a computed attribute or named calculation output. A zero power rating can bypass division. Both branches still supply graph dependencies. The paired evidence reader is agentic-mbse 5e045ab0 or its successor.
+
 - [A local constraint binding](research/20261231-calculation-coverage.md#a-constraint-checks-the-calculation-input-it-names) now shares its calculation input’s source. Separate part instances keep separate checks on live and snapshot paths.
 
 - [Named return values](research/20261231-calculation-coverage.md#arithmetic-on-a-named-return) now keep their local scalar type in downstream arithmetic. The ES-011 return and output-attribute cases both generate. The execution checks cover two uses of a shared definition from source and snapshot.

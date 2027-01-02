@@ -87,6 +87,7 @@ class SiteReason(StrEnum):
     ELABORATION_FEATURE_DECLARATION_UNINDEXED = "elaboration_feature_declaration_unindexed"
     PROJECTION_INEXACT_INTEGER = "projection_inexact_integer"
     PROJECTION_DEFAULT_NON_NUMERIC = "projection_default_non_numeric"
+    PROJECTION_CONDITIONAL_UNSUPPORTED = "projection_conditional_unsupported"
     PROJECTION_SUM_ARGUMENT_COUNT = "projection_sum_argument_count"
     EXTRACTION_CALC_MEMBER_UNSUPPORTED = "extraction_calc_member_unsupported"
     EXTRACTION_CALC_DEF_NO_OUTPUT = "extraction_calc_def_no_output"

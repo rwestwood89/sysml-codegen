@@ -26,6 +26,7 @@ from agentic_mbse.sysml.expression_ir import (
     serialize_expression,
 )
 
+from sysml_codegen.core.conditional import render_conditional
 from sysml_codegen.core.identifier_types import derive_module_type, mint_constraint_id
 from sysml_codegen.core.models import AutoImplContext, AutoImplOutput
 from sysml_codegen.core.qualified_names import (
@@ -841,6 +842,21 @@ class _Projection:
             if isinstance(expression, UnitAnnotationNode):
                 return render(expression.value)
             if isinstance(expression, OperatorNode):
+                if expression.operator == "if":
+                    conditional = render_conditional(expression, render)
+                    if conditional is None:
+                        reference, location = authored_site(node)
+                        _fail(
+                            ElaborationCode.SI_EXPRESSION_SOURCE_UNSUPPORTED,
+                            "expected a scalar comparison or Boolean literal in conditional "
+                            f"on {node.display_path!r}",
+                            reason=SiteReason.PROJECTION_CONDITIONAL_UNSUPPORTED,
+                            reference=reference,
+                            location=location,
+                            consumer=node.node_id,
+                            consumer_display=node.display_path,
+                        )
+                    return conditional
                 parts = [render(operand) for operand in expression.operands]
                 operator = "**" if expression.operator == "^" else expression.operator
                 if len(parts) == 1 and operator in ("+", "-", "not"):

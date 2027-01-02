@@ -11,13 +11,13 @@
   "generator": {
     "outcome": "refused",
     "codes": [
-      "SI_EVIDENCE_INCOMPLETE"
+      "SI_EXPRESSION_SOURCE_UNSUPPORTED"
     ],
     "reasons": [
-      "evidence_resolved_target_missing"
+      "binding_source_form_unsupported"
     ],
     "witnesses": [
-      "agentic_mbse/sysml/reference_use.py::_reference_use::shared-evidence::RESOLVED_TARGET_MISSING::1"
+      "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._collect_bound_members::coded-returned::SI_SELF_BINDING|SI_INDEXED_SOURCE_UNSUPPORTED|SI_EXPRESSION_SOURCE_UNSUPPORTED::1"
     ]
   }
 }
