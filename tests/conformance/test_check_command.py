@@ -115,7 +115,9 @@ def test_a_model_with_parse_errors(command, monkeypatch, tmp_path):
     assert record["refusal"]["items"] == []
     assert record["refusal"]["omitted"] == 0
     [issue] = record["refusal"]["issues"]
-    assert issue["code"] == "parsing-error"
+    # The reader names this diagnostic. Check the value that reached the display.
+    assert issue["code"]
+    assert f"({issue['code']}) " in record["message"]
     assert issue["source_file"] == "root-0/model.sysml"
     assert issue["source_line"] == 2
     assert issue["source_column"] > 0

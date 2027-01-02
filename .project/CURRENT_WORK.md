@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Integration work
 
+- [Parser diagnostics](research/20270102-parser-diagnostics.md) reach check and generate as structured records. Incomplete generator scans report all affected models together and still fail every dependent check.
+
 - [Calculation results](research/20270102-reader-outputs.md) keep their existing names and all 170 output files across both readers. Keep 0.8.4 pinned while five negative cases stop earlier in 0.11.0.
 
 - [Numeric conditionals](research/20270102-conditional-values.md) select a local expression in a computed attribute or named calculation output. A zero power rating can bypass division. Both branches still supply graph dependencies. The paired evidence reader is agentic-mbse 5e045ab0 or its successor.
