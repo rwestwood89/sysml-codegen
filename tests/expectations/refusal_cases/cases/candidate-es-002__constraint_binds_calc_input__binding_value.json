@@ -9,15 +9,8 @@
     "description": "constraint g binds calc usage t's input t.v (dc3 U5)"
   },
   "generator": {
-    "outcome": "refused",
-    "codes": [
-      "SI_OCCURRENCE_MISSING"
-    ],
-    "reasons": [
-      "occurrence_containment_unanchored"
-    ],
-    "witnesses": [
-      "sysml_codegen/elaboration/occurrence.py::build_containment_address::coded::SI_OCCURRENCE_MISSING::1"
-    ]
+    "outcome": "generated",
+    "codes": [],
+    "reasons": []
   }
 }

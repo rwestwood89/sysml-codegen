@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Integration work
 
+- [A local constraint binding](research/20261231-calculation-coverage.md#a-constraint-checks-the-calculation-input-it-names) now shares its calculation input’s source. Separate part instances keep separate checks on live and snapshot paths.
+
 - [Named return values](research/20261231-calculation-coverage.md#arithmetic-on-a-named-return) now keep their local scalar type in downstream arithmetic. The ES-011 return and output-attribute cases both generate. The execution checks cover two uses of a shared definition from source and snapshot.
 
 - [Input occurrences](research/20261231-calculation-coverage.md#check-each-calculation-and-constraint-input) now compare each calculation copy with its declared inputs. Missing local bindings, omitted defaults and inconsistent active constraint ports stop live generation.

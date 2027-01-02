@@ -1440,24 +1440,6 @@
     }
    }
   ],
-  "case:candidate-es-002__constraint_binds_calc_input__binding_value": [
-   {
-    "level": "ERROR",
-    "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_OCCURRENCE_MISSING: fx__site__g: reference='t.v': semantic owner kind 'CalculationUsage' cannot anchor containment [root-0/model.sysml:8] (reason: occurrence_containment_unanchored)",
-    "refusal": {
-     "items": [
-      {
-       "code": "ElaborationCode.SI_OCCURRENCE_MISSING",
-       "reason": "SiteReason.OCCURRENCE_CONTAINMENT_UNANCHORED",
-       "source_file": "root-0/model.sysml",
-       "source_line": 8
-      }
-     ],
-     "kind": "RefusalKind.DIAGNOSTIC"
-    }
-   }
-  ],
   "case:candidate-es-002__item_usage_feature__attribute_value": [
    {
     "level": "ERROR",
