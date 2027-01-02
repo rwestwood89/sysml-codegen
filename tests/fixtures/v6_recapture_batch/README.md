@@ -9,6 +9,8 @@ executes against it.
 Everything in this batch is reversible by Git. If the owner revises the batch, the
 retirement commits that follow it revert with it.
 
+As of 2 January 2027, the original acceptance counts below are historical. The current ledger check reports 14 graphs and 23 refusals. The previously recorded changes are deep_cross_scope_probe (now SI_OCCURRENCE_MISSING) and plant_value_shapes (now SI_TYPE_INVALID). See the [fixture refresh](#2-january-2027-refresh).
+
 ## What is in it
 
 37 corpus fixtures, each with exactly one record, and which one is not the batch's choice —
@@ -52,3 +54,7 @@ files: every fixture is claimed exactly once, every captured snapshot loads and 
 the outcome recorded for it, every refusal record is typed, and the whole set still agrees
 with the corpus ledger. `python scripts/capture_v6_batch.py --check` does the ledger
 comparison alone, without a license.
+
+## 2 January 2027 refresh
+
+The [reader comparison](../../../.project/research/20270102-reader-outputs.md) covers the five edited source definitions and their pinned recaptures. The batch retains all 37 classifications. Each regenerated snapshot has a new source digest. The only five changes in the manifest are those snapshot hashes.

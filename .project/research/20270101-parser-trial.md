@@ -1,5 +1,7 @@
 # Keep the SysIDE 0.8.4 pin
 
+The [2 January follow-up](20270102-reader-outputs.md) resolves the five output conflicts without a rename. The reader pin remains in place.
+
 On 1 January 2027, SysIDE 0.11.0 produced identical files for seven dc3 inputs but rejected five models the generator previously accepted. Keep the pinned reader and its standard library together. A pin change requires a model migration and new snapshot evidence.
 
 ## What changed
