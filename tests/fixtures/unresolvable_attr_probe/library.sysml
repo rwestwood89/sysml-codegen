@@ -4,7 +4,7 @@ package UnresolvableAttrProbeLibrary {
     // Simple calc for mixed-pattern testing
     calc def SimpleCalc {
         in attribute x : Real;
-        out attribute result : Real = x * 2.0;
+        return attribute result : Real = x * 2.0;
     }
 
     // Base component: its attributes are inherited by subtypes.

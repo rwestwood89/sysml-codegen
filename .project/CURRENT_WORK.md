@@ -4,6 +4,8 @@ Updated 2 January 2027.
 
 ## Integration work
 
+- [Calculation results](research/20270102-reader-outputs.md) keep their existing names and all 170 output files across both readers. Keep 0.8.4 pinned while five negative cases stop earlier in 0.11.0.
+
 - [Numeric conditionals](research/20270102-conditional-values.md) select a local expression in a computed attribute or named calculation output. A zero power rating can bypass division. Both branches still supply graph dependencies. The paired evidence reader is agentic-mbse 5e045ab0 or its successor.
 
 - [A local constraint binding](research/20261231-calculation-coverage.md#a-constraint-checks-the-calculation-input-it-names) now shares its calculation input’s source. Separate part instances keep separate checks on live and snapshot paths.
@@ -68,7 +70,7 @@ Updated 2 January 2027.
 
 - [Python schema checks](research/20261231-calculation-coverage.md) catch a changed field, alias, type or default before sealing. Quoted descriptions and Windows paths round-trip through generated Python.
 
-- [SysIDE comparison](research/20270101-parser-trial.md) retains 0.8.4. Version 0.11.0 reproduced all seven dc3 packages but refused five existing fixtures that use the output name result.
+- [SysIDE comparison](research/20270101-parser-trial.md) retains 0.8.4. Before the five fixture changes, version 0.11.0 reproduced all seven dc3 packages but refused five existing fixtures that use the output name result.
 
 - [Package value checks](research/20261231-calculation-coverage.md) compare JSON defaults and pipeline wiring against the prepared graph before sealing. Regenerate packages with Boolean-like port names such as on and yes because their unquoted YAML keys could collapse to a single input.
 

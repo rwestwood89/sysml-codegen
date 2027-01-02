@@ -5,7 +5,7 @@ package AttrExprProbeLibrary {
     calc def ScaleCalc {
         in attribute value : Real;
         in attribute factor : Real;
-        out attribute result : Real = value * factor;
+        return attribute result : Real = value * factor;
     }
 
     // Multi-output calc for testing EXPOSE from multiple outputs

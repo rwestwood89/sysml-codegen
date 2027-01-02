@@ -31,6 +31,6 @@ package D38Probe {
     private import ScalarValues::*;
     calc def NoopCalc {
         in attribute x : Real;
-        out attribute result : Real = x;
+        return attribute result : Real = x;
     }
 }
