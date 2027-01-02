@@ -140,7 +140,7 @@ def witnesses_of(site_id: str) -> frozenset[str]:
 
 
 @functools.cache
-def generator_firing() -> dict[str, frozenset[str]]:
+def _generator_scan() -> tuple[dict[str, frozenset[str]], tuple[str, ...]]:
     """Each case's generator half, run once with every mutated, witnessed or unreached site
     recorded.
 
@@ -150,10 +150,29 @@ def generator_firing() -> dict[str, frozenset[str]]:
         set(mutated_sites()) | set(case_witnesses()) | set(recorded_unreached_sites())
     )
     fired = {}
+    invalid = []
     for answer in cases.all_answers():
         with mutate.recording_sites(recorded) as seen:
-            observe.generator_half(cases.model_root(answer)).run()
+            observation = observe.generator_half(cases.model_root(answer))
+            try:
+                observation.run()
+            except AssertionError as error:
+                # Cache the description alone. An exception retains its model and traceback.
+                invalid.append(f"{answer.case_id}: {error}")
+                continue
         fired[answer.case_id] = frozenset(seen)
+    return fired, tuple(invalid)
+
+
+def generator_firing() -> dict[str, frozenset[str]]:
+    """Fail the whole matrix if any case lacks a generator outcome.
+
+    A reader change can make multiple fixtures stop at parsing. Collect every
+    affected case in one scan, even when hundreds of tests need this result.
+    """
+    fired, invalid = _generator_scan()
+    if invalid:
+        raise AssertionError("Incomplete generator scan:\n" + "\n".join(invalid))
     return fired
 
 

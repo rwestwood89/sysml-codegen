@@ -112,6 +112,14 @@ def test_a_model_with_parse_errors(command, monkeypatch, tmp_path):
     [record] = records
     assert record["message"].startswith("SysML parsing failed: ")
     assert record["refusal"]["kind"] == "RefusalKind.PARSING"
+    assert record["refusal"]["items"] == []
+    assert record["refusal"]["omitted"] == 0
+    [issue] = record["refusal"]["issues"]
+    assert issue["code"] == "parsing-error"
+    assert issue["source_file"] == "root-0/model.sysml"
+    assert issue["source_line"] == 2
+    assert issue["source_column"] > 0
+    assert f"root-0/model.sysml:2:{issue['source_column']}" in record["message"]
     assert not output.exists()
 
 

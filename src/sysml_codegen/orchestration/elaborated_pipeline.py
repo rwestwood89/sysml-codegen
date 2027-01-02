@@ -25,7 +25,12 @@ from agentic_mbse import SemanticEvidenceCode, SemanticEvidenceError
 from agentic_mbse.sysml.syside_adapter import get_syside
 
 from sysml_codegen.analysis.source_referent import map_live_source_referent
-from sysml_codegen.core.errors import CodeGenerationError, GenerationCode, SysMLParsingError
+from sysml_codegen.core.errors import (
+    CodeGenerationError,
+    GenerationCode,
+    ParserIssue,
+    SysMLParsingError,
+)
 from sysml_codegen.elaboration import (
     Diagnostic,
     ElaborationCode,
@@ -117,13 +122,13 @@ def _portable_source(
         return Path(raw).name
 
 
-def _render_parse_diagnostics(
+def _parse_diagnostics(
     diagnostics: Any,
     *,
     referents: Mapping[str, str],
     model_roots: Sequence[Path],
-) -> str:
-    """Render the parser's own error diagnostics, at their own measured sites.
+) -> tuple[str, tuple[ParserIssue, ...], int]:
+    """Render and record the parser's own error diagnostics, at their own measured sites.
 
     The parser knows exactly which file and line refused; before this, the
     refusal named only the roots the caller passed and the real site reached the
@@ -132,6 +137,7 @@ def _render_parse_diagnostics(
     """
     errors = list(getattr(diagnostics, "errors", ()) or ())
     rendered: list[str] = []
+    issues: list[ParserIssue] = []
     for diagnostic in errors[:_PARSE_DIAGNOSTIC_LIMIT]:
         source = _portable_source(
             getattr(diagnostic, "filename", None),
@@ -147,11 +153,20 @@ def _render_parse_diagnostics(
         if len(message) > _PARSE_MESSAGE_LIMIT:
             message = message[:_PARSE_MESSAGE_LIMIT] + "…"
         code = getattr(diagnostic, "code", None)
+        issues.append(
+            ParserIssue(
+                str(code) if code else None,
+                source,
+                line if isinstance(line, int) else None,
+                column if isinstance(column, int) else None,
+            )
+        )
         label = f"({code}) " if code else ""
         rendered.append(f"{where}: {label}{message}" if where else f"{label}{message}")
-    if len(errors) > _PARSE_DIAGNOSTIC_LIMIT:
-        rendered.append(f"(+{len(errors) - _PARSE_DIAGNOSTIC_LIMIT} more)")
-    return "; ".join(rendered)
+    omitted = len(errors) - len(issues)
+    if omitted:
+        rendered.append(f"(+{omitted} more)")
+    return "; ".join(rendered), tuple(issues), omitted
 
 
 def build_elaborated_pipeline(model_paths: list[Path]) -> ComputationGraph:
@@ -217,13 +232,11 @@ def _load_live_models(extractor: SysMLDataExtractor, model_paths: list[Path]) ->
     """Implementation under the total load boundary: every refusal raises."""
     try:
         if not extractor.load_models():
+            detail, issues, omitted = _parse_diagnostics(
+                extractor.diagnostics, referents={}, model_roots=model_paths
+            )
             raise SysMLParsingError(
-                "Failed to load SysML models: "
-                + _render_parse_diagnostics(
-                    extractor.diagnostics,
-                    referents={},
-                    model_roots=model_paths,
-                )
+                "Failed to load SysML models: " + detail, issues=issues, omitted=omitted
             )
     except ValueError as error:
         raise SysMLParsingError(f"Failed to load SysML models: {error}") from error
@@ -314,13 +327,11 @@ def _elaborate_admitted_sources(
         if not extractor.load_models():
             # The staged copies are a private implementation detail: a refusal
             # names the file the modeller wrote, by its manifest referent.
+            detail, issues, omitted = _parse_diagnostics(
+                extractor.diagnostics, referents=admission.staged_to_referent, model_roots=()
+            )
             raise SysMLParsingError(
-                "Failed to load admitted SysML sources: "
-                + _render_parse_diagnostics(
-                    extractor.diagnostics,
-                    referents=admission.staged_to_referent,
-                    model_roots=(),
-                )
+                "Failed to load admitted SysML sources: " + detail, issues=issues, omitted=omitted
             )
     except ValueError as error:
         raise SysMLParsingError(f"Failed to load admitted SysML sources: {error}") from error

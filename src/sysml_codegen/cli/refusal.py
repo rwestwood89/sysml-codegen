@@ -12,12 +12,17 @@ construction, so it is a ``DIAGNOSTIC`` refusal either way.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from sysml_codegen.core.errors import CodeGenerationError, GenerationCode
+    from sysml_codegen.core.errors import (
+        CodeGenerationError,
+        GenerationCode,
+        ParserIssue,
+        SysMLParsingError,
+    )
     from sysml_codegen.elaboration.diagnostics import ElaborationCode, SiteReason
     from sysml_codegen.elaboration.elaborate import (
         ElaborationDiagnosticError,
@@ -26,11 +31,13 @@ if TYPE_CHECKING:
     from sysml_codegen.extraction.source_evidence import ReadinessCode
 
 __all__ = [
+    "ParsingRefusal",
     "Refusal",
     "RefusalItem",
     "RefusalKind",
     "diagnostic_refusal",
     "generation_refusal",
+    "parsing_refusal",
     "readiness_refusal",
 ]
 
@@ -58,6 +65,22 @@ class RefusalItem:
 class Refusal:
     kind: RefusalKind
     items: tuple[RefusalItem, ...] = ()
+
+
+@dataclass(frozen=True)
+class ParsingRefusal(Refusal):
+    """A syntax or validation error surfaced before the generator ran."""
+
+    kind: RefusalKind = field(default=RefusalKind.PARSING, init=False)
+    items: tuple[RefusalItem, ...] = field(default=(), init=False)
+    issues: tuple[ParserIssue, ...]
+    omitted: int
+
+
+def parsing_refusal(error: SysMLParsingError) -> Refusal:
+    if not error.issues:
+        return Refusal(RefusalKind.PARSING)
+    return ParsingRefusal(error.issues, error.omitted)
 
 
 def readiness_refusal(error: ElaborationError) -> Refusal:

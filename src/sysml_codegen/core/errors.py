@@ -12,6 +12,7 @@ is the one package all of those may import without inverting the layering.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
@@ -19,6 +20,16 @@ if TYPE_CHECKING:
     from sysml_codegen.elaboration.diagnostics import SiteReason
     from sysml_codegen.elaboration.graph import Diagnostic
     from sysml_codegen.generation.constraint_name_safety import ConstraintNameViolation
+
+
+@dataclass(frozen=True)
+class ParserIssue:
+    """Measured fields for one parser error, in display order."""
+
+    code: str | None
+    source_file: str | None
+    source_line: int | None
+    source_column: int | None
 
 
 class SysMLParsingError(Exception):
@@ -30,7 +41,15 @@ class SysMLParsingError(Exception):
     - Model loading fails for any reason
     """
 
-    pass
+    def __init__(
+        self,
+        *args: object,
+        issues: tuple[ParserIssue, ...] = (),
+        omitted: int = 0,
+    ) -> None:
+        super().__init__(*args)
+        self.issues = issues
+        self.omitted = omitted
 
 
 class GenerationCode(StrEnum):

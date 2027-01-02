@@ -22,6 +22,7 @@ from sysml_codegen.cli.refusal import (
     RefusalKind,
     diagnostic_refusal,
     generation_refusal,
+    parsing_refusal,
     readiness_refusal,
 )
 
@@ -171,7 +172,7 @@ def refused_at_construction(error: Exception) -> Refused:
             step, diagnostic_refusal(error), f"Model failed exact-route validation: {error}"
         )
     if isinstance(error, SysMLParsingError):
-        return Refused(step, Refusal(RefusalKind.PARSING), f"SysML parsing failed: {error}")
+        return Refused(step, parsing_refusal(error), f"SysML parsing failed: {error}")
     if isinstance(error, CodeGenerationError):
         return _generation_refused(step, error)
     diagnostic = unexpected_public_failure(error)
@@ -193,7 +194,7 @@ def refused_at_generation(step: PreparationStep, error: Exception) -> Refused:
     from sysml_codegen.generation import CodeGenerationError, SysMLParsingError
 
     if isinstance(error, SysMLParsingError):
-        return Refused(step, Refusal(RefusalKind.PARSING), f"SysML parsing failed: {error}")
+        return Refused(step, parsing_refusal(error), f"SysML parsing failed: {error}")
     if isinstance(error, CodeGenerationError):
         return _generation_refused(step, error)
     if isinstance(error, OSError):
