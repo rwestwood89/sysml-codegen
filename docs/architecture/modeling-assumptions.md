@@ -243,9 +243,12 @@ The generated functions require finite real inputs. A negative square root raise
 
 On SysIDE 0.8.4 the native compiler rejected a computed attribute using `RealFunctions::max` as unavailable for model-level evaluation. Keep paired native baselines on their tested formulas when native evaluation is required.
 
+**Scalar conditional values.** In a computed attribute or a named calculation result, use a Boolean literal or a scalar comparison (`<`, `<=`, `>`, `>=`, `==`, `!=`) to select between numeric expressions. For example, `return hours : Real = if power > 0.0 ? (energy / power) else 0.0;` returns zero when power is zero. Put arithmetic in parentheses inside each branch. Nested choices work. Keep division inside the chosen expression. The generated graph still computes every upstream result and requires inputs for both branches.
+
 **Unsupported expressions**
 - Other ordinary functions, including `ScalarFunctions::max`, return `SI_EXPRESSION_SOURCE_UNSUPPORTED`.
-- Conditionals (`if … ? … else …`): refused with `SI_EVIDENCE_INCOMPLETE` (`evidence_resolved_target_missing`) as an attribute value, a binding value, a constraint predicate and a calc def's result (cases `conditional-expression__conditional_resolved_branches__*`). A calc usage's own result expression (`…__other_expression_site`) is refused as a whole, whatever the expression, with `SI_EXPRESSION_SOURCE_UNSUPPORTED` (`elaboration_calc_usage_result_expression`; § A calc usage with its own result expression).
+- A conditional directly binding a calculation input is an unsupported expression source. Put the conditional in a named attribute and bind that attribute. A conditional in a constraint predicate remains blocked by the constraint profile. A trailing expression with no named output still leaves a definition without an output, and a calculation usage cannot supply its own result.
+- A compound test such as `if not (x < y) ? 1.0 else 2.0` is outside the supported subset. A computed attribute fails with `projection_conditional_unsupported`. In a calculation, check for a manual stub just as for other unsupported operators.
 
 ---
 
