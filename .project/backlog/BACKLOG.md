@@ -1,6 +1,6 @@
 # Product Backlog
 
-**Updated:** 2027-01-01
+**Updated:** 2027-01-02
 
 Current work and independently justified follow-ons. Owner-originated rulings retain their source authority; agent proposals remain challengeable. Historical closed work is available through Git and durable registers.
 
@@ -9,6 +9,10 @@ Current work and independently justified follow-ons. Owner-originated rulings re
 No active implementation items. ELABORATE-FIRST and PR-readiness cleanup are closed; their bounded certification and historical authority are recorded in [CURRENT_WORK](../CURRENT_WORK.md).
 
 ## Capabilities and Diagnostics
+
+### [RETURN-RESULT-ARITHMETIC] Named result as an operand — resolved 2027-01-02 `[AGENT]`
+
+Reproduced dc3 U7 and ES-011. The [return type lookup](../research/20261231-calculation-coverage.md#arithmetic-on-a-named-return) now checks the resolved output declaration before following library redefinitions. Named return and output attribute both build. Live and snapshot evaluation agree on four outputs at two supply levels.
 
 ### [INDEXED-ELEMENT-EXPRESSION-SUPPORT] Valid indexed element references — unscheduled `[AGENT]`
 
