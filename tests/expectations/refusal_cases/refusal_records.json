@@ -1684,24 +1684,6 @@
     }
    }
   ],
-  "case:candidate-es-011__return_result_arithmetic__attribute_value": [
-   {
-    "level": "ERROR",
-    "logger": "sysml_codegen.cli",
-    "message": "Model failed exact-route validation: SI_EDGE_DANGLING: <model>: feature d4c65e7a-f5cd-5e32-bb56-93a0cfa01d23 has no exact live declaration (reason: elaboration_feature_declaration_unindexed)",
-    "refusal": {
-     "items": [
-      {
-       "code": "ElaborationCode.SI_EDGE_DANGLING",
-       "reason": "SiteReason.ELABORATION_FEATURE_DECLARATION_UNINDEXED",
-       "source_file": null,
-       "source_line": null
-      }
-     ],
-     "kind": "RefusalKind.DIAGNOSTIC"
-    }
-   }
-  ],
   "case:candidate-expression-depth__attribute_value": [
    {
     "level": "ERROR",

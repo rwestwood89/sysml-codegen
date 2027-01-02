@@ -153,9 +153,6 @@
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_reference::free-text::CompilationError::2": [
       "calc-def-output-stub__library_constant"
     ],
-    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._feature_python_type::coded::SI_EDGE_DANGLING::1": [
-      "candidate-es-011__return_result_arithmetic__attribute_value"
-    ],
     "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._require_one_writer::coded::SI_REDEFINITION_INVALID::1": [
       "redefinition-writers__usage_chain_without_exact_writer__part_usage"
     ],
@@ -441,6 +438,7 @@
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_operator::free-text::CompilationError::2": "Stub cause COMPILE_OPERATOR_WITHOUT_OPERANDS. No model found: every operator expression tried (binary, unary, conditional, comparison, not) reached the renderer with at least one operand.",
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_operator::free-text::CompilationError::3": "Stub cause COMPILE_UNARY_OPERATOR_UNSUPPORTED. No model reaches it: the only one-operand operators SysML has are +, -, not and ~; + and - render, and not and ~ are not in the arithmetic map, so they stub at the unsupported-operator site first.",
     "sysml_codegen/extraction/calc_compat_renderer.py::_render_reference::free-text::CompilationError::1": "Stub cause COMPILE_FEATURE_CHAIN. No model found: a chain needs a calc input or member with features, and a calc input typed by an item or part def is refused SI_TYPE_INVALID, while a chain into an inner calc is refused SI_EDGE_DANGLING, both before compilation.",
-    "sysml_codegen/extraction/calc_compat_renderer.py::render_calc_expression::free-text::CompilationError::1": "Stub cause COMPILE_OUTPUT_NOT_PYTHON. No model found. Keyword and leading-digit references now use their declarations' valid Python spellings."
+    "sysml_codegen/extraction/calc_compat_renderer.py::render_calc_expression::free-text::CompilationError::1": "Stub cause COMPILE_OUTPUT_NOT_PYTHON. No model found. Keyword and leading-digit references now use their declarations' valid Python spellings.",
+    "sysml_codegen/elaboration/elaborate.py::_ExactElaborator._feature_python_type::coded::SI_EDGE_DANGLING::1": "The previous ES-011 case uses the locally typed result. No current case reads a feature whose required declaration is missing. A damaged model index is tested separately in test_return_expressions.py."
   }
 }

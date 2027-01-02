@@ -3189,7 +3189,16 @@ class _ExactElaborator:
 
     def _feature_python_type(self, declaration_id: DeclarationId) -> str:
         """Render a public scalar type from one exact feature-typing relationship."""
-        root_id = self._slots.slot_of(declaration_id).root_declaration
+        # A named return implicitly redefines Performances::Evaluation::result.
+        # That library slot is shared by unrelated results. Only a resolved
+        # calculation output can supply its own exact return declaration here.
+        if declaration_id in self._calculation_output_producers and SysideAdapter.is_instance(
+            getattr(self._elements.get(declaration_id), "owning_membership", None),
+            "ReturnParameterMembership",
+        ):
+            root_id = declaration_id
+        else:
+            root_id = self._slots.slot_of(declaration_id).root_declaration
         feature = self._elements.get(root_id)
         if feature is None:
             raise ElaborationInvariantError(
