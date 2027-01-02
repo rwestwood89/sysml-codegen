@@ -44,6 +44,7 @@ RAW_SYSIDE_ADAPTER = "agentic_mbse.sysml.syside_adapter"
 #: rather than implicit, and pinned by `test_the_raw_syside_module_set_is_the_recorded_one`
 #: so a module cannot drift in or out unnoticed.
 RAW_SYSIDE_MODULES = (
+    "core/conditional.py",
     "elaboration/elaborate.py",
     "elaboration/expression_evidence.py",
     "elaboration/graph.py",
@@ -179,6 +180,26 @@ REVIEWED_ROWS: tuple[ReviewedRow, ...] = (
     # Neutral ExpressionIR reads.  The field name collides with SysIDE's raw selector,
     # but the receiving parameter is annotated at every read site and the kept proof
     # below pins that annotation.
+    ReviewedRow(
+        "core/conditional.py",
+        "_test",
+        "operands",
+        "direct",
+        "agentic-mbse ExpressionIR.OperatorNode.operands",
+        "live",
+        COLLISION_PROOF,
+        "condition",
+    ),
+    ReviewedRow(
+        "core/conditional.py",
+        "render_conditional",
+        "operands",
+        "direct",
+        "agentic-mbse ExpressionIR.OperatorNode.operands",
+        "live",
+        COLLISION_PROOF,
+        "node",
+    ),
     ReviewedRow(
         "elaboration/graph.py",
         "InstanceGraph._expression_reference_count",
@@ -341,6 +362,20 @@ REVIEWED_ROWS: tuple[ReviewedRow, ...] = (
 # The neutral collision rows must be provable from a receiver annotation in the exact
 # function that performs the read.  Values are ``(receiver parameter, required type)``.
 NEUTRAL_RECEIVER_CONTRACTS = {
+    SelectorRead(
+        "core/conditional.py",
+        "_test",
+        "operands",
+        "direct",
+        "condition",
+    ): ("condition", "ExpressionIR"),
+    SelectorRead(
+        "core/conditional.py",
+        "render_conditional",
+        "operands",
+        "direct",
+        "node",
+    ): ("node", "OperatorNode"),
     SelectorRead(
         "elaboration/graph.py",
         "InstanceGraph._expression_reference_count",
