@@ -331,3 +331,13 @@ Read the local declaration only when its exact identity has an output producer a
 [Two calculation usages](../../tests/integration/test_return_expressions.py) share one definition. At supplies of 8 and 12 their output differences are 4 and 6. Multiplying the second output by supply yields 16 and 36. The [execution test](../../tests/execution/test_return_expressions_teax.py) checks both usages and both downstream channels on live and snapshot generation. This change concerns generator support. Project rules on where to place arithmetic continue to apply.
 
 Verification at f3aaba98 with agentic-mbse 1d415122 and TEAx 7868837 passed 10,458 generator tests and all 202 execution cases. Eleven generator tests skipped. The existing pytest iterable warning remains. The return case changed from refusal to generation, so the refusal-specific parameter counts changed too. The ten reference-document checks passed after updating the explanation.
+
+## A constraint checks the calculation input it names
+
+In dc3 U5, a part owns a calculation and a typed constraint. The constraint binds to an input on that calculation. Looking up the input as if the calculation were a part lost the connection. The generator now uses the calculation usage and the bound member identities in the same scope to find the source already serving that port. The constraint receives the same attribute or output. Each call and each part copy gets its own lookup.
+
+This rule requires a direct two-member path, a matching effective calculation usage and a resolved upstream source. It leaves unbound inputs and usage literals out because exposing a second independent value could let a guard pass on another number. It does not extend to other consumers, more distant parts or inline predicates. Calculation input order and formal selection still apply first.
+
+[Integration tests](../../tests/integration/test_constraint_calculation_input.py) cover the ES-002 local case and wrong connections across two calls or two copies, replacing an input with a literal, and redirecting both a calculation and a guard. The [TEAx checks](../../tests/execution/test_constraint_calculation_input_teax.py) cover all four verdicts with three sets of inputs, reading an attribute or a calculation output, on both the live and snapshot paths.
+
+Revision f2803858 passed 312 focused checks, 10,454 generator tests and all 206 real execution cases with agentic-mbse 1d415122 and TEAx 7868837. Eleven cases skipped and the existing pytest iterable warning remains. The refusal-specific test count changed when the stored local constraint case became a generating case. The other ES-002 cases still exercise their recorded outcomes.

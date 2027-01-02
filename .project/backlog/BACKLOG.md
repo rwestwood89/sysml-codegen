@@ -10,6 +10,10 @@ No active implementation items. ELABORATE-FIRST and PR-readiness cleanup are clo
 
 ## Capabilities and Diagnostics
 
+### [CONSTRAINT-READS-BOUND-INPUT] Same-part calculation inputs — resolved 2027-01-02 `[AGENT]`
+
+The [dc3 U5 case](../research/20261231-calculation-coverage.md#a-constraint-checks-the-calculation-input-it-names) now generates for an explicit attribute or calculation output bound to the named input. Preserve existing refusal for an independently adjustable literal or absent source.
+
 ### [RETURN-RESULT-ARITHMETIC] Named result as an operand — resolved 2027-01-02 `[AGENT]`
 
 Reproduced dc3 U7 and ES-011. The [return type lookup](../research/20261231-calculation-coverage.md#arithmetic-on-a-named-return) now checks the resolved output declaration before following library redefinitions. Named return and output attribute both build. Live and snapshot evaluation agree on four outputs at two supply levels.
