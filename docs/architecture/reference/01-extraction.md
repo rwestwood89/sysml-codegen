@@ -22,6 +22,8 @@ calc def battery_cost_calc {
 
 Direction-carrying `ReferenceUsage` members include bare inputs and named returns. Inline return expressions populate the output AST sidecar. Anonymous returns refuse before the zero-output diagnostic; a body assignment does not duplicate its declared output. Evidence: `tests/conformance/test_return_style_extraction.py`.
 
+A downstream expression such as `purchase.total_cost * 2.0` takes the type of the named return on the resolved calculation. The generic library result carries no project-specific price type. The [live and snapshot test](../../../tests/execution/test_return_expressions_teax.py) checks two calls with different values.
+
 ## Occurrences and sums
 
 The elaborator owns calculation usages and attribute values within modeled containment. It resolves redefinitions and aliases against exact declaration/occurrence identity. A modeled plural sum reads each member's concrete occurrence; it does not multiply one sampled value by multiplicity. See [the pipeline overview](00-pipeline-overview.md) and `tests/conformance/test_occurrence_domain_derivation.py`.
